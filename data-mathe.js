@@ -951,13 +951,22 @@
      4. RUNDEN
      ========================================================================== */
 
-  function genRunden(forceTricky) {
+  function genRunden(forceTricky, subFilter) {
     const isEasy = currentDifficulty === 'easy';
-    const mode = isEasy
-      ? pick(['zehner', 'hunderter', 'rueckwaerts'])
-      : forceTricky
-        ? pick(['zehner_tricky', 'hunderter_tricky'])
-        : pick(['zehner', 'zehner_tricky', 'hunderter', 'rueckwaerts']);
+    let mode;
+    if (subFilter === 'zehner') {
+      mode = !isEasy && forceTricky ? 'zehner_tricky' : 'zehner';
+    } else if (subFilter === 'hunderter') {
+      mode = !isEasy && forceTricky ? 'hunderter_tricky' : 'hunderter';
+    } else if (subFilter === 'rueckwaerts') {
+      mode = 'rueckwaerts';
+    } else {
+      mode = isEasy
+        ? pick(['zehner', 'hunderter', 'rueckwaerts'])
+        : forceTricky
+          ? pick(['zehner_tricky', 'hunderter_tricky'])
+          : pick(['zehner', 'zehner_tricky', 'hunderter', 'rueckwaerts']);
+    }
 
     if (mode === 'zehner' || mode === 'zehner_tricky') {
       const num = isEasy
@@ -2478,13 +2487,13 @@
     return q;
   }
 
-  function generateQuestion(topicId, forceTricky) {
+  function generateQuestion(topicId, forceTricky, subFilter) {
     let q;
     switch (topicId) {
       case 'steckbriefe':   q = genSteckbriefe(forceTricky); break;
       case 'zahlenstrahl':  q = genZahlenstrahl(forceTricky); break;
       case 'nachbarzahlen': q = genNachbarzahlen(forceTricky); break;
-      case 'runden':        q = genRunden(forceTricky); break;
+      case 'runden':        q = genRunden(forceTricky, subFilter); break;
       case 'quersumme':     q = genQuersumme(forceTricky); break;
       case 'zahlenraetsel': q = genZahlenraetsel(forceTricky); break;
       case 'sachaufgaben':  q = genSachaufgaben(forceTricky); break;
@@ -2511,10 +2520,10 @@
     ].join('|');
   }
 
-  function pickUniqueQuestion(topicId, forceTricky, blocked) {
+  function pickUniqueQuestion(topicId, forceTricky, blocked, subFilter) {
     let candidate = null;
     for (let i = 0; i < 120; i++) {
-      candidate = generateQuestion(topicId, i < 30 ? forceTricky : false);
+      candidate = generateQuestion(topicId, i < 30 ? forceTricky : false, subFilter);
       const sig = questionSignature(candidate);
       if (!blocked.has(sig)) {
         blocked.add(sig);
@@ -2551,8 +2560,9 @@
     });
   }
 
-  function generateSession(modeId, reviewItems, excludeSet) {
+  function generateSession(modeId, reviewItems, excludeSet, options) {
     const blocked = new Set(excludeSet || []);
+    const subFilter = options && options.subFilter ? options.subFilter : 'all';
 
     if (modeId === 'wiederholung' && Array.isArray(reviewItems) && reviewItems.length > 0) {
       return generateReviewSession(reviewItems, blocked);
@@ -2584,7 +2594,7 @@
           : currentDifficulty === 'hard'
             ? i % 4 !== 0
             : i % 3 === 2;
-      list.push(pickUniqueQuestion(modeId, forceTricky, blocked));
+      list.push(pickUniqueQuestion(modeId, forceTricky, blocked, subFilter));
     }
     return list;
   }

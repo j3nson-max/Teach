@@ -58,20 +58,24 @@
   }
 
   function getSubjectIdForTopic(topicId) {
+    if (MatheData && MatheData.getUnitByTopicId) {
+      const unit = MatheData.getUnitByTopicId(topicId);
+      if (unit && Array.isArray(unit.TOPICS) && unit.TOPICS.some((t) => t.id === topicId)) {
+        return unit.storageBucket || unit.id || unit.subjectId || 'mathe';
+      }
+    }
     if (typeof topicId === 'string') {
       if (topicId.startsWith('de_')) return 'deutsch';
       if (topicId.startsWith('en_')) return 'englisch';
-    }
-    if (MatheData && Array.isArray(MatheData.SUBJECTS)) {
-      const found = MatheData.SUBJECTS.find(
-        (s) => Array.isArray(s.topics) && s.topics.some((t) => t.id === topicId)
-      );
-      if (found) return found.id;
     }
     return 'mathe';
   }
 
   function getActiveSubjectId() {
+    if (MatheData && MatheData.getActiveUnit) {
+      const unit = MatheData.getActiveUnit();
+      if (unit) return unit.storageBucket || unit.id || unit.subjectId || 'mathe';
+    }
     return (MatheData && MatheData.getActiveSubject && MatheData.getActiveSubject().id) || 'mathe';
   }
 
@@ -402,6 +406,26 @@
   /* ---------- Multi-Fach-Steuerung (im Elternbereich) & Sprachausgabe ---------- */
 
   const SUBJECT_KEY = 'teach_active_subject_v1';
+  const UNIT_KEY = 'teach_active_units_v1';
+
+  function loadSavedUnits() {
+    try {
+      const raw = localStorage.getItem(UNIT_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (_) {}
+    return {};
+  }
+
+  function saveActiveUnit(subjectId, unitId) {
+    try {
+      const map = loadSavedUnits();
+      map[subjectId] = unitId;
+      localStorage.setItem(UNIT_KEY, JSON.stringify(map));
+    } catch (_) {}
+  }
 
   function applySubjectTheme(subj) {
     if (!subj) return;
@@ -416,8 +440,22 @@
     return queue.filter((item) => activeIds.has(item.topicId));
   }
 
+  function switchUnit(unitId, persist) {
+    const activeSubj = MatheData.getActiveSubject ? MatheData.getActiveSubject() : null;
+    const sid = (activeSubj && activeSubj.id) || 'mathe';
+    if (MatheData.setActiveUnit) MatheData.setActiveUnit(sid, unitId);
+    if (persist) saveActiveUnit(sid, unitId);
+    renderHome();
+    renderSubjectPicker();
+    renderParentStats();
+  }
+
   function switchSubject(subjectId, persist) {
     if (MatheData.setActiveSubject) MatheData.setActiveSubject(subjectId);
+    const savedUnits = loadSavedUnits();
+    if (savedUnits[subjectId] && MatheData.setActiveUnit) {
+      MatheData.setActiveUnit(subjectId, savedUnits[subjectId]);
+    }
     if (persist) {
       try { localStorage.setItem(SUBJECT_KEY, subjectId); } catch (_) {}
     }
@@ -435,9 +473,39 @@
       if (v) saved = v;
     } catch (_) {}
     if (MatheData.setActiveSubject) MatheData.setActiveSubject(saved);
+    const savedUnits = loadSavedUnits();
+    if (MatheData.setActiveUnit) {
+      Object.keys(savedUnits).forEach((sid) => {
+        MatheData.setActiveUnit(sid, savedUnits[sid]);
+      });
+    }
     const subj = MatheData.getActiveSubject ? MatheData.getActiveSubject() : null;
     applySubjectTheme(subj);
   })();
+
+  function renderUnitPicker() {
+    const box = document.getElementById('unit-picker-list');
+    if (!box || !MatheData.getUnits) return;
+    const activeSubj = MatheData.getActiveSubject ? MatheData.getActiveSubject() : null;
+    const sid = (activeSubj && activeSubj.id) || 'mathe';
+    const units = MatheData.getUnits(sid);
+    const activeUnit = MatheData.getActiveUnit ? MatheData.getActiveUnit(sid) : units[0];
+    const activeUnitId = activeUnit ? activeUnit.id : '';
+
+    box.innerHTML = units
+      .map((u) => {
+        const active = u.id === activeUnitId;
+        const count = Array.isArray(u.TOPICS) ? u.TOPICS.length : 0;
+        return `<button type="button" class="unit-picker-btn ${active ? 'is-active' : ''}" data-unit-pick="${u.id}" aria-pressed="${active}"><span>${u.title}</span><span class="unit-picker-meta">${count} Themen</span></button>`;
+      })
+      .join('');
+
+    box.querySelectorAll('[data-unit-pick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        switchUnit(btn.dataset.unitPick, true);
+      });
+    });
+  }
 
   function renderSubjectPicker() {
     const box = document.getElementById('subject-picker-list');
@@ -453,18 +521,22 @@
       });
     });
 
+    renderUnitPicker();
+
     const statsHeading = document.getElementById('parent-stats-heading');
     const printDesc = document.getElementById('parent-print-desc');
     const resetSubjBtn = document.getElementById('parent-reset-subject-btn');
     const activeSubj = MatheData.getActiveSubject ? MatheData.getActiveSubject() : null;
-    if (statsHeading && activeSubj) {
-      statsHeading.textContent = `Lernstand & Schwächen (${activeSubj.name})`;
+    const activeUnit = MatheData.getActiveUnit ? MatheData.getActiveUnit() : null;
+    const unitLabel = activeUnit ? `${activeSubj ? activeSubj.name + ' · ' : ''}${activeUnit.shortTitle || activeUnit.title}` : (activeSubj ? activeSubj.name : 'Mathe');
+    if (statsHeading) {
+      statsHeading.textContent = `Lernstand & Schwächen (${unitLabel})`;
     }
     if (printDesc && activeSubj) {
-      printDesc.textContent = `Erstellt eine frische ${activeSubj.name}-Probearbeit (${MatheData.TOPICS.length * 2} Aufgaben) zum Rechnen auf Papier – inklusive Lösungsblatt.`;
+      printDesc.textContent = `Erstellt eine frische Probearbeit für ${unitLabel} (${MatheData.TOPICS.length * 2} Aufgaben) zum Rechnen auf Papier – inklusive Lösungsblatt.`;
     }
-    if (resetSubjBtn && activeSubj) {
-      resetSubjBtn.textContent = `Nur ${activeSubj.name} zurücksetzen`;
+    if (resetSubjBtn) {
+      resetSubjBtn.textContent = `Nur „${unitLabel}“ zurücksetzen`;
     }
   }
 
@@ -523,13 +595,14 @@
   function renderHome() {
     updateSmileyHeader();
     const activeSubj = MatheData.getActiveSubject ? MatheData.getActiveSubject() : { id: 'mathe', name: 'Mathe', subtitle: 'Klasse 3', TOPICS: MatheData.TOPICS };
+    const activeUnit = MatheData.getActiveUnit ? MatheData.getActiveUnit() : null;
 
     const homeTitle = document.getElementById('home-title');
     const homeSub = document.getElementById('home-subtitle');
     const sectionLabel = document.getElementById('section-label');
     if (homeTitle) homeTitle.textContent = `Fit für ${activeSubj.name}`;
-    if (homeSub) homeSub.textContent = activeSubj.subtitle || 'Wähle ein Thema aus oder starte eine gemischte Probearbeit.';
-    if (sectionLabel) sectionLabel.textContent = `${activeSubj.name}-Themen · max. 5 Punkte pro Thema`;
+    if (homeSub) homeSub.textContent = (activeUnit && activeUnit.subtitle) || activeSubj.subtitle || 'Wähle ein Thema aus oder starte eine gemischte Probearbeit.';
+    if (sectionLabel) sectionLabel.textContent = `${activeUnit && activeUnit.shortTitle ? activeUnit.shortTitle : activeSubj.name} · max. 5 Punkte pro Thema`;
     if (el.startExamBtn) {
       el.startExamBtn.textContent = `Probearbeit (${MatheData.TOPICS.length * 2} Aufgaben)`;
     }
@@ -1701,7 +1774,7 @@
         <div class="print-header">
           <div>
             <h1>${(MatheData.getActiveSubject && MatheData.getActiveSubject().name) || 'Mathe'} Klasse 3 — Probearbeit</h1>
-            <div class="print-subtitle">${(MatheData.getActiveSubject && MatheData.getActiveSubject().subtitle) || 'Klasse 3'} · Niveau: ${({ easy: 'Leicht', normal: 'Buch-Niveau', hard: 'Knifflig' })[MatheData.getDifficulty()] || 'Buch-Niveau'}</div>
+            <div class="print-subtitle">${(MatheData.getActiveUnit && MatheData.getActiveUnit() && MatheData.getActiveUnit().subtitle) || (MatheData.getActiveSubject && MatheData.getActiveSubject().subtitle) || 'Klasse 3'} · Niveau: ${({ easy: 'Leicht', normal: 'Buch-Niveau', hard: 'Knifflig' })[MatheData.getDifficulty()] || 'Buch-Niveau'}</div>
           </div>
           <div class="print-meta">
             <div>Name: _______________________</div>

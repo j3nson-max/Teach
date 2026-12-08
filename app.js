@@ -305,31 +305,9 @@
     }
   }
 
-  /* ---------- Multi-Fach-Steuerung & Sprachausgabe (Web Speech API) ---------- */
+  /* ---------- Multi-Fach-Steuerung (im Elternbereich) & Sprachausgabe ---------- */
 
   const SUBJECT_KEY = 'teach_active_subject_v1';
-  const ENABLED_SUBJECTS_KEY = 'teach_enabled_subjects_v1';
-
-  function loadEnabledSubjects() {
-    const allIds = (MatheData.SUBJECTS || []).map((s) => s.id);
-    try {
-      const raw = localStorage.getItem(ENABLED_SUBJECTS_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          const valid = parsed.filter((id) => allIds.includes(id));
-          if (valid.length > 0) return valid;
-        }
-      }
-    } catch (_) {}
-    return allIds;
-  }
-
-  let enabledSubjects = loadEnabledSubjects();
-
-  function saveEnabledSubjects() {
-    try { localStorage.setItem(ENABLED_SUBJECTS_KEY, JSON.stringify(enabledSubjects)); } catch (_) {}
-  }
 
   function applySubjectTheme(subj) {
     if (!subj) return;
@@ -338,8 +316,12 @@
     document.documentElement.style.setProperty('--accent-soft', subj.accentSoft || '#fbe9f1');
   }
 
+  function getActiveReviewQueue() {
+    const activeIds = new Set((MatheData.TOPICS || []).map((t) => t.id));
+    return (state.progress.reviewQueue || []).filter((item) => activeIds.has(item.topicId));
+  }
+
   function switchSubject(subjectId, persist) {
-    if (!enabledSubjects.includes(subjectId)) subjectId = enabledSubjects[0];
     if (MatheData.setActiveSubject) MatheData.setActiveSubject(subjectId);
     if (persist) {
       try { localStorage.setItem(SUBJECT_KEY, subjectId); } catch (_) {}
@@ -347,49 +329,69 @@
     const subj = MatheData.getActiveSubject ? MatheData.getActiveSubject() : null;
     applySubjectTheme(subj);
     renderHome();
+    renderSubjectPicker();
+    renderParentStats();
   }
 
   (function initSubject() {
-    let saved = enabledSubjects[0] || 'mathe';
+    let saved = 'mathe';
     try {
       const v = localStorage.getItem(SUBJECT_KEY);
-      if (v && enabledSubjects.includes(v)) saved = v;
+      if (v) saved = v;
     } catch (_) {}
     if (MatheData.setActiveSubject) MatheData.setActiveSubject(saved);
     const subj = MatheData.getActiveSubject ? MatheData.getActiveSubject() : null;
     applySubjectTheme(subj);
   })();
 
-  function renderSubjectToggles() {
-    const box = document.getElementById('subject-toggle-list');
+  function renderSubjectPicker() {
+    const box = document.getElementById('subject-picker-list');
     if (!box || !MatheData.SUBJECTS) return;
+    const activeId = MatheData.getActiveSubject ? MatheData.getActiveSubject().id : 'mathe';
     box.innerHTML = MatheData.SUBJECTS.map((s) => {
-      const on = enabledSubjects.includes(s.id);
-      return `<button type="button" class="subject-toggle-btn ${on ? 'is-enabled' : ''}" data-subj-toggle="${s.id}" aria-pressed="${on}"><span>${s.icon}</span><span>${s.name}</span><span>${on ? '✓ An' : 'Aus'}</span></button>`;
+      const active = s.id === activeId;
+      return `<button type="button" class="subject-picker-btn ${active ? 'is-active' : ''}" data-subj-pick="${s.id}" aria-pressed="${active}"><span class="subj-icon">${s.icon}</span><span>${s.name}</span></button>`;
     }).join('');
-    box.querySelectorAll('[data-subj-toggle]').forEach((btn) => {
+    box.querySelectorAll('[data-subj-pick]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const id = btn.dataset.subjToggle;
-        if (enabledSubjects.includes(id)) {
-          if (enabledSubjects.length <= 1) return; // mindestens 1 Fach bleibt aktiv
-          enabledSubjects = enabledSubjects.filter((x) => x !== id);
-        } else {
-          enabledSubjects = MatheData.SUBJECTS.map((s) => s.id).filter(
-            (x) => enabledSubjects.includes(x) || x === id
-          );
-        }
-        saveEnabledSubjects();
-        const cur = MatheData.getActiveSubject ? MatheData.getActiveSubject().id : 'mathe';
-        if (!enabledSubjects.includes(cur)) {
-          switchSubject(enabledSubjects[0], true);
-        } else {
-          renderHome();
-        }
-        renderSubjectToggles();
-        renderParentStats();
+        switchSubject(btn.dataset.subjPick, true);
       });
     });
+
+    const statsHeading = document.getElementById('parent-stats-heading');
+    const printDesc = document.getElementById('parent-print-desc');
+    const activeSubj = MatheData.getActiveSubject ? MatheData.getActiveSubject() : null;
+    if (statsHeading && activeSubj) {
+      statsHeading.textContent = `Lernstand & Schwächen (${activeSubj.name})`;
+    }
+    if (printDesc && activeSubj) {
+      printDesc.textContent = `Erstellt eine frische ${activeSubj.name}-Probearbeit (${MatheData.TOPICS.length * 2} Aufgaben) zum Rechnen auf Papier – inklusive Lösungsblatt.`;
+    }
   }
+
+  function setActiveParentTab(tabId) {
+    const tabsBar = document.getElementById('parent-tabs');
+    if (!tabsBar) return;
+    tabsBar.querySelectorAll('.parent-tab-btn').forEach((btn) => {
+      const active = btn.dataset.ptab === tabId;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('[data-ptab-panel]').forEach((panel) => {
+      panel.classList.toggle('hidden', panel.dataset.ptabPanel !== tabId);
+    });
+    if (tabId === 'stats') renderParentStats();
+  }
+
+  (function initParentTabs() {
+    const tabsBar = document.getElementById('parent-tabs');
+    if (!tabsBar) return;
+    tabsBar.addEventListener('click', (e) => {
+      const btn = e.target.closest('.parent-tab-btn');
+      if (!btn || !btn.dataset.ptab) return;
+      setActiveParentTab(btn.dataset.ptab);
+    });
+  })();
 
   function speakText(text, lang, rate) {
     if (!text || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
@@ -423,19 +425,6 @@
     updateSmileyHeader();
     const activeSubj = MatheData.getActiveSubject ? MatheData.getActiveSubject() : { id: 'mathe', name: 'Mathe', subtitle: 'Klasse 3', TOPICS: MatheData.TOPICS };
 
-    // Fach-Umschalter oben
-    const tabsEl = document.getElementById('subject-tabs');
-    if (tabsEl && MatheData.SUBJECTS) {
-      const visible = MatheData.SUBJECTS.filter((s) => enabledSubjects.includes(s.id));
-      tabsEl.classList.toggle('hidden', visible.length <= 1);
-      tabsEl.innerHTML = visible
-        .map((s) => `<button type="button" class="subject-tab ${s.id === activeSubj.id ? 'is-active' : ''}" data-subj="${s.id}" aria-pressed="${s.id === activeSubj.id}"><span>${s.icon}</span><span>${s.name}</span></button>`)
-        .join('');
-      tabsEl.querySelectorAll('.subject-tab').forEach((btn) => {
-        btn.addEventListener('click', () => switchSubject(btn.dataset.subj, true));
-      });
-    }
-
     const homeTitle = document.getElementById('home-title');
     const homeSub = document.getElementById('home-subtitle');
     const sectionLabel = document.getElementById('section-label');
@@ -466,8 +455,8 @@
       }
     }
 
-    // Wiederholungskiste anzeigen, wenn gespeicherte Fehler vorhanden sind
-    const revCount = state.progress.reviewQueue.length;
+    // Wiederholungskiste anzeigen (gefiltert auf das aktive Fach)
+    const revCount = getActiveReviewQueue().length;
     if (el.startReviewBtn) {
       el.startReviewBtn.classList.toggle('hidden', revCount === 0);
       el.startReviewBtn.textContent = `Wiederholen (${revCount})`;
@@ -540,7 +529,7 @@
   function startSession(modeId) {
     state.mode = modeId;
     state.isExam = modeId === 'probearbeit';
-    state.questions = MatheData.generateSession(modeId, state.progress.reviewQueue, sessionSolved);
+    state.questions = MatheData.generateSession(modeId, getActiveReviewQueue(), sessionSolved);
     state.index = 0;
     state.streak = 0;
     state.results = [];
@@ -1687,7 +1676,8 @@
 
   function openParentModal() {
     renderParentStats();
-    renderSubjectToggles();
+    renderSubjectPicker();
+    setActiveParentTab('settings');
     if (parentModal) {
       savedScrollBeforeParent = window.scrollY || 0;
       document.body.classList.add('parent-modal-open');
@@ -1788,11 +1778,11 @@
   el.startExamBtn.addEventListener('click', () => startSession('probearbeit'));
   if (el.startReviewBtn) {
     el.startReviewBtn.addEventListener('click', () => {
-      if (state.progress.reviewQueue.length > 0) startSession('wiederholung');
+      if (getActiveReviewQueue().length > 0) startSession('wiederholung');
     });
   }
   el.retryBtn.addEventListener('click', () => {
-    if (state.mode === 'wiederholung' && state.progress.reviewQueue.length === 0) {
+    if (state.mode === 'wiederholung' && getActiveReviewQueue().length === 0) {
       renderHome();
       showView('home');
     } else {

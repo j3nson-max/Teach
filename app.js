@@ -1401,6 +1401,7 @@
           const slot = document.getElementById('compare-slot');
           slot.textContent = btn.dataset.val;
           slot.classList.add('filled');
+          scheduleLiveInputBroadcast(true);
         });
       });
       return;
@@ -1420,6 +1421,7 @@
           state.selectedChoice = btn.dataset.val;
           el.answerArea.querySelectorAll('.choice-btn').forEach((b) => b.classList.remove('selected'));
           btn.classList.add('selected');
+          scheduleLiveInputBroadcast(true);
         });
       });
       return;
@@ -1470,6 +1472,7 @@
             });
           });
         }
+        scheduleLiveInputBroadcast(true);
       }
 
       pool.querySelectorAll('.order-tile').forEach((btn) => {
@@ -2622,6 +2625,16 @@
     return String(inp.value || '').replace(/[^0-9,.\-]/g, '').slice(0, 8);
   }
 
+  function liveTextVal(id) {
+    const inp = document.getElementById(id);
+    if (!inp) return '';
+    return String(inp.value || '')
+      .slice(0, 32)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
   function liveChip(val, placeholder) {
     const ph = placeholder || '?';
     if (val) {
@@ -2630,7 +2643,7 @@
     return `<span class="book-chip">${ph}</span>`;
   }
 
-  function scheduleLiveInputBroadcast() {
+  function scheduleLiveInputBroadcast(immediate) {
     if (!liveHost || state.checked) return;
     if (liveInputTimer) clearTimeout(liveInputTimer);
     liveInputTimer = setTimeout(() => {
@@ -2647,12 +2660,12 @@
         },
         { retain: false }
       );
-    }, 350);
+    }, immediate ? 60 : 350);
   }
 
   function buildLiveMathHtml(q) {
     if (q.type === 'text_input') {
-      const val = liveInputVal('ans-text');
+      const val = liveTextVal('ans-text');
       return `<div class="inline-math-row">${liveChip(val)}</div>`;
     }
     if (q.type === 'single_number' || q.type === 'custom_qs') {
@@ -2676,14 +2689,29 @@
       return `<div class="inline-math-row num">${q.num} = ${liveChip(hv, 'H')} + ${liveChip(zv, 'Z')} + ${liveChip(ev, 'E')}</div>`;
     }
     if (q.type === 'compare') {
-      return `<div class="compare-stage"><div class="compare-num num">${q.left}</div><div class="compare-slot">${state.selectedChoice || '?'}</div><div class="compare-num num">${q.right}</div></div>`;
+      const sel = state.selectedChoice || '';
+      return `<div class="compare-stage"><div class="compare-num num">${q.left}</div><div class="compare-slot ${sel ? 'filled' : ''}">${sel || '?'}</div><div class="compare-num num">${q.right}</div></div>`;
     }
     if (q.type === 'multiple_choice') {
-      return `<div class="choice-grid">${q.options.map((o) => `<span class="choice-btn num" style="cursor:default;">${o}</span>`).join('')}</div>`;
+      return `<div class="choice-grid">${q.options
+        .map((o) => {
+          const isSel = state.selectedChoice !== null && String(o) === String(state.selectedChoice);
+          return `<span class="choice-btn num${isSel ? ' selected' : ''}" style="cursor:default;">${o}</span>`;
+        })
+        .join('')}</div>`;
     }
     if (q.type === 'order') {
       const dir = q.direction === 'desc' ? '↓ Größte zuerst' : '↑ Kleinste zuerst';
-      return `<div style="margin-bottom:0.7rem;"><span class="order-direction-banner ${q.direction}">${dir}</span></div><div class="choice-grid">${q.tiles.map((t) => `<span class="order-tile num" style="cursor:default;">${t}</span>`).join('')}</div>`;
+      const usedIdx = new Set((state.orderedTiles || []).map((item) => String(item.idx)));
+      const slotsHtml =
+        state.orderedTiles && state.orderedTiles.length > 0
+          ? `<div class="order-slots" style="margin-bottom:0.65rem;">${state.orderedTiles
+              .map((item) => `<span class="order-tile placed num" style="cursor:default;">${item.val}</span>`)
+              .join('')}</div>`
+          : '';
+      return `<div style="margin-bottom:0.7rem;"><span class="order-direction-banner ${q.direction}">${dir}</span></div>${slotsHtml}<div class="choice-grid">${q.tiles
+        .map((t, idx) => `<span class="order-tile num${usedIdx.has(String(idx)) ? ' used' : ''}" style="cursor:default;">${t}</span>`)
+        .join('')}</div>`;
     }
     if (q.type === 'neighbors') {
       const gp = q.givenPos || 'center';

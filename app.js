@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v18';
+  const APP_VERSION = 'v19';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -1737,9 +1737,16 @@
       if (!raw) incomplete = true;
       else {
         const candidates = Array.isArray(q.accept) && q.accept.length > 0 ? q.accept : [q.expected];
+        const normTxt = (s) =>
+          String(s)
+            .trim()
+            .replace(/[’‘`´]/g, "'")
+            .replace(/\s*[.!?]+$/, '')
+            .replace(/\s+/g, ' ');
+        const rawN = normTxt(raw);
         isCorrect = candidates.some((c) => {
-          const exp = String(c).trim().replace(/\s+/g, ' ');
-          return q.caseSensitive ? raw === exp : raw.toLowerCase() === exp.toLowerCase();
+          const exp = normTxt(c);
+          return q.caseSensitive ? rawN === exp : rawN.toLowerCase() === exp.toLowerCase();
         });
         userSummary = raw;
         inputData = { text: raw };

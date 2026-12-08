@@ -253,27 +253,175 @@
   ];
 
   const PENCIL_CASE = [
-    { en: 'ruler', de: 'Lineal', icon: '📏', accept: ['ruler'] },
-    { en: 'rubber', de: 'Radiergummi', icon: '🧽', accept: ['rubber'] },
-    { en: 'pencil', de: 'Bleistift', icon: '✏️', accept: ['pencil'] },
-    { en: 'pencil sharpener', de: 'Anspitzer', icon: '🪚', accept: ['pencil sharpener', 'sharpener'] },
-    { en: 'glue stick', de: 'Klebestift', icon: '🧴', accept: ['glue stick', 'gluestick', 'glue'] },
-    { en: 'felt tip', de: 'Filzstift', icon: '🖍️', accept: ['felt tip', 'felttip', 'felt-tip'] },
-    { en: 'coloured pencil', de: 'Buntstift', icon: '🎨', accept: ['coloured pencil', 'colored pencil', 'colours', 'colors'] },
-    { en: 'scissors', de: 'Schere', icon: '✂️', accept: ['scissors'] },
-    { en: 'pen', de: 'Füller / Kugelschreiber', icon: '🖊️', accept: ['pen'] }
+    { en: 'ruler', de: 'Lineal', svgKey: 'ruler', accept: ['ruler'] },
+    { en: 'rubber', de: 'Radiergummi', svgKey: 'rubber', accept: ['rubber'] },
+    { en: 'pencil', de: 'Bleistift', svgKey: 'pencil', accept: ['pencil'] },
+    { en: 'pencil sharpener', de: 'Anspitzer', svgKey: 'sharpener', accept: ['pencil sharpener', 'sharpener'] },
+    { en: 'glue stick', de: 'Klebestift', svgKey: 'glue', accept: ['glue stick', 'gluestick', 'glue'] },
+    { en: 'felt tip', de: 'Filzstift', svgKey: 'felttip', accept: ['felt tip', 'felttip', 'felt-tip'] },
+    { en: 'coloured pencil', de: 'Buntstift', svgKey: 'coloured_pencil', accept: ['coloured pencil', 'colored pencil', 'colours', 'colors'] },
+    { en: 'scissors', de: 'Schere', svgKey: 'scissors', accept: ['scissors'] },
+    { en: 'pen', de: 'Füller', svgKey: 'pen', accept: ['pen'] }
   ];
 
   const SCHOOL_BAG = [
-    { en: 'school bag', de: 'Schulranzen / Schultasche', icon: '🎒', accept: ['school bag', 'schoolbag'] },
-    { en: 'lunch box', de: 'Brotdose', icon: '🍱', accept: ['lunch box', 'lunchbox'] },
-    { en: 'book', de: 'Buch', icon: '📘', accept: ['book'] },
-    { en: 'exercise book', de: 'Schulheft', icon: '📓', accept: ['exercise book', 'exercisebook'] },
-    { en: 'pencil case', de: 'Federmäppchen', icon: '👝', accept: ['pencil case', 'pencilcase'] },
-    { en: 'folder', de: 'Schnellhefter / Mappe', icon: '📂', accept: ['folder'] },
-    { en: 'water bottle', de: 'Trinkflasche', icon: '🧴', accept: ['water bottle', 'waterbottle'] },
-    { en: 'sticky tape', de: 'Klebeband / Tesafilm', icon: '🎞️', accept: ['sticky tape', 'stickytape'] }
+    { en: 'school bag', de: 'Schulranzen', svgKey: 'schoolbag', accept: ['school bag', 'schoolbag'] },
+    { en: 'lunch box', de: 'Brotdose', svgKey: 'lunchbox', accept: ['lunch box', 'lunchbox'] },
+    { en: 'book', de: 'Buch', svgKey: 'book', accept: ['book'] },
+    { en: 'exercise book', de: 'Schulheft', svgKey: 'exercisebook', accept: ['exercise book', 'exercisebook'] },
+    { en: 'pencil case', de: 'Federmäppchen', svgKey: 'pencilcase', accept: ['pencil case', 'pencilcase'] },
+    { en: 'folder', de: 'Schnellhefter / Mappe', svgKey: 'folder', accept: ['folder'] },
+    { en: 'water bottle', de: 'Trinkflasche', svgKey: 'waterbottle', accept: ['water bottle', 'waterbottle'] },
+    { en: 'sticky tape', de: 'Klebeband', svgKey: 'stickytape', accept: ['sticky tape', 'stickytape'] }
   ];
+
+  function schoolSvg(key) {
+    const wrap = (inner) =>
+      `<svg viewBox="0 0 80 80" width="84" height="84" style="display:block;margin:0 auto;" aria-hidden="true">${inner}</svg>`;
+    switch (key) {
+      case 'ruler':
+        return wrap(
+          '<rect x="8" y="28" width="64" height="24" rx="3" fill="#fef08a" stroke="#ca8a04" stroke-width="2.5"/>' +
+          '<path d="M16 28v10 M24 28v6 M32 28v10 M40 28v6 M48 28v10 M56 28v6 M64 28v10" stroke="#854d0e" stroke-width="2" stroke-linecap="round"/>'
+        );
+      case 'rubber':
+        return wrap(
+          '<g transform="rotate(-18 40 40)">' +
+          '<rect x="14" y="26" width="32" height="28" rx="4" fill="#fca5a5" stroke="#b91c1c" stroke-width="2.5"/>' +
+          '<rect x="44" y="26" width="22" height="28" rx="4" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2.5"/>' +
+          '<line x1="44" y1="26" x2="44" y2="54" stroke="#334155" stroke-width="2.5"/>' +
+          '</g>'
+        );
+      case 'pencil':
+        return wrap(
+          '<g transform="rotate(-32 40 40)">' +
+          '<rect x="14" y="32" width="42" height="16" rx="2" fill="#facc15" stroke="#854d0e" stroke-width="2.5"/>' +
+          '<polygon points="56,32 70,40 56,48" fill="#fde68a" stroke="#854d0e" stroke-width="2.5" stroke-linejoin="round"/>' +
+          '<polygon points="65,37 70,40 65,43" fill="#1e293b"/>' +
+          '<rect x="10" y="32" width="7" height="16" rx="2" fill="#f472b6" stroke="#9d174d" stroke-width="2"/>' +
+          '<rect x="17" y="32" width="5" height="16" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>' +
+          '</g>'
+        );
+      case 'sharpener':
+        return wrap(
+          '<rect x="16" y="18" width="48" height="44" rx="7" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5"/>' +
+          '<rect x="26" y="24" width="22" height="32" rx="2" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>' +
+          '<line x1="37" y1="26" x2="37" y2="54" stroke="#334155" stroke-width="2"/>' +
+          '<circle cx="48" cy="40" r="8" fill="#1e293b" stroke="#0369a1" stroke-width="2"/>' +
+          '<circle cx="31" cy="40" r="3" fill="#64748b"/>'
+        );
+      case 'glue':
+        return wrap(
+          '<rect x="25" y="22" width="30" height="46" rx="5" fill="#fef08a" stroke="#ca8a04" stroke-width="2.5"/>' +
+          '<rect x="27" y="10" width="26" height="14" rx="4" fill="#ef4444" stroke="#b91c1c" stroke-width="2.5"/>' +
+          '<rect x="29" y="36" width="22" height="16" rx="2" fill="#ffffff" stroke="#ca8a04" stroke-width="1.5"/>' +
+          '<text x="40" y="48" text-anchor="middle" font-size="9.5" font-weight="900" fill="#b91c1c" font-family="sans-serif">GLUE</text>'
+        );
+      case 'felttip':
+        return wrap(
+          '<g transform="rotate(-30 40 40)">' +
+          '<rect x="14" y="31" width="38" height="18" rx="4" fill="#a855f7" stroke="#6b21a8" stroke-width="2.5"/>' +
+          '<rect x="52" y="33" width="10" height="14" rx="2" fill="#e9d5ff" stroke="#6b21a8" stroke-width="2"/>' +
+          '<path d="M62 35 L71 38 L71 42 L62 45 Z" fill="#6b21a8"/>' +
+          '<rect x="22" y="35" width="20" height="10" rx="2" fill="#ffffff" opacity="0.85"/>' +
+          '</g>'
+        );
+      case 'coloured_pencil':
+        return wrap(
+          '<g transform="translate(-14,0)">' +
+          '<rect x="26" y="26" width="10" height="42" rx="1.5" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>' +
+          '<polygon points="26,26 31,12 36,26" fill="#fde68a" stroke="#991b1b" stroke-width="2" stroke-linejoin="round"/>' +
+          '<polygon points="29,17 31,12 33,17" fill="#ef4444"/>' +
+          '</g>' +
+          '<g transform="translate(0,-3)">' +
+          '<rect x="35" y="26" width="10" height="42" rx="1.5" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>' +
+          '<polygon points="35,26 40,12 45,26" fill="#fde68a" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>' +
+          '<polygon points="38,17 40,12 42,17" fill="#3b82f6"/>' +
+          '</g>' +
+          '<g transform="translate(14,0)">' +
+          '<rect x="44" y="26" width="10" height="42" rx="1.5" fill="#22c55e" stroke="#15803d" stroke-width="2"/>' +
+          '<polygon points="44,26 49,12 54,26" fill="#fde68a" stroke="#15803d" stroke-width="2" stroke-linejoin="round"/>' +
+          '<polygon points="47,17 49,12 51,17" fill="#22c55e"/>' +
+          '</g>'
+        );
+      case 'scissors':
+        return wrap(
+          '<line x1="28" y1="50" x2="62" y2="18" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>' +
+          '<line x1="28" y1="30" x2="62" y2="62" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>' +
+          '<circle cx="44" cy="40" r="3.5" fill="#334155"/>' +
+          '<circle cx="22" cy="26" r="10" fill="none" stroke="#ef4444" stroke-width="4.5"/>' +
+          '<circle cx="22" cy="54" r="10" fill="none" stroke="#ef4444" stroke-width="4.5"/>'
+        );
+      case 'pen':
+        return wrap(
+          '<g transform="rotate(-32 40 40)">' +
+          '<rect x="12" y="33" width="44" height="14" rx="5" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/>' +
+          '<polygon points="56,33 70,40 56,47" fill="#cbd5e1" stroke="#1e3a8a" stroke-width="2.5" stroke-linejoin="round"/>' +
+          '<line x1="63" y1="40" x2="70" y2="40" stroke="#1e3a8a" stroke-width="2"/>' +
+          '<line x1="20" y1="30" x2="40" y2="30" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>' +
+          '</g>'
+        );
+      case 'schoolbag':
+        return wrap(
+          '<path d="M30 20 C30 10, 50 10, 50 20" fill="none" stroke="#b91c1c" stroke-width="4" stroke-linecap="round"/>' +
+          '<rect x="16" y="20" width="48" height="48" rx="10" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>' +
+          '<path d="M16 32 Q40 44 64 32" fill="#dc2626" stroke="#991b1b" stroke-width="2.5"/>' +
+          '<rect x="26" y="45" width="28" height="16" rx="4" fill="#fca5a5" stroke="#991b1b" stroke-width="2"/>' +
+          '<rect x="36" y="35" width="8" height="10" rx="2" fill="#fde047" stroke="#854d0e" stroke-width="2"/>'
+        );
+      case 'lunchbox':
+        return wrap(
+          '<rect x="12" y="26" width="56" height="36" rx="8" fill="#fb923c" stroke="#c2410c" stroke-width="2.5"/>' +
+          '<rect x="12" y="26" width="56" height="12" rx="6" fill="#fdba74" stroke="#c2410c" stroke-width="2.5"/>' +
+          '<rect x="33" y="35" width="14" height="8" rx="2" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>' +
+          '<text x="40" y="54" text-anchor="middle" font-size="10" font-weight="900" fill="#ffffff" font-family="sans-serif">LUNCH</text>'
+        );
+      case 'book':
+        return wrap(
+          '<rect x="18" y="14" width="44" height="52" rx="5" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2.5"/>' +
+          '<rect x="18" y="14" width="10" height="52" rx="3" fill="#1d4ed8"/>' +
+          '<rect x="33" y="24" width="22" height="14" rx="2" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>' +
+          '<line x1="36" y1="31" x2="52" y2="31" stroke="#1d4ed8" stroke-width="2"/>'
+        );
+      case 'exercisebook':
+        return wrap(
+          '<rect x="20" y="14" width="44" height="52" rx="4" fill="#fef9c3" stroke="#ca8a04" stroke-width="2.5"/>' +
+          '<path d="M16 22h8 M16 32h8 M16 42h8 M16 52h8 M16 60h8" stroke="#475569" stroke-width="3" stroke-linecap="round"/>' +
+          '<line x1="28" y1="26" x2="56" y2="26" stroke="#94a3b8" stroke-width="2"/>' +
+          '<line x1="28" y1="36" x2="56" y2="36" stroke="#94a3b8" stroke-width="2"/>' +
+          '<line x1="28" y1="46" x2="56" y2="46" stroke="#94a3b8" stroke-width="2"/>' +
+          '<line x1="28" y1="56" x2="50" y2="56" stroke="#94a3b8" stroke-width="2"/>'
+        );
+      case 'pencilcase':
+        return wrap(
+          '<rect x="10" y="24" width="60" height="34" rx="12" fill="#ec4899" stroke="#9d174d" stroke-width="2.5"/>' +
+          '<line x1="12" y1="34" x2="68" y2="34" stroke="#fdf2f8" stroke-width="2.5" stroke-dasharray="4 3"/>' +
+          '<circle cx="62" cy="34" r="4.5" fill="#fde047" stroke="#9d174d" stroke-width="2"/>' +
+          '<circle cx="28" cy="46" r="3" fill="#fbcfe8"/><circle cx="40" cy="46" r="3" fill="#fbcfe8"/><circle cx="52" cy="46" r="3" fill="#fbcfe8"/>'
+        );
+      case 'folder':
+        return wrap(
+          '<path d="M12 24 C12 20 15 18 19 18 L34 18 L40 24 L64 24 C67 24 68 26 68 29 L68 60 C68 63 66 65 63 65 L17 65 C14 65 12 63 12 60 Z" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>' +
+          '<rect x="20" y="34" width="40" height="22" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>'
+        );
+      case 'waterbottle':
+        return wrap(
+          '<rect x="32" y="10" width="16" height="8" rx="3" fill="#1e293b"/>' +
+          '<rect x="29" y="18" width="22" height="7" rx="2" fill="#0284c7" stroke="#0369a1" stroke-width="2"/>' +
+          '<rect x="24" y="25" width="32" height="45" rx="9" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5"/>' +
+          '<path d="M26 46 Q40 41 54 46 L54 61 Q54 68 47 68 L33 68 Q26 68 26 61 Z" fill="#0ea5e9" opacity="0.65"/>'
+        );
+      case 'stickytape':
+        return wrap(
+          '<circle cx="34" cy="42" r="22" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>' +
+          '<circle cx="34" cy="42" r="10" fill="#ffffff" stroke="#0284c7" stroke-width="2.5"/>' +
+          '<path d="M36 20 L68 24 L66 36 L48 34" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5" stroke-linejoin="round"/>' +
+          '<path d="M68 24 L70 28 L68 32 L66 36" fill="none" stroke="#0369a1" stroke-width="2"/>'
+        );
+      default:
+        return '';
+    }
+  }
 
   const SCHOOL_RIDDLES = [
     { clue: 'You can write with it. (Made of wood)', ans: 'pencil', de: 'Damit kannst du schreiben (Bleistift).', accept: ['pencil'] },
@@ -732,9 +880,9 @@
       return {
         topicId,
         tag: `${tagLabel} (Write)`,
-        prompt: 'Write the English word! – Schreibe das englische Wort.',
-        hint: `Deutsch: ${item.de} · Hilfe: ${firstLetterMask(item.en)}`,
-        visualHtml: `<div style="text-align:center;margin:0.4rem 0;"><div style="font-size:2.6rem;line-height:1.1;">${item.icon}</div><div style="margin-top:0.35rem;font-weight:700;">${item.de}</div></div>`,
+        prompt: 'Write the English word! – Schreibe das englische Wort zum Bild.',
+        hint: `Das Bild zeigt: ${item.de} · Hilfe: ${firstLetterMask(item.en)}`,
+        visualHtml: `<div style="text-align:center;margin:0.45rem 0;">${schoolSvg(item.svgKey)}</div>`,
         type: 'text_input',
         placeholder: `${item.en[0]}…`,
         expected: item.en,
@@ -766,8 +914,8 @@
       topicId,
       tag: tagLabel,
       prompt: 'What is it in English? – Wie heißt das auf Englisch?',
-      hint: `Überlege: Wie heißt „${item.de}“ auf Englisch? Anfangsbuchstabe: ${item.en[0]}…`,
-      visualHtml: `<div style="text-align:center;margin:0.4rem 0;"><div style="font-size:2.6rem;line-height:1.1;">${item.icon}</div><div style="margin-top:0.35rem;font-weight:700;">${item.de}</div></div>`,
+      hint: `Das Bild zeigt: ${item.de} · Anfangsbuchstabe: ${item.en[0]}…`,
+      visualHtml: `<div style="text-align:center;margin:0.45rem 0;">${schoolSvg(item.svgKey)}</div>`,
       type: 'multiple_choice',
       options: shuffle([item.en, ...dist]),
       expected: item.en,

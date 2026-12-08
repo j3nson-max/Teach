@@ -273,14 +273,114 @@
     "What don't you like?": ["What don't you like?", 'What do you not like?']
   };
 
-  const MUFFIN_SVG =
-    '<svg viewBox="0 0 80 80" width="64" height="64" style="display:inline-block;vertical-align:middle;" aria-hidden="true">' +
-    '<path d="M18 44 L24 70 L56 70 L62 44 Z" fill="#fcd34d" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/>' +
-    '<path d="M28 46 L31 70 M40 46 L40 70 M52 46 L49 70" stroke="#b45309" stroke-width="2"/>' +
-    '<path d="M14 46 C10 30 24 16 40 16 C56 16 70 30 66 46 Z" fill="#a16207" stroke="#713f12" stroke-width="2.5"/>' +
-    '<circle cx="30" cy="30" r="3" fill="#3b1d0a"/><circle cx="44" cy="25" r="3" fill="#3b1d0a"/><circle cx="52" cy="36" r="3" fill="#3b1d0a"/>' +
-    '<circle cx="36" cy="39" r="3" fill="#3b1d0a"/><circle cx="23" cy="40" r="2.6" fill="#3b1d0a"/>' +
-    '</svg>';
+  function iconSvg(inner, size) {
+    const px = size || 84;
+    const style = size ? 'display:inline-block;vertical-align:middle;' : 'display:block;margin:0 auto;';
+    return `<svg viewBox="0 0 80 80" width="${px}" height="${px}" style="${style}" aria-hidden="true">${inner}</svg>`;
+  }
+
+  const ANGLICISM_SVGS = {
+    muffin: iconSvg(
+      '<path d="M18 44 L24 70 L56 70 L62 44 Z" fill="#fcd34d" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M28 46 L31 70 M40 46 L40 70 M52 46 L49 70" stroke="#b45309" stroke-width="2"/>' +
+      '<path d="M14 46 C10 30 24 16 40 16 C56 16 70 30 66 46 Z" fill="#a16207" stroke="#713f12" stroke-width="2.5"/>' +
+      '<circle cx="30" cy="30" r="3" fill="#3b1d0a"/><circle cx="44" cy="25" r="3" fill="#3b1d0a"/><circle cx="52" cy="36" r="3" fill="#3b1d0a"/>' +
+      '<circle cx="36" cy="39" r="3" fill="#3b1d0a"/><circle cx="23" cy="40" r="2.6" fill="#3b1d0a"/>',
+      76
+    ),
+    tablet: iconSvg(
+      '<rect x="6" y="16" width="68" height="48" rx="6" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>' +
+      '<rect x="13" y="21" width="52" height="38" rx="2" fill="#e0f2fe"/>' +
+      '<rect x="18" y="26" width="10" height="10" rx="2.5" fill="#ef4444"/>' +
+      '<rect x="33" y="26" width="10" height="10" rx="2.5" fill="#22c55e"/>' +
+      '<rect x="48" y="26" width="10" height="10" rx="2.5" fill="#f59e0b"/>' +
+      '<rect x="18" y="42" width="10" height="10" rx="2.5" fill="#3b82f6"/>' +
+      '<rect x="33" y="42" width="10" height="10" rx="2.5" fill="#a855f7"/>' +
+      '<rect x="48" y="42" width="10" height="10" rx="2.5" fill="#ec4899"/>' +
+      '<circle cx="69.5" cy="40" r="2.3" fill="#94a3b8"/>',
+      76
+    ),
+    pullover: iconSvg(
+      '<path d="M27 14 C33 20 47 20 53 14 L67 22 L73 58 L61 60 L56 36 L56 68 L24 68 L24 36 L19 60 L7 58 L13 22 Z" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M27 14 C33 22 47 22 53 14" fill="none" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round"/>' +
+      '<rect x="24" y="34" width="32" height="7" fill="#fef08a"/>' +
+      '<rect x="24" y="45" width="32" height="5" fill="#93c5fd"/>' +
+      '<rect x="24" y="62" width="32" height="6" rx="1" fill="#1d4ed8"/>' +
+      '<rect x="7" y="54" width="12" height="5" rx="1" transform="rotate(8 13 56)" fill="#1d4ed8"/>' +
+      '<rect x="61" y="54" width="12" height="5" rx="1" transform="rotate(-8 67 56)" fill="#1d4ed8"/>',
+      76
+    ),
+    inlineskates: iconSvg(
+      '<path d="M22 16 L40 16 L42 36 L60 40 C65 41 68 45 68 50 L68 54 L20 54 L20 22 C20 18 21 16 22 16 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M22 28 L41 28 M24 36 L44 36" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>' +
+      '<rect x="18" y="54" width="52" height="5" rx="2" fill="#475569"/>' +
+      '<circle cx="24" cy="64" r="6" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/><circle cx="24" cy="64" r="2.2" fill="#facc15"/>' +
+      '<circle cx="38" cy="64" r="6" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/><circle cx="38" cy="64" r="2.2" fill="#facc15"/>' +
+      '<circle cx="52" cy="64" r="6" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/><circle cx="52" cy="64" r="2.2" fill="#facc15"/>' +
+      '<circle cx="66" cy="64" r="6" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/><circle cx="66" cy="64" r="2.2" fill="#facc15"/>',
+      76
+    ),
+    ketchup: iconSvg(
+      '<polygon points="37,8 43,8 45,18 35,18" fill="#ffffff" stroke="#991b1b" stroke-width="2" stroke-linejoin="round"/>' +
+      '<rect x="32" y="18" width="16" height="7" rx="2" fill="#ffffff" stroke="#991b1b" stroke-width="2"/>' +
+      '<path d="M32 25 L25 34 L25 68 C25 71 27 73 30 73 L50 73 C53 73 55 71 55 68 L55 34 L48 25 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<rect x="28" y="40" width="24" height="22" rx="3" fill="#fef2f2" stroke="#991b1b" stroke-width="1.5"/>' +
+      '<circle cx="40" cy="53" r="6.5" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>' +
+      '<path d="M37 46 L40 48 L43 46 M40 44 L40 48" stroke="#15803d" stroke-width="2" stroke-linecap="round"/>',
+      76
+    ),
+    toaster: iconSvg(
+      '<path d="M22 30 C19 20 26 14 34 15 C42 14 49 20 46 30 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>' +
+      '<path d="M36 30 C33 18 41 12 49 13 C57 12 63 18 60 30 Z" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>' +
+      '<rect x="12" y="28" width="56" height="38" rx="10" fill="#cbd5e1" stroke="#475569" stroke-width="2.5"/>' +
+      '<rect x="18" y="34" width="38" height="8" rx="3" fill="#e2e8f0"/>' +
+      '<rect x="68" y="38" width="6" height="10" rx="2" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>' +
+      '<rect x="18" y="66" width="10" height="5" rx="2" fill="#334155"/><rect x="52" y="66" width="10" height="5" rx="2" fill="#334155"/>',
+      76
+    ),
+    poster: iconSvg(
+      '<rect x="16" y="10" width="48" height="62" rx="2" fill="#fef9c3" stroke="#64748b" stroke-width="2.5"/>' +
+      '<rect x="21" y="15" width="38" height="38" rx="2" fill="#38bdf8"/>' +
+      '<polygon points="40,20 43.5,29 53,29 45.5,35 48.5,44 40,38.5 31.5,44 34.5,35 27,29 36.5,29" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>' +
+      '<line x1="24" y1="60" x2="56" y2="60" stroke="#334155" stroke-width="3" stroke-linecap="round"/>' +
+      '<line x1="29" y1="66" x2="51" y2="66" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<circle cx="20" cy="14" r="3.5" fill="#ef4444"/><circle cx="60" cy="14" r="3.5" fill="#ef4444"/>' +
+      '<circle cx="20" cy="68" r="3.5" fill="#ef4444"/><circle cx="60" cy="68" r="3.5" fill="#ef4444"/>',
+      76
+    ),
+    park: iconSvg(
+      '<rect x="6" y="10" width="68" height="60" rx="10" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>' +
+      '<circle cx="60" cy="22" r="7" fill="#fde047"/>' +
+      '<path d="M6 48 Q40 42 74 48 L74 64 C74 67 71 70 68 70 L12 70 C9 70 6 67 6 64 Z" fill="#4ade80"/>' +
+      '<rect x="18" y="36" width="5" height="18" fill="#78350f"/><circle cx="20.5" cy="30" r="11" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/>' +
+      '<rect x="34" y="52" width="26" height="5" rx="1.5" fill="#b45309" stroke="#78350f" stroke-width="1.5"/>' +
+      '<rect x="36" y="46" width="22" height="4" rx="1" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>' +
+      '<line x1="38" y1="57" x2="38" y2="64" stroke="#451a03" stroke-width="2.5"/><line x1="56" y1="57" x2="56" y2="64" stroke="#451a03" stroke-width="2.5"/>',
+      76
+    ),
+    test: iconSvg(
+      '<rect x="16" y="8" width="48" height="64" rx="4" fill="#ffffff" stroke="#475569" stroke-width="2.5"/>' +
+      '<line x1="24" y1="20" x2="44" y2="20" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M48 18 L52 22 L59 13" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<line x1="24" y1="34" x2="44" y2="34" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M48 32 L52 36 L59 27" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<line x1="24" y1="48" x2="44" y2="48" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M48 46 L52 50 L59 41" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="52" cy="61" r="8" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>' +
+      '<text x="52" y="65" text-anchor="middle" font-size="11" font-weight="900" fill="#dc2626" font-family="sans-serif">1</text>',
+      76
+    ),
+    shampoo: iconSvg(
+      '<rect x="33" y="12" width="14" height="9" rx="2" fill="#0284c7" stroke="#0369a1" stroke-width="2"/>' +
+      '<path d="M27 21 L53 21 L57 32 L55 68 C55 71 53 73 50 73 L30 73 C27 73 25 71 25 68 L23 32 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<ellipse cx="40" cy="48" rx="11" ry="13" fill="#ffffff" opacity="0.9"/>' +
+      '<path d="M40 39 C40 39 34 46 34 50 A6 6 0 0 0 46 50 C46 46 40 39 40 39 Z" fill="#0ea5e9"/>' +
+      '<circle cx="17" cy="24" r="4.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.8"/>' +
+      '<circle cx="64" cy="20" r="5.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.8"/>' +
+      '<circle cx="67" cy="34" r="3.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.8"/>',
+      76
+    )
+  };
 
   const ANGLICISMS = [
     { en: 'basketball', de: 'Korbball-Sport', icon: '🏀', accept: ['basketball'] },
@@ -289,25 +389,25 @@
     { en: 'hamburger', alt: 'burger', de: 'rundes Brötchen mit Bulette (kurz: burger)', icon: '🍔', accept: ['hamburger', 'burger'] },
     { en: 'hot dog', de: 'Würstchen im langen Brötchen', icon: '🌭', accept: ['hot dog', 'hotdog'] },
     { en: 'cupcake', de: 'kleines Törtchen MIT bunter Sahnehaube', icon: '🧁', accept: ['cupcake'] },
-    { en: 'muffin', de: 'kleiner Rührkuchen OHNE Sahnehaube, mit Schokostückchen', icon: MUFFIN_SVG, accept: ['muffin'] },
+    { en: 'muffin', de: 'kleiner Rührkuchen OHNE Sahnehaube, mit Schokostückchen', icon: ANGLICISM_SVGS.muffin, accept: ['muffin'] },
     { en: 'donut', de: 'süßer Teig-Kringel', icon: '🍩', accept: ['donut', 'doughnut'] },
     { en: 'popcorn', de: 'Kino-Knabberei aus Mais', icon: '🍿', accept: ['popcorn'] },
     { en: 'teddy bear', de: 'Kuschelbär', icon: '🧸', accept: ['teddy bear', 'teddybear'] },
-    { en: 'tablet', de: 'flacher Bildschirm zum Antippen', icon: '📱', accept: ['tablet'] },
+    { en: 'tablet', de: 'flacher Bildschirm zum Antippen', icon: ANGLICISM_SVGS.tablet, accept: ['tablet'] },
     { en: 'computer', de: 'Rechner mit Bildschirm', icon: '🖥️', accept: ['computer'] },
     { en: 'T-shirt', de: 'kurzärmeliges Oberteil', icon: '👕', accept: ['t-shirt', 'tshirt'] },
-    { en: 'pullover', de: 'warmer Strick-Oberteil', icon: '🧥', accept: ['pullover'] },
-    { en: 'inline-skates', alt: 'inliner', de: 'Rollschuhe mit Rollen in einer Reihe (auch: inliner)', icon: '🛼', accept: ['inline-skates', 'inline skates', 'inliner', 'inliners'] },
+    { en: 'pullover', de: 'warmer Strick-Oberteil', icon: ANGLICISM_SVGS.pullover, accept: ['pullover'] },
+    { en: 'inline-skates', alt: 'inliner', de: 'Rollschuhe mit Rollen in einer Reihe (auch: inliner)', icon: ANGLICISM_SVGS.inlineskates, accept: ['inline-skates', 'inline skates', 'inliner', 'inliners'] },
     { en: 'mountain bike', de: 'Gelände-Fahrrad', icon: '🚵', accept: ['mountain bike', 'mountainbike'] },
     { en: 'kiwi', de: 'grüne pelzige Frucht', icon: '🥝', accept: ['kiwi'] },
     { en: 'yoga', de: 'Entspannungs- und Dehnübungen', icon: '🧘', accept: ['yoga'] },
-    { en: 'ketchup', de: 'rote Tomatensoße', icon: '🍅', accept: ['ketchup'] },
-    { en: 'toaster', de: 'Gerät zum Brotrösten', icon: '🍞', accept: ['toaster'] },
-    { en: 'poster', de: 'großes Wandbild', icon: '🖼️', accept: ['poster'] },
+    { en: 'ketchup', de: 'rote Tomatensoße', icon: ANGLICISM_SVGS.ketchup, accept: ['ketchup'] },
+    { en: 'toaster', de: 'Gerät zum Brotrösten', icon: ANGLICISM_SVGS.toaster, accept: ['toaster'] },
+    { en: 'poster', de: 'großes Wandbild', icon: ANGLICISM_SVGS.poster, accept: ['poster'] },
     // Suchsel „Can you find all English/German words?“ – gleiche Wörter in beiden Sprachen
     { en: 'internet', de: 'weltweites Computer-Netz', icon: '🌐', accept: ['internet'], same: true },
-    { en: 'park', de: 'Grünanlage mit Bäumen und Wiesen', icon: '🏞️', accept: ['park'], same: true },
-    { en: 'test', de: 'Klassenarbeit / Prüfung', icon: '📝', accept: ['test'], same: true },
+    { en: 'park', de: 'Grünanlage mit Bäumen und Wiesen', icon: ANGLICISM_SVGS.park, accept: ['park'], same: true },
+    { en: 'test', de: 'Klassenarbeit / Prüfung', icon: ANGLICISM_SVGS.test, accept: ['test'], same: true },
     { en: 'film', de: 'bewegte Bilder im Kino', icon: '🎬', accept: ['film'], same: true },
     { en: 'clown', de: 'lustiger Spaßmacher im Zirkus', icon: '🤡', accept: ['clown'], same: true },
     { en: 'cowboy', de: 'Reiter mit Hut im Wilden Westen', icon: '🤠', accept: ['cowboy'], same: true },
@@ -315,7 +415,7 @@
     { en: 'party', de: 'Feier mit Freunden', icon: '🥳', accept: ['party'], same: true },
     { en: 'winter', de: 'kalte Jahreszeit mit Schnee', icon: '⛄', accept: ['winter'], same: true },
     { en: 'ball', de: 'rundes Spielzeug zum Kicken', icon: '⚽', accept: ['ball'], same: true },
-    { en: 'shampoo', de: 'Seife zum Haarewaschen', icon: '🧴', accept: ['shampoo'], same: true }
+    { en: 'shampoo', de: 'Seife zum Haarewaschen', icon: ANGLICISM_SVGS.shampoo, accept: ['shampoo'], same: true }
   ];
 
   const PENCIL_CASE = [
@@ -351,21 +451,27 @@
     switch (key) {
       case 'ruler':
         return wrap(
-          '<rect x="8" y="28" width="64" height="24" rx="3" fill="#fef08a" stroke="#ca8a04" stroke-width="2.5"/>' +
-          '<path d="M16 28v10 M24 28v6 M32 28v10 M40 28v6 M48 28v10 M56 28v6 M64 28v10" stroke="#854d0e" stroke-width="2" stroke-linecap="round"/>'
+          '<rect x="6" y="25" width="68" height="30" rx="3" fill="#fef08a" stroke="#ca8a04" stroke-width="2.5"/>' +
+          '<path d="M14 25v11 M21 25v6 M28 25v11 M35 25v6 M42 25v11 M49 25v6 M56 25v11 M63 25v6 M68 25v11" stroke="#854d0e" stroke-width="2" stroke-linecap="round"/>' +
+          '<text x="14" y="48" text-anchor="middle" font-size="9" font-weight="800" fill="#854d0e" font-family="sans-serif">0</text>' +
+          '<text x="28" y="48" text-anchor="middle" font-size="9" font-weight="800" fill="#854d0e" font-family="sans-serif">1</text>' +
+          '<text x="42" y="48" text-anchor="middle" font-size="9" font-weight="800" fill="#854d0e" font-family="sans-serif">2</text>' +
+          '<text x="56" y="48" text-anchor="middle" font-size="9" font-weight="800" fill="#854d0e" font-family="sans-serif">3</text>'
         );
       case 'rubber':
         return wrap(
           '<g transform="rotate(-18 40 40)">' +
-          '<rect x="14" y="26" width="32" height="28" rx="4" fill="#fca5a5" stroke="#b91c1c" stroke-width="2.5"/>' +
-          '<rect x="44" y="26" width="22" height="28" rx="4" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2.5"/>' +
-          '<line x1="44" y1="26" x2="44" y2="54" stroke="#334155" stroke-width="2.5"/>' +
+          '<rect x="12" y="25" width="34" height="30" rx="4" fill="#fca5a5" stroke="#b91c1c" stroke-width="2.5"/>' +
+          '<rect x="44" y="25" width="24" height="30" rx="4" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2.5"/>' +
+          '<line x1="44" y1="25" x2="44" y2="55" stroke="#334155" stroke-width="2.5"/>' +
           '</g>'
         );
       case 'pencil':
         return wrap(
           '<g transform="rotate(-32 40 40)">' +
           '<rect x="14" y="32" width="42" height="16" rx="2" fill="#facc15" stroke="#854d0e" stroke-width="2.5"/>' +
+          '<line x1="14" y1="37" x2="56" y2="37" stroke="#ca8a04" stroke-width="1.5"/>' +
+          '<line x1="14" y1="43" x2="56" y2="43" stroke="#ca8a04" stroke-width="1.5"/>' +
           '<polygon points="56,32 70,40 56,48" fill="#fde68a" stroke="#854d0e" stroke-width="2.5" stroke-linejoin="round"/>' +
           '<polygon points="65,37 70,40 65,43" fill="#1e293b"/>' +
           '<rect x="10" y="32" width="7" height="16" rx="2" fill="#f472b6" stroke="#9d174d" stroke-width="2"/>' +
@@ -373,27 +479,45 @@
           '</g>'
         );
       case 'sharpener':
+        // Klassischer Keil-Anspitzer mit Klinge + Bleistiftende im Loch (sofort erkennbar!)
         return wrap(
-          '<rect x="16" y="18" width="48" height="44" rx="7" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5"/>' +
-          '<rect x="26" y="24" width="22" height="32" rx="2" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>' +
-          '<line x1="37" y1="26" x2="37" y2="54" stroke="#334155" stroke-width="2"/>' +
-          '<circle cx="48" cy="40" r="8" fill="#1e293b" stroke="#0369a1" stroke-width="2"/>' +
-          '<circle cx="31" cy="40" r="3" fill="#64748b"/>'
+          '<rect x="52" y="34" width="24" height="12" rx="1.5" fill="#facc15" stroke="#854d0e" stroke-width="2"/>' +
+          '<line x1="52" y1="40" x2="76" y2="40" stroke="#ca8a04" stroke-width="1.5"/>' +
+          '<path d="M12 22 L54 16 C58 16 60 19 60 23 L60 57 C60 61 58 64 54 64 L12 58 C8 57 6 54 6 50 L6 30 C6 26 8 23 12 22 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5" stroke-linejoin="round"/>' +
+          '<polygon points="18,25 46,21 46,59 18,55" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>' +
+          '<line x1="23" y1="25" x2="23" y2="55" stroke="#0f172a" stroke-width="2.5"/>' +
+          '<circle cx="36" cy="40" r="4.5" fill="#94a3b8" stroke="#334155" stroke-width="2"/>' +
+          '<line x1="33" y1="40" x2="39" y2="40" stroke="#334155" stroke-width="1.8"/>' +
+          '<ellipse cx="54" cy="40" rx="4.5" ry="7.5" fill="#0f172a"/>'
         );
       case 'glue':
+        // Offener Klebestift (ohne Text-Spoiler!) mit herausgedrehter Klebmasse & Kappe daneben
         return wrap(
-          '<rect x="25" y="22" width="30" height="46" rx="5" fill="#fef08a" stroke="#ca8a04" stroke-width="2.5"/>' +
-          '<rect x="27" y="10" width="26" height="14" rx="4" fill="#ef4444" stroke="#b91c1c" stroke-width="2.5"/>' +
-          '<rect x="29" y="36" width="22" height="16" rx="2" fill="#ffffff" stroke="#ca8a04" stroke-width="1.5"/>' +
-          '<text x="40" y="48" text-anchor="middle" font-size="9.5" font-weight="900" fill="#b91c1c" font-family="sans-serif">GLUE</text>'
+          '<rect x="20" y="12" width="18" height="14" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>' +
+          '<rect x="16" y="25" width="26" height="40" rx="3" fill="#facc15" stroke="#a16207" stroke-width="2.5"/>' +
+          '<rect x="16" y="34" width="26" height="15" fill="#ef4444"/>' +
+          '<rect x="15" y="62" width="28" height="9" rx="3" fill="#dc2626" stroke="#991b1b" stroke-width="2"/>' +
+          '<path d="M21 63v7 M27 63v7 M33 63v7 M39 63v7" stroke="#fca5a5" stroke-width="1.5"/>' +
+          '<rect x="50" y="45" width="20" height="26" rx="4" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>'
         );
       case 'felttip':
+        // 3 bunte Filzstifte mit dicker Plastik-Hülle, Filzspitze & gezeichneter Farblinie
         return wrap(
-          '<g transform="rotate(-30 40 40)">' +
-          '<rect x="14" y="31" width="38" height="18" rx="4" fill="#a855f7" stroke="#6b21a8" stroke-width="2.5"/>' +
-          '<rect x="52" y="33" width="10" height="14" rx="2" fill="#e9d5ff" stroke="#6b21a8" stroke-width="2"/>' +
-          '<path d="M62 35 L71 38 L71 42 L62 45 Z" fill="#6b21a8"/>' +
-          '<rect x="22" y="35" width="20" height="10" rx="2" fill="#ffffff" opacity="0.85"/>' +
+          '<path d="M10 68 Q28 60 44 68 T72 66" fill="none" stroke="#a855f7" stroke-width="4.5" stroke-linecap="round"/>' +
+          '<g transform="translate(-14,0)">' +
+          '<rect x="26" y="26" width="12" height="32" rx="2.5" fill="#a855f7" stroke="#6b21a8" stroke-width="2"/>' +
+          '<rect x="28" y="19" width="8" height="7" rx="1" fill="#ffffff" stroke="#6b21a8" stroke-width="1.8"/>' +
+          '<path d="M29 19 L31 11 L33 11 L35 19 Z" fill="#a855f7" stroke="#6b21a8" stroke-width="1.5"/>' +
+          '</g>' +
+          '<g transform="translate(0,-3)">' +
+          '<rect x="34" y="26" width="12" height="32" rx="2.5" fill="#f97316" stroke="#c2410c" stroke-width="2"/>' +
+          '<rect x="36" y="19" width="8" height="7" rx="1" fill="#ffffff" stroke="#c2410c" stroke-width="1.8"/>' +
+          '<path d="M37 19 L39 11 L41 11 L43 19 Z" fill="#f97316" stroke="#c2410c" stroke-width="1.5"/>' +
+          '</g>' +
+          '<g transform="translate(14,0)">' +
+          '<rect x="42" y="26" width="12" height="32" rx="2.5" fill="#06b6d4" stroke="#0e7490" stroke-width="2"/>' +
+          '<rect x="44" y="19" width="8" height="7" rx="1" fill="#ffffff" stroke="#0e7490" stroke-width="1.8"/>' +
+          '<path d="M45 19 L47 11 L49 11 L51 19 Z" fill="#06b6d4" stroke="#0e7490" stroke-width="1.5"/>' +
           '</g>'
         );
       case 'coloured_pencil':
@@ -423,93 +547,133 @@
           '<circle cx="22" cy="54" r="10" fill="none" stroke="#ef4444" stroke-width="4.5"/>'
         );
       case 'pen':
+        // Echter Füller mit silberner Schreibfeder (Spalt + Loch) und Tintenklecks
         return wrap(
-          '<g transform="rotate(-32 40 40)">' +
-          '<rect x="12" y="33" width="44" height="14" rx="5" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/>' +
-          '<polygon points="56,33 70,40 56,47" fill="#cbd5e1" stroke="#1e3a8a" stroke-width="2.5" stroke-linejoin="round"/>' +
-          '<line x1="63" y1="40" x2="70" y2="40" stroke="#1e3a8a" stroke-width="2"/>' +
-          '<line x1="20" y1="30" x2="40" y2="30" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>' +
+          '<path d="M62 62 C62 62 56 68 56 71 A6 6 0 0 0 68 71 C68 68 62 62 62 62 Z" fill="#2563eb" opacity="0.85"/>' +
+          '<g transform="rotate(-35 38 38)">' +
+          '<rect x="8" y="32" width="38" height="14" rx="6" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2.5"/>' +
+          '<rect x="44" y="34" width="8" height="10" fill="#facc15" stroke="#854d0e" stroke-width="1.5"/>' +
+          '<path d="M52 34 L63 32 L72 39 L63 46 L52 44 Z" fill="#e2e8f0" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>' +
+          '<line x1="62" y1="39" x2="72" y2="39" stroke="#1e293b" stroke-width="1.8"/>' +
+          '<circle cx="61" cy="39" r="2" fill="#1e293b"/>' +
+          '<line x1="16" y1="29" x2="34" y2="29" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>' +
           '</g>'
         );
       case 'schoolbag':
+        // Klassischer Schulranzen mit Tragegriff, Schultergurten & Reflektorstreifen
         return wrap(
-          '<path d="M30 20 C30 10, 50 10, 50 20" fill="none" stroke="#b91c1c" stroke-width="4" stroke-linecap="round"/>' +
-          '<rect x="16" y="20" width="48" height="48" rx="10" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>' +
-          '<path d="M16 32 Q40 44 64 32" fill="#dc2626" stroke="#991b1b" stroke-width="2.5"/>' +
-          '<rect x="26" y="45" width="28" height="16" rx="4" fill="#fca5a5" stroke="#991b1b" stroke-width="2"/>' +
-          '<rect x="36" y="35" width="8" height="10" rx="2" fill="#fde047" stroke="#854d0e" stroke-width="2"/>'
+          '<path d="M18 26 C10 34 10 56 18 62 M62 26 C70 34 70 56 62 62" fill="none" stroke="#991b1b" stroke-width="5" stroke-linecap="round"/>' +
+          '<path d="M31 20 C31 10, 49 10, 49 20" fill="none" stroke="#991b1b" stroke-width="4" stroke-linecap="round"/>' +
+          '<rect x="17" y="19" width="46" height="50" rx="9" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>' +
+          '<path d="M17 34 Q40 46 63 34 L63 23 C63 20 60 19 57 19 L23 19 C20 19 17 20 17 23 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2.5"/>' +
+          '<rect x="25" y="48" width="30" height="15" rx="4" fill="#fca5a5" stroke="#991b1b" stroke-width="2"/>' +
+          '<rect x="25" y="54" width="30" height="4" fill="#fef08a"/>' +
+          '<rect x="35" y="36" width="10" height="10" rx="2.5" fill="#fde047" stroke="#854d0e" stroke-width="2"/>'
         );
       case 'lunchbox':
+        // Offene Brotdose (ohne Text-Spoiler!) mit Pausenbrot & Apfel darin
         return wrap(
-          '<rect x="12" y="26" width="56" height="36" rx="8" fill="#fb923c" stroke="#c2410c" stroke-width="2.5"/>' +
-          '<rect x="12" y="26" width="56" height="12" rx="6" fill="#fdba74" stroke="#c2410c" stroke-width="2.5"/>' +
-          '<rect x="33" y="35" width="14" height="8" rx="2" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>' +
-          '<text x="40" y="54" text-anchor="middle" font-size="10" font-weight="900" fill="#ffffff" font-family="sans-serif">LUNCH</text>'
+          '<path d="M14 34 L18 14 C19 11 22 10 25 10 L55 10 C58 10 61 11 62 14 L66 34 Z" fill="#fdba74" stroke="#c2410c" stroke-width="2.5" stroke-linejoin="round"/>' +
+          '<rect x="12" y="34" width="56" height="34" rx="7" fill="#fb923c" stroke="#c2410c" stroke-width="2.5"/>' +
+          '<rect x="17" y="38" width="46" height="24" rx="4" fill="#fff7ed"/>' +
+          '<polygon points="21,58 31,42 42,58" fill="#fde68a" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>' +
+          '<line x1="25" y1="53" x2="38" y2="53" stroke="#22c55e" stroke-width="2.5"/>' +
+          '<circle cx="52" cy="52" r="8" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>' +
+          '<path d="M52 44 C53 41 56 40 57 42" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linecap="round"/>'
         );
       case 'book':
+        // Leicht geöffnetes Buch mit sichtbaren weißen Seiten & rotem Lesezeichen
         return wrap(
-          '<rect x="18" y="14" width="44" height="52" rx="5" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2.5"/>' +
-          '<rect x="18" y="14" width="10" height="52" rx="3" fill="#1d4ed8"/>' +
-          '<rect x="33" y="24" width="22" height="14" rx="2" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>' +
-          '<line x1="36" y1="31" x2="52" y2="31" stroke="#1d4ed8" stroke-width="2"/>'
+          '<rect x="16" y="12" width="46" height="54" rx="4" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/>' +
+          '<rect x="16" y="12" width="9" height="54" rx="2" fill="#1e3a8a"/>' +
+          '<path d="M22 60 L62 60 L62 66 L22 66 C18 66 16 64 16 62 C16 60 18 60 22 60 Z" fill="#f8fafc" stroke="#1e3a8a" stroke-width="2"/>' +
+          '<line x1="24" y1="63" x2="58" y2="63" stroke="#94a3b8" stroke-width="1.5"/>' +
+          '<polygon points="48,65 55,65 55,75 51.5,71 48,75" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/>' +
+          '<rect x="31" y="23" width="24" height="16" rx="2" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.5"/>' +
+          '<line x1="35" y1="29" x2="51" y2="29" stroke="#1e3a8a" stroke-width="2"/>' +
+          '<line x1="35" y1="34" x2="47" y2="34" stroke="#60a5fa" stroke-width="2"/>'
         );
       case 'exercisebook':
+        // Aufgeschlagenes liniertes Schulheft mit rotem Rand
         return wrap(
-          '<rect x="20" y="14" width="44" height="52" rx="4" fill="#fef9c3" stroke="#ca8a04" stroke-width="2.5"/>' +
-          '<path d="M16 22h8 M16 32h8 M16 42h8 M16 52h8 M16 60h8" stroke="#475569" stroke-width="3" stroke-linecap="round"/>' +
-          '<line x1="28" y1="26" x2="56" y2="26" stroke="#94a3b8" stroke-width="2"/>' +
-          '<line x1="28" y1="36" x2="56" y2="36" stroke="#94a3b8" stroke-width="2"/>' +
-          '<line x1="28" y1="46" x2="56" y2="46" stroke="#94a3b8" stroke-width="2"/>' +
-          '<line x1="28" y1="56" x2="50" y2="56" stroke="#94a3b8" stroke-width="2"/>'
+          '<rect x="8" y="16" width="32" height="50" rx="3" fill="#ffffff" stroke="#ca8a04" stroke-width="2.5"/>' +
+          '<rect x="40" y="16" width="32" height="50" rx="3" fill="#ffffff" stroke="#ca8a04" stroke-width="2.5"/>' +
+          '<line x1="15" y1="18" x2="15" y2="64" stroke="#fca5a5" stroke-width="1.5"/>' +
+          '<line x1="65" y1="18" x2="65" y2="64" stroke="#fca5a5" stroke-width="1.5"/>' +
+          '<path d="M12 26h24 M12 34h24 M12 42h24 M12 50h24 M12 58h24 M44 26h24 M44 34h24 M44 42h24 M44 50h24 M44 58h24" stroke="#93c5fd" stroke-width="1.8"/>' +
+          '<line x1="40" y1="16" x2="40" y2="66" stroke="#a16207" stroke-width="2.5"/>'
         );
       case 'pencilcase':
+        // Offenes Federmäppchen mit herausschauendem Bleistift & Lineal
         return wrap(
-          '<rect x="10" y="24" width="60" height="34" rx="12" fill="#ec4899" stroke="#9d174d" stroke-width="2.5"/>' +
-          '<line x1="12" y1="34" x2="68" y2="34" stroke="#fdf2f8" stroke-width="2.5" stroke-dasharray="4 3"/>' +
-          '<circle cx="62" cy="34" r="4.5" fill="#fde047" stroke="#9d174d" stroke-width="2"/>' +
-          '<circle cx="28" cy="46" r="3" fill="#fbcfe8"/><circle cx="40" cy="46" r="3" fill="#fbcfe8"/><circle cx="52" cy="46" r="3" fill="#fbcfe8"/>'
+          '<g transform="rotate(-14 30 28)">' +
+          '<rect x="20" y="14" width="12" height="32" rx="1.5" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>' +
+          '<path d="M20 20h4 M20 26h4 M20 32h4" stroke="#854d0e" stroke-width="1.5"/>' +
+          '</g>' +
+          '<g transform="rotate(14 52 28)">' +
+          '<rect x="46" y="18" width="9" height="28" fill="#facc15" stroke="#854d0e" stroke-width="2"/>' +
+          '<polygon points="46,18 50.5,8 55,18" fill="#fde68a" stroke="#854d0e" stroke-width="2" stroke-linejoin="round"/>' +
+          '<polygon points="49,12 50.5,8 52,12" fill="#1e293b"/>' +
+          '</g>' +
+          '<rect x="10" y="34" width="60" height="32" rx="10" fill="#ec4899" stroke="#9d174d" stroke-width="2.5"/>' +
+          '<line x1="12" y1="42" x2="68" y2="42" stroke="#fdf2f8" stroke-width="2.5" stroke-dasharray="4 3"/>' +
+          '<circle cx="62" cy="42" r="4.5" fill="#fde047" stroke="#9d174d" stroke-width="2"/>'
         );
       case 'folder':
+        // Schnellhefter mit weißen Blättern darin & Beschriftungsstreifen
         return wrap(
-          '<path d="M12 24 C12 20 15 18 19 18 L34 18 L40 24 L64 24 C67 24 68 26 68 29 L68 60 C68 63 66 65 63 65 L17 65 C14 65 12 63 12 60 Z" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>' +
-          '<rect x="20" y="34" width="40" height="22" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>'
+          '<rect x="14" y="14" width="48" height="56" rx="4" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>' +
+          '<rect x="22" y="18" width="44" height="48" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>' +
+          '<line x1="28" y1="28" x2="58" y2="28" stroke="#cbd5e1" stroke-width="2"/>' +
+          '<line x1="28" y1="36" x2="54" y2="36" stroke="#cbd5e1" stroke-width="2"/>' +
+          '<rect x="14" y="14" width="38" height="56" rx="4" fill="#4ade80" stroke="#15803d" stroke-width="2.5"/>' +
+          '<rect x="20" y="28" width="24" height="12" rx="2" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>'
         );
       case 'waterbottle':
+        // Trinkflasche mit Trinkaufsatz & Wassertropfen-Symbol
         return wrap(
-          '<rect x="32" y="10" width="16" height="8" rx="3" fill="#1e293b"/>' +
-          '<rect x="29" y="18" width="22" height="7" rx="2" fill="#0284c7" stroke="#0369a1" stroke-width="2"/>' +
-          '<rect x="24" y="25" width="32" height="45" rx="9" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5"/>' +
-          '<path d="M26 46 Q40 41 54 46 L54 61 Q54 68 47 68 L33 68 Q26 68 26 61 Z" fill="#0ea5e9" opacity="0.65"/>'
+          '<rect x="35" y="7" width="10" height="8" rx="2" fill="#0f172a"/>' +
+          '<rect x="29" y="15" width="22" height="8" rx="3" fill="#0284c7" stroke="#0369a1" stroke-width="2"/>' +
+          '<rect x="23" y="23" width="34" height="49" rx="10" fill="#bae6fd" stroke="#0369a1" stroke-width="2.5"/>' +
+          '<path d="M25 44 Q40 39 55 44 L55 62 Q55 70 47 70 L33 70 Q25 70 25 62 Z" fill="#38bdf8"/>' +
+          '<path d="M40 33 C40 33 34 40 34 44 A6 6 0 0 0 46 44 C46 40 40 33 40 33 Z" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>'
         );
       case 'stickytape':
+        // Klebebandrolle mit ausgezogenem durchsichtigem Klebestreifen & gezackter Abrisskante
         return wrap(
-          '<circle cx="34" cy="42" r="22" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>' +
-          '<circle cx="34" cy="42" r="10" fill="#ffffff" stroke="#0284c7" stroke-width="2.5"/>' +
-          '<path d="M36 20 L68 24 L66 36 L48 34" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5" stroke-linejoin="round"/>' +
-          '<path d="M68 24 L70 28 L68 32 L66 36" fill="none" stroke="#0369a1" stroke-width="2"/>'
+          '<circle cx="32" cy="44" r="22" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>' +
+          '<circle cx="32" cy="44" r="10" fill="#ffffff" stroke="#0284c7" stroke-width="2.5"/>' +
+          '<path d="M32 22 L70 22 L67 26 L70 30 L67 34 L48 34" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5" stroke-linejoin="round"/>' +
+          '<line x1="40" y1="27" x2="62" y2="27" stroke="#ffffff" stroke-width="2" opacity="0.8"/>'
         );
       case 'teacher':
+        // Freundliche Lehrerin mit Brille, Zeigestock & grüner Schultafel (ABC / 1+1)
         return wrap(
-          '<rect x="30" y="8" width="46" height="34" rx="3" fill="#166534" stroke="#78350f" stroke-width="3"/>' +
-          '<text x="53" y="30" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff" font-family="sans-serif">ABC</text>' +
-          '<line x1="24" y1="40" x2="40" y2="26" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>' +
-          '<circle cx="18" cy="26" r="8" fill="#fcd9b6" stroke="#9a3412" stroke-width="2"/>' +
-          '<path d="M10 24 C10 14 26 14 26 24 L26 20 C22 16 14 16 10 20 Z" fill="#78350f"/>' +
-          '<rect x="12" y="20" width="12" height="4" rx="1" fill="none" stroke="#1e293b" stroke-width="1.5"/>' +
-          '<path d="M6 76 L8 44 C8 38 28 38 28 44 L30 76 Z" fill="#7c3aed" stroke="#4c1d95" stroke-width="2.5"/>' +
-          '<line x1="26" y1="46" x2="24" y2="40" stroke="#fcd9b6" stroke-width="4" stroke-linecap="round"/>'
+          '<rect x="32" y="8" width="44" height="36" rx="3" fill="#166534" stroke="#92400e" stroke-width="3"/>' +
+          '<text x="54" y="24" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff" font-family="sans-serif">ABC</text>' +
+          '<text x="54" y="38" text-anchor="middle" font-size="10" font-weight="800" fill="#fde047" font-family="sans-serif">1+1=2</text>' +
+          '<circle cx="19" cy="24" r="9.5" fill="#fde2c4" stroke="#9a3412" stroke-width="2"/>' +
+          '<path d="M9.5 23 C9.5 11 28.5 11 28.5 23 C25 18 13 18 9.5 23 Z" fill="#78350f"/>' +
+          '<circle cx="15.5" cy="24" r="2.6" fill="none" stroke="#1e293b" stroke-width="1.5"/>' +
+          '<circle cx="22.5" cy="24" r="2.6" fill="none" stroke="#1e293b" stroke-width="1.5"/>' +
+          '<line x1="18.1" y1="24" x2="19.9" y2="24" stroke="#1e293b" stroke-width="1.4"/>' +
+          '<path d="M16 29 Q19 31.5 22 29" fill="none" stroke="#9a3412" stroke-width="1.6" stroke-linecap="round"/>' +
+          '<path d="M8 74 L10 42 C10 36 28 36 28 42 L30 74 Z" fill="#6366f1" stroke="#3730a3" stroke-width="2.2"/>' +
+          '<line x1="27" y1="45" x2="45" y2="28" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>'
         );
       case 'pupil':
+        // Freundliches Schulkind mit Schulranzen auf dem Rücken & Heft in der Hand
         return wrap(
-          '<rect x="44" y="40" width="26" height="28" rx="6" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>' +
-          '<rect x="49" y="50" width="16" height="10" rx="3" fill="#fca5a5" stroke="#991b1b" stroke-width="1.5"/>' +
-          '<circle cx="32" cy="28" r="11" fill="#fcd9b6" stroke="#9a3412" stroke-width="2"/>' +
-          '<path d="M21 26 C21 12 43 12 43 26 C40 20 26 18 21 26 Z" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>' +
-          '<circle cx="28" cy="29" r="1.6" fill="#1e293b"/><circle cx="36" cy="29" r="1.6" fill="#1e293b"/>' +
-          '<path d="M28 34 Q32 37 36 34" fill="none" stroke="#9a3412" stroke-width="1.8" stroke-linecap="round"/>' +
-          '<path d="M20 70 L22 46 C22 40 42 40 42 46 L44 70 Z" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>' +
-          '<path d="M40 46 L46 44" stroke="#991b1b" stroke-width="3" stroke-linecap="round"/>' +
-          '<rect x="24" y="70" width="6" height="8" fill="#1e40af"/><rect x="34" y="70" width="6" height="8" fill="#1e40af"/>'
+          '<rect x="24" y="38" width="32" height="24" rx="7" fill="#ef4444" stroke="#991b1b" stroke-width="2.2"/>' +
+          '<circle cx="40" cy="23" r="11" fill="#fde2c4" stroke="#9a3412" stroke-width="2"/>' +
+          '<path d="M29 22 C29 10 51 10 51 22 C47 16 33 16 29 22 Z" fill="#eab308" stroke="#a16207" stroke-width="1.5"/>' +
+          '<circle cx="36" cy="24" r="1.6" fill="#1e293b"/><circle cx="44" cy="24" r="1.6" fill="#1e293b"/>' +
+          '<path d="M36 29 Q40 32.5 44 29" fill="none" stroke="#9a3412" stroke-width="1.8" stroke-linecap="round"/>' +
+          '<path d="M28 66 L30 41 C30 36 50 36 50 41 L52 66 Z" fill="#22c55e" stroke="#15803d" stroke-width="2.2"/>' +
+          '<line x1="33" y1="38" x2="33" y2="54" stroke="#991b1b" stroke-width="3" stroke-linecap="round"/>' +
+          '<line x1="47" y1="38" x2="47" y2="54" stroke="#991b1b" stroke-width="3" stroke-linecap="round"/>' +
+          '<rect x="52" y="47" width="14" height="17" rx="2" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1.8"/>' +
+          '<rect x="33" y="66" width="5" height="9" rx="1" fill="#1e40af"/><rect x="42" y="66" width="5" height="9" rx="1" fill="#1e40af"/>'
         );
       default:
         return '';

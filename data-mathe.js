@@ -772,13 +772,26 @@
      3. NACHBARZAHLEN, NACHBARZEHNER, NACHBARHUNDERTER
      ========================================================================== */
 
-  function genNachbarzahlen(forceTricky) {
+  function genNachbarzahlen(forceTricky, subFilter) {
     const isEasy = currentDifficulty === 'easy';
-    const mode = isEasy
-      ? pick(['vn', 'nz', 'nh'])
-      : forceTricky
-        ? pick(['vn_tricky', 'vn_reverse'])
-        : pick(['vn', 'vn_tricky', 'vn_reverse', 'nz', 'nh']);
+    let mode;
+    if (subFilter === 'vn') {
+      mode = isEasy
+        ? 'vn'
+        : forceTricky
+          ? pick(['vn_tricky', 'vn_reverse'])
+          : pick(['vn', 'vn_tricky', 'vn_reverse']);
+    } else if (subFilter === 'nz') {
+      mode = 'nz';
+    } else if (subFilter === 'nh') {
+      mode = 'nh';
+    } else {
+      mode = isEasy
+        ? pick(['vn', 'nz', 'nh'])
+        : forceTricky
+          ? pick(['vn_tricky', 'vn_reverse'])
+          : pick(['vn', 'vn_tricky', 'vn_reverse', 'nz', 'nh']);
+    }
 
     if (mode === 'vn_reverse') {
       const z = randInt(105, 995);
@@ -2492,7 +2505,7 @@
     switch (topicId) {
       case 'steckbriefe':   q = genSteckbriefe(forceTricky); break;
       case 'zahlenstrahl':  q = genZahlenstrahl(forceTricky); break;
-      case 'nachbarzahlen': q = genNachbarzahlen(forceTricky); break;
+      case 'nachbarzahlen': q = genNachbarzahlen(forceTricky, subFilter); break;
       case 'runden':        q = genRunden(forceTricky, subFilter); break;
       case 'quersumme':     q = genQuersumme(forceTricky); break;
       case 'zahlenraetsel': q = genZahlenraetsel(forceTricky); break;

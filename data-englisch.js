@@ -394,6 +394,16 @@
     accent: '#0f766e',
     accentDark: '#115e59',
     accentSoft: '#f0fdfa',
+    UNITS: [
+      {
+        id: 'englisch_a1',
+        title: 'Unit 1: Basics & Everyday Words',
+        shortTitle: 'Unit 1',
+        subtitle: 'Unit 1 · Vokabeln & Hörverstehen · Klasse 3',
+        storageBucket: 'englisch',
+        TOPICS
+      }
+    ],
     TOPICS,
     setDifficulty,
     getDifficulty,

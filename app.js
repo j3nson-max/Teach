@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v15';
+  const APP_VERSION = 'v16';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -460,6 +460,7 @@
     if (!subj) return;
     document.documentElement.style.setProperty('--accent', subj.accent || '#b83b73');
     document.documentElement.style.setProperty('--accent-dark', subj.accentDark || '#962c5b');
+    document.documentElement.style.setProperty('--accent-hover', subj.accentDark || '#9e2f61');
     document.documentElement.style.setProperty('--accent-soft', subj.accentSoft || '#fbe9f1');
   }
 
@@ -1398,7 +1399,7 @@
         btn.addEventListener('click', () => {
           if (state.checked) return;
           state.selectedChoice = btn.dataset.val;
-          el.answerArea.querySelectorAll('.choice-btn').forEach((b) => b.classList.remove('selected'));
+          el.answerArea.querySelectorAll('.choice-btn').forEach((b) => b.classList.remove('selected', 'is-retry'));
           btn.classList.add('selected');
           const slot = document.getElementById('compare-slot');
           slot.textContent = btn.dataset.val;
@@ -1421,7 +1422,7 @@
         btn.addEventListener('click', () => {
           if (state.checked) return;
           state.selectedChoice = btn.dataset.val;
-          el.answerArea.querySelectorAll('.choice-btn').forEach((b) => b.classList.remove('selected'));
+          el.answerArea.querySelectorAll('.choice-btn').forEach((b) => b.classList.remove('selected', 'is-retry'));
           btn.classList.add('selected');
           scheduleLiveInputBroadcast(true);
         });
@@ -1787,6 +1788,11 @@
       playTone(false);
       fieldChecks.forEach((f) => markInput(f.id, f.ok, false));
       const hintMsg = MatheData.diagnoseError(q, inputData);
+      if (q.type === 'compare' || q.type === 'multiple_choice') {
+        el.answerArea.querySelectorAll('.choice-btn').forEach((btn) => {
+          btn.classList.toggle('is-retry', btn.dataset.val === state.selectedChoice);
+        });
+      }
       el.feedbackBanner.className = 'feedback-banner retry';
       el.feedbackBanner.innerHTML = `<strong>Probiere es noch einmal!</strong> ${hintMsg}`;
       el.checkBtn.textContent = 'Nochmal prüfen';
@@ -1812,6 +1818,7 @@
     if (q.type === 'compare' || q.type === 'multiple_choice') {
       el.answerArea.querySelectorAll('.choice-btn').forEach((btn) => {
         btn.disabled = true;
+        btn.classList.remove('is-retry');
         if (btn.dataset.val === q.expected) btn.classList.add('is-correct');
         else if (btn.dataset.val === state.selectedChoice && !isCorrect) btn.classList.add('is-wrong');
       });

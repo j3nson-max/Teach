@@ -6,6 +6,8 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
+  const APP_VERSION = 'v14';
+  const SYNC_PROTO = 1;
 
   const state = {
     progress: loadProgress(),
@@ -2736,7 +2738,7 @@
   function broadcastLiveHome() {
     if (liveInputTimer) { clearTimeout(liveInputTimer); liveInputTimer = null; }
     if (!liveHost) return;
-    liveHost.publish({ kind: 'home', ts: Date.now() });
+    liveHost.publish({ kind: 'home', ts: Date.now(), appVersion: APP_VERSION, syncProto: SYNC_PROTO });
   }
 
   function broadcastLiveQuestion(status, userSummary) {
@@ -2749,6 +2751,8 @@
     liveHost.publish({
       kind: 'question',
       ts: Date.now(),
+      appVersion: APP_VERSION,
+      syncProto: SYNC_PROTO,
       step: `${state.index + 1} / ${state.questions.length}`,
       topicLabel: topicObj ? topicObj.shortTitle : q.tag,
       prompt: q.prompt,
@@ -2855,8 +2859,47 @@
     });
   }
 
+  const liveVersionBanner = document.getElementById('live-version-banner');
+  const liveVersionText = document.getElementById('live-version-text');
+  const liveReloadBtn = document.getElementById('live-reload-btn');
+
+  if (liveReloadBtn) {
+    liveReloadBtn.addEventListener('click', () => {
+      if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+        navigator.serviceWorker
+          .getRegistrations()
+          .then((regs) => Promise.all(regs.map((r) => r.update().catch(() => {}))))
+          .finally(() => window.location.reload());
+      } else {
+        window.location.reload();
+      }
+    });
+  }
+
+  function checkLiveVersion(data) {
+    if (!data || !liveVersionBanner || !liveVersionText) return true;
+    if (data.syncProto && data.syncProto !== SYNC_PROTO) {
+      liveVersionText.textContent = `⚠️ Neue Live-Version erforderlich (Host: ${data.appVersion || '?'} · hier: ${APP_VERSION})`;
+      liveVersionBanner.classList.remove('hidden');
+      if (syncEl.prompt) syncEl.prompt.textContent = 'Bitte tippe oben auf „Neu laden“, um die neue Live-Version zu laden.';
+      if (syncEl.visual) syncEl.visual.innerHTML = '';
+      if (syncEl.math) syncEl.math.innerHTML = '';
+      return false;
+    }
+    if (data.appVersion && data.appVersion !== APP_VERSION) {
+      liveVersionText.textContent = `🔄 Andere Version aktiv (Host: ${data.appVersion} · hier: ${APP_VERSION})`;
+      liveVersionBanner.classList.remove('hidden');
+      return true;
+    }
+    if (data.appVersion === APP_VERSION) {
+      liveVersionBanner.classList.add('hidden');
+    }
+    return true;
+  }
+
   function renderLivePayload(data) {
     if (!data || !syncEl.prompt) return;
+    if (!checkLiveVersion(data)) return;
 
     if (data.kind === 'input') {
       if (data.qKey && data.qKey === lastLiveQuestionKey) {

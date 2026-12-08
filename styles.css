@@ -3145,3 +3145,12 @@ body.print-preview-mode .print-sheet {
   border-color: var(--accent);
   color: #ffffff;
 }
+
+/* Ruhiger Lernmodus (Gamification pausiert) */
+body.no-gamification .star-pill,
+body.no-gamification #smiley-panel,
+body.no-gamification .topic-badges,
+body.no-gamification #summary-stars,
+body.no-gamification #practice-streak {
+  display: none !important;
+}

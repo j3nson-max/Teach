@@ -883,6 +883,43 @@
     row.classList.remove('hidden');
   }
 
+  /* ---------- Themen-Unterfilter (z. B. Runden: Alle / Zehner / Hunderter / Rückwärts) ---------- */
+
+  const TOPIC_SUBFILTERS = {
+    runden: [
+      { id: 'all', label: 'Alle' },
+      { id: 'zehner', label: 'Auf Zehner' },
+      { id: 'hunderter', label: 'Auf Hunderter' },
+      { id: 'rueckwaerts', label: 'Rückwärts' }
+    ]
+  };
+
+  function renderTopicSubfilterBar() {
+    const bar = document.getElementById('topic-subfilter-bar');
+    if (!bar) return;
+    const opts = !state.isExam && state.mode && TOPIC_SUBFILTERS[state.mode];
+    if (!opts) {
+      bar.classList.add('hidden');
+      bar.innerHTML = '';
+      return;
+    }
+    const active = state.subFilter || 'all';
+    bar.innerHTML = opts
+      .map(
+        (o) =>
+          `<button type="button" class="subfilter-btn ${o.id === active ? 'is-active' : ''}" data-subfilter="${o.id}" aria-pressed="${o.id === active}">${o.label}</button>`
+      )
+      .join('');
+    bar.classList.remove('hidden');
+    bar.querySelectorAll('[data-subfilter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextFilter = btn.dataset.subfilter;
+        if (nextFilter === state.subFilter) return;
+        startSession(state.mode, { subFilter: nextFilter });
+      });
+    });
+  }
+
   /* ---------- Session starten ---------- */
 
   const sessionSolved = new Set();
@@ -891,14 +928,18 @@
     state.mode = modeId;
     state.isExam = modeId === 'probearbeit';
     state.weakTargetTag = extraOpt && extraOpt.tag ? extraOpt.tag : null;
+    state.subFilter = extraOpt && extraOpt.subFilter ? extraOpt.subFilter : 'all';
     if (modeId === 'schwaechen') {
       state.questions = generateWeaknessQuestions(state.weakTargetTag ? 10 : 12, state.weakTargetTag);
     } else {
-      state.questions = MatheData.generateSession(modeId, getActiveReviewQueue(), sessionSolved);
+      state.questions = MatheData.generateSession(modeId, getActiveReviewQueue(), sessionSolved, {
+        subFilter: state.subFilter
+      });
     }
     state.index = 0;
     state.streak = 0;
     state.results = [];
+    renderTopicSubfilterBar();
     showView('practice');
     renderQuestion();
   }

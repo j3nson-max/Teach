@@ -3177,3 +3177,53 @@ body.no-gamification #practice-streak {
   user-select: text;
   -webkit-touch-callout: default;
 }
+
+/* Runden Finger-Trick (Zuhalten + Nachbar-Hinweisgeber) */
+.ft-digit {
+  display: inline-block;
+  position: relative;
+  padding: 0.05rem 0.14rem;
+  border-radius: 7px;
+  line-height: 1.15;
+}
+
+.ft-digit.ft-cover {
+  background: rgba(148, 163, 184, 0.32);
+  color: rgba(43, 35, 48, 0.55);
+  border: 1.5px dashed #64748b;
+  margin-right: 0.08rem;
+}
+
+.ft-finger {
+  position: absolute;
+  top: -1.15rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.95rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.ft-digit.ft-neighbor {
+  background: #fef3c7;
+  color: #b45309;
+  border: 2px solid #f59e0b;
+  font-weight: 900;
+}
+
+.finger-trick-note {
+  margin-top: 0.7rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: #fffbeb;
+  border: 1.5px solid #fcd34d;
+  color: #78350f;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+#finger-trick-btn.is-active {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #f59e0b;
+}

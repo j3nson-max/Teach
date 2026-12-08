@@ -10,6 +10,7 @@
   const state = {
     progress: loadProgress(),
     soundOn: true,
+    gamificationOn: true,
     mode: null,          // topicId | 'probearbeit' | 'wiederholung'
     isExam: false,
     questions: [],
@@ -123,6 +124,7 @@
         if (!parsed.subjectReviewQueue || typeof parsed.subjectReviewQueue !== 'object') parsed.subjectReviewQueue = {};
         if (!parsed.subjectMistakes || typeof parsed.subjectMistakes !== 'object') parsed.subjectMistakes = {};
         if (!parsed.mistakeTopics || typeof parsed.mistakeTopics !== 'object') parsed.mistakeTopics = {};
+        if (!parsed.pausedCorrect || typeof parsed.pausedCorrect !== 'object') parsed.pausedCorrect = {};
 
         // Migration: Nicht-Mathe-Einträge aus reviewQueue in subjectReviewQueue umziehen,
         // damit die Math-App 100 % sauber bleibt und nur Mathe-Wiederholungen sieht.
@@ -162,8 +164,15 @@
       reviewQueue: [],
       subjectReviewQueue: {},
       subjectMistakes: {},
-      mistakeTopics: {}
+      mistakeTopics: {},
+      pausedCorrect: {}
     };
+  }
+
+  function getMedalCorrectCount(topicId) {
+    const total = ((state.progress.topics || {})[topicId] || {}).correct || 0;
+    const paused = ((state.progress.pausedCorrect || {})[topicId]) || 0;
+    return Math.max(0, total - paused);
   }
 
   function saveProgress() {
@@ -180,7 +189,7 @@
   }
 
   function playSmileyFanfare() {
-    if (!state.soundOn) return;
+    if (!state.soundOn || !state.gamificationOn) return;
     try {
       if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -205,6 +214,7 @@
   }
 
   function showSmileyReward(emoji, count, customText) {
+    if (!state.gamificationOn) return;
     const modal = document.getElementById('smiley-modal');
     const emojiEl = document.getElementById('smiley-modal-emoji');
     const textEl = document.getElementById('smiley-modal-text');
@@ -225,8 +235,8 @@
     if (!state.progress.topics[topicId]) {
       state.progress.topics[topicId] = { solved: 0, correct: 0 };
     }
-    const prevCorrect = state.progress.topics[topicId].correct || 0;
-    const prevMedal = getTopicMedalInfo(prevCorrect).current;
+    const prevMedalCorrect = getMedalCorrectCount(topicId);
+    const prevMedal = getTopicMedalInfo(prevMedalCorrect).current;
     let unlockedMedal = null;
 
     state.progress.topics[topicId].solved += 1;
@@ -241,7 +251,17 @@
     }
     if (isCorrect) {
       state.progress.topics[topicId].correct += 1;
-      const newMedal = getTopicMedalInfo(state.progress.topics[topicId].correct).current;
+      if (!state.gamificationOn) {
+        // Gamification pausiert: Lernstand für Eltern zählt weiter, aber Medaillen, 20er-Zähler & Smileys bleiben eingefroren.
+        if (!state.progress.pausedCorrect || typeof state.progress.pausedCorrect !== 'object') {
+          state.progress.pausedCorrect = {};
+        }
+        state.progress.pausedCorrect[topicId] = (Number(state.progress.pausedCorrect[topicId]) || 0) + 1;
+        saveProgress();
+        return null;
+      }
+
+      const newMedal = getTopicMedalInfo(getMedalCorrectCount(topicId)).current;
       if (newMedal && (!prevMedal || newMedal.min > prevMedal.min)) {
         unlockedMedal = newMedal;
       }
@@ -609,7 +629,12 @@
     const sectionLabel = document.getElementById('section-label');
     if (homeTitle) homeTitle.textContent = `Fit für ${activeSubj.name}`;
     if (homeSub) homeSub.textContent = (activeUnit && activeUnit.subtitle) || activeSubj.subtitle || 'Wähle ein Thema aus oder starte eine gemischte Probearbeit.';
-    if (sectionLabel) sectionLabel.textContent = `${activeUnit && activeUnit.shortTitle ? activeUnit.shortTitle : activeSubj.name} · max. 5 Punkte pro Thema`;
+    if (sectionLabel) {
+      const unitPrefix = activeUnit && activeUnit.shortTitle ? activeUnit.shortTitle : activeSubj.name;
+      sectionLabel.textContent = state.gamificationOn
+        ? `${unitPrefix} · max. 5 Punkte pro Thema`
+        : `${unitPrefix} · Themen`;
+    }
     if (el.startExamBtn) {
       el.startExamBtn.textContent = `Probearbeit (${MatheData.TOPICS.length * 2} Aufgaben)`;
     }
@@ -652,7 +677,7 @@
       const isFull = cycleCount >= MAX_PER_TOPIC;
       const cls = isFull ? 'is-full' : cycleCount > 0 ? 'has-stars' : '';
       const badge = isFull ? `${cycleCount}/${MAX_PER_TOPIC} ✓` : `${cycleCount}/${MAX_PER_TOPIC}`;
-      const topicCorrect = ((state.progress.topics || {})[t.id] || {}).correct || 0;
+      const topicCorrect = getMedalCorrectCount(t.id);
       const medal = getTopicMedalInfo(topicCorrect).current;
       const medalHtml = medal
         ? `<span class="topic-medal" title="${medal.name} (${topicCorrect} richtig)">${medal.icon}</span>`
@@ -845,9 +870,11 @@
     if (state.mode === 'schwaechen') {
       goalEl.textContent = state.weakTargetTag
         ? `🎯 Gezielt: ${state.weakTargetTag}`
-        : '🎯 Schwächen-Training · jede Richtige zählt zum Smiley';
+        : state.gamificationOn
+          ? '🎯 Schwächen-Training · jede Richtige zählt zum Smiley'
+          : '🎯 Schwächen-Training';
       if (streakEl) {
-        if (state.streak >= 3) {
+        if (state.gamificationOn && state.streak >= 3) {
           streakEl.textContent = `🔥 ${state.streak} in Folge`;
           streakEl.classList.remove('hidden');
         } else {
@@ -858,12 +885,12 @@
       return;
     }
 
-    if (state.isExam || state.mode === 'wiederholung' || !state.mode) {
+    if (!state.gamificationOn || state.isExam || state.mode === 'wiederholung' || !state.mode) {
       row.classList.add('hidden');
       return;
     }
 
-    const topicCorrect = ((state.progress.topics || {})[state.mode] || {}).correct || 0;
+    const topicCorrect = getMedalCorrectCount(state.mode);
     const info = getTopicMedalInfo(topicCorrect);
     if (info.next) {
       const prefix = info.current ? `${info.current.icon} ${info.current.name} · ` : '';
@@ -1796,7 +1823,7 @@
 
     showView('summary');
 
-    if (perfectExam) {
+    if (perfectExam && state.gamificationOn) {
       const nextEmoji = SMILEY_POOL[state.progress.smileys.length % SMILEY_POOL.length];
       state.progress.smileys.push(nextEmoji);
       saveProgress();
@@ -2156,6 +2183,7 @@
     (MatheData.TOPICS || []).forEach((t) => {
       if (state.progress.topics) delete state.progress.topics[t.id];
       if (state.progress.cycleTopics) delete state.progress.cycleTopics[t.id];
+      if (state.progress.pausedCorrect) delete state.progress.pausedCorrect[t.id];
     });
     if (sid === 'mathe') {
       state.progress.reviewQueue = [];
@@ -2180,7 +2208,9 @@
       mistakes: {},
       reviewQueue: [],
       subjectReviewQueue: {},
-      subjectMistakes: {}
+      subjectMistakes: {},
+      mistakeTopics: {},
+      pausedCorrect: {}
     };
     try {
       localStorage.removeItem(STORAGE_KEY);
@@ -2317,6 +2347,44 @@
 
   initSound();
   if (el.soundBtn) el.soundBtn.addEventListener('click', toggleSound);
+
+  /* ---------- Gamification / Ruhiger Lernmodus (Elternbereich, gespeichert) ---------- */
+  const GAMIFICATION_KEY = 'teach_gamification_on';
+  const gamificationToggleBtn = document.getElementById('gamification-toggle');
+
+  function applyGamificationUi() {
+    document.body.classList.toggle('no-gamification', !state.gamificationOn);
+    if (gamificationToggleBtn) {
+      gamificationToggleBtn.setAttribute('aria-pressed', String(state.gamificationOn));
+      gamificationToggleBtn.textContent = state.gamificationOn
+        ? '🏆 Gamification ist an'
+        : '🎯 Ruhiger Lernmodus (aus)';
+    }
+    renderHome();
+    if (!el.viewPractice.classList.contains('hidden')) {
+      updatePracticeMetaRow();
+    }
+  }
+
+  function initGamification() {
+    try {
+      const saved = localStorage.getItem(GAMIFICATION_KEY);
+      if (saved === '0') state.gamificationOn = false;
+      else if (saved === '1') state.gamificationOn = true;
+    } catch (_) {}
+    applyGamificationUi();
+  }
+
+  function toggleGamification() {
+    state.gamificationOn = !state.gamificationOn;
+    try {
+      localStorage.setItem(GAMIFICATION_KEY, state.gamificationOn ? '1' : '0');
+    } catch (_) {}
+    applyGamificationUi();
+  }
+
+  initGamification();
+  if (gamificationToggleBtn) gamificationToggleBtn.addEventListener('click', toggleGamification);
 
   /* ---------- Schwierigkeitsgrad (Elternbereich, global & gespeichert) ---------- */
   const DIFFICULTY_KEY = 'mathe_kl3_difficulty';

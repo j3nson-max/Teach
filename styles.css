@@ -3122,8 +3122,9 @@ body.print-preview-mode .print-sheet {
 .topic-subfilter-bar {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.4rem;
-  margin-bottom: 0.75rem;
+  margin-top: 0.75rem;
 }
 
 .subfilter-btn {

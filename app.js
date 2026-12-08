@@ -122,6 +122,7 @@
         if (!parsed.mistakes || typeof parsed.mistakes !== 'object') parsed.mistakes = {};
         if (!parsed.subjectReviewQueue || typeof parsed.subjectReviewQueue !== 'object') parsed.subjectReviewQueue = {};
         if (!parsed.subjectMistakes || typeof parsed.subjectMistakes !== 'object') parsed.subjectMistakes = {};
+        if (!parsed.mistakeTopics || typeof parsed.mistakeTopics !== 'object') parsed.mistakeTopics = {};
 
         // Migration: Nicht-Mathe-Einträge aus reviewQueue in subjectReviewQueue umziehen,
         // damit die Math-App 100 % sauber bleibt und nur Mathe-Wiederholungen sieht.
@@ -160,7 +161,8 @@
       mistakes: {},
       reviewQueue: [],
       subjectReviewQueue: {},
-      subjectMistakes: {}
+      subjectMistakes: {},
+      mistakeTopics: {}
     };
   }
 
@@ -232,6 +234,10 @@
       const sid = getSubjectIdForTopic(topicId);
       const bucket = getMistakesForSubject(sid);
       bucket[tag] = (Number(bucket[tag]) || 0) + 1;
+      if (!state.progress.mistakeTopics || typeof state.progress.mistakeTopics !== 'object') {
+        state.progress.mistakeTopics = {};
+      }
+      state.progress.mistakeTopics[tag] = topicId;
     }
     if (isCorrect) {
       state.progress.topics[topicId].correct += 1;
@@ -241,8 +247,8 @@
       }
 
       let counted = false;
-      if (state.isExam) {
-        // Jede richtige Antwort in der Probearbeit zählt immer zum Smiley (ohne 5er-Limit pro Thema)
+      if (state.isExam || state.mode === 'schwaechen') {
+        // Jede richtige Antwort in der Probearbeit & im Schwächen-Training zählt immer zum Smiley (ohne 5er-Limit)
         state.progress.cycleExam = (Number(state.progress.cycleExam) || 0) + 1;
         counted = true;
       } else {
@@ -358,6 +364,7 @@
     homeBtn: document.getElementById('home-btn'),
     topicGrid: document.getElementById('topic-grid'),
     startExamBtn: document.getElementById('start-exam-btn'),
+    startWeakBtn: document.getElementById('start-weak-btn'),
     startReviewBtn: document.getElementById('start-review-btn'),
     backHomeBtn: document.getElementById('back-home-btn'),
     stepIndicator: document.getElementById('step-indicator'),
@@ -627,6 +634,12 @@
       }
     }
 
+    // Schwächen-Button anzeigen, sobald im aktiven Lernpaket Schwächen oder Fehler vorhanden sind
+    const weakInfo = getWeaknessSummary();
+    if (el.startWeakBtn) {
+      el.startWeakBtn.classList.toggle('hidden', !weakInfo.hasWeaknesses);
+    }
+
     // Wiederholungskiste anzeigen (gefiltert auf das aktive Fach)
     const revCount = getActiveReviewQueue().length;
     if (el.startReviewBtn) {
@@ -663,11 +676,187 @@
     });
   }
 
+  /* ---------- Schwächen-Analyse & gezielter Aufgaben-Generator ---------- */
+
+  function resolveTopicForTag(tag) {
+    if (!tag) return null;
+    const activeIds = new Set((MatheData.TOPICS || []).map((t) => t.id));
+    const map = (state.progress && state.progress.mistakeTopics) || {};
+    if (map[tag] && activeIds.has(map[tag])) return map[tag];
+
+    const revMatch = getActiveReviewQueue().find((item) => item && item.tag === tag && activeIds.has(item.topicId));
+    if (revMatch) return revMatch.topicId;
+
+    // Fallback für ältere Fehler-Tags ohne gespeicherte topicId: aktive Themen kurz abtasten
+    for (let i = 0; i < (MatheData.TOPICS || []).length; i++) {
+      const t = MatheData.TOPICS[i];
+      try {
+        const sample = MatheData.generateSession(t.id, [], new Set());
+        if (Array.isArray(sample) && sample.some((q) => q && q.tag === tag)) {
+          if (!state.progress.mistakeTopics) state.progress.mistakeTopics = {};
+          state.progress.mistakeTopics[tag] = t.id;
+          return t.id;
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function getWeaknessSummary() {
+    const topics = state.progress.topics || {};
+    const activeTopics = MatheData.TOPICS || [];
+    const topicStats = activeTopics.map((t) => {
+      const rec = topics[t.id] || { solved: 0, correct: 0 };
+      const solved = Number(rec.solved) || 0;
+      const correct = Number(rec.correct) || 0;
+      const pct = solved > 0 ? Math.round((correct / solved) * 100) : null;
+      return { id: t.id, shortTitle: t.shortTitle, solved, correct, pct };
+    });
+
+    const weakTopics = topicStats
+      .filter((t) => t.pct !== null && t.pct < 85)
+      .sort((a, b) => a.pct - b.pct || b.solved - a.solved);
+
+    const mistakes = Object.entries(getMistakesForSubject(getActiveSubjectId()) || {})
+      .filter(([, count]) => count > 0)
+      .sort((a, b) => b[1] - a[1]);
+
+    const reviewItems = getActiveReviewQueue();
+    const hasWeaknesses = weakTopics.length > 0 || mistakes.length > 0 || reviewItems.length > 0;
+    return { topicStats, weakTopics, mistakes, reviewItems, hasWeaknesses };
+  }
+
+  function generateWeaknessQuestions(count, targetTag) {
+    const total = count || 12;
+    const blocked = new Set(sessionSolved);
+    const list = [];
+
+    function tryPush(q) {
+      if (!q) return false;
+      const sig = MatheData.questionSignature ? MatheData.questionSignature(q) : JSON.stringify(q);
+      if (blocked.has(sig)) return false;
+      blocked.add(sig);
+      list.push(q);
+      return true;
+    }
+
+    // Fall A: Gezieltes Einzel-Training für einen bestimmten Fehler-Typ (Chip in 📊 Stand)
+    if (targetTag) {
+      const tid = resolveTopicForTag(targetTag);
+      const fallbackTid = tid || ((MatheData.TOPICS && MatheData.TOPICS[0]) ? MatheData.TOPICS[0].id : null);
+      if (fallbackTid) {
+        for (let i = 0; i < total * 3 && list.length < total; i++) {
+          const q = MatheData.generateSimilarQuestion({ topicId: fallbackTid, tag: targetTag, expected: null }, blocked);
+          tryPush(q);
+        }
+        // Falls weniger eindeutige Varianten existieren, ohne sessionSolved-Sperre auffüllen
+        if (list.length < total) {
+          const localBlocked = new Set(list.map((q) => (MatheData.questionSignature ? MatheData.questionSignature(q) : JSON.stringify(q))));
+          for (let i = 0; i < total * 3 && list.length < total; i++) {
+            const q = MatheData.generateSimilarQuestion({ topicId: fallbackTid, tag: targetTag, expected: null }, localBlocked);
+            if (q) {
+              const sig = MatheData.questionSignature ? MatheData.questionSignature(q) : JSON.stringify(q);
+              if (!localBlocked.has(sig)) {
+                localBlocked.add(sig);
+                list.push(q);
+              }
+            }
+          }
+        }
+      }
+      return list;
+    }
+
+    // Fall B: Automatischer Schwächen-Mix (gewichtet nach häufigsten Fehler-Typen & schwächsten Themen)
+    const info = getWeaknessSummary();
+
+    // 1. Konkrete häufige Fehler-Typen (bis zu ~50 % der Runde)
+    const tagBudget = info.weakTopics.length > 0 ? Math.min(6, Math.ceil(total / 2)) : total;
+    const tagPool = [];
+    info.mistakes.slice(0, 5).forEach(([tag, cnt]) => {
+      const tid = resolveTopicForTag(tag);
+      if (tid) tagPool.push({ tag, topicId: tid, weight: Math.min(4, Number(cnt) || 1) });
+    });
+    if (tagPool.length === 0 && info.reviewItems.length > 0) {
+      info.reviewItems.slice(0, 6).forEach((item) => {
+        tagPool.push({ tag: item.tag, topicId: item.topicId, weight: 2 });
+      });
+    }
+
+    let safety = 0;
+    while (list.length < tagBudget && tagPool.length > 0 && safety < 40) {
+      safety++;
+      const entry = tagPool[(safety - 1) % tagPool.length];
+      const q = MatheData.generateSimilarQuestion({ topicId: entry.topicId, tag: entry.tag, expected: null }, blocked);
+      tryPush(q);
+    }
+
+    // 2. Schwächste Themen gewichtet auffüllen (niedrigste %-Quote bekommt mehr Aufgaben)
+    const topicCandidates =
+      info.weakTopics.length > 0
+        ? info.weakTopics
+        : info.topicStats
+            .slice()
+            .sort((a, b) => (a.pct === null ? 50 : a.pct) - (b.pct === null ? 50 : b.pct));
+
+    const weightedIds = [];
+    topicCandidates.forEach((t, idx) => {
+      const copies = t.pct !== null && t.pct < 65 ? 3 : idx < 2 ? 2 : 1;
+      for (let c = 0; c < copies; c++) weightedIds.push(t.id);
+    });
+
+    let wi = 0;
+    let topicSafety = 0;
+    while (list.length < total && weightedIds.length > 0 && topicSafety < 50) {
+      topicSafety++;
+      const tid = weightedIds[wi % weightedIds.length];
+      wi++;
+      const batch = MatheData.generateSession(tid, [], blocked);
+      if (Array.isArray(batch) && batch.length > 0) {
+        tryPush(batch[0]);
+      }
+    }
+
+    // 3. Sicherheits-Fallback: falls durch sessionSolved-Sperre noch Plätze offen sind
+    if (list.length < total && MatheData.TOPICS && MatheData.TOPICS.length > 0) {
+      const fallbackTid = (topicCandidates[0] && topicCandidates[0].id) || MatheData.TOPICS[0].id;
+      const batch = MatheData.generateSession(fallbackTid, [], new Set());
+      for (let i = 0; i < batch.length && list.length < total; i++) {
+        list.push(batch[i]);
+      }
+    }
+
+    // Leicht mischen, damit nicht alle identischen Typen direkt hintereinander stehen
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = list[i];
+      list[i] = list[j];
+      list[j] = tmp;
+    }
+    return list.slice(0, total);
+  }
+
   function updatePracticeMetaRow() {
     const row = document.getElementById('practice-meta-row');
     const goalEl = document.getElementById('practice-medal-goal');
     const streakEl = document.getElementById('practice-streak');
     if (!row || !goalEl) return;
+
+    if (state.mode === 'schwaechen') {
+      goalEl.textContent = state.weakTargetTag
+        ? `🎯 Gezielt: ${state.weakTargetTag}`
+        : '🎯 Schwächen-Training · jede Richtige zählt zum Smiley';
+      if (streakEl) {
+        if (state.streak >= 3) {
+          streakEl.textContent = `🔥 ${state.streak} in Folge`;
+          streakEl.classList.remove('hidden');
+        } else {
+          streakEl.classList.add('hidden');
+        }
+      }
+      row.classList.remove('hidden');
+      return;
+    }
 
     if (state.isExam || state.mode === 'wiederholung' || !state.mode) {
       row.classList.add('hidden');
@@ -698,10 +887,15 @@
 
   const sessionSolved = new Set();
 
-  function startSession(modeId) {
+  function startSession(modeId, extraOpt) {
     state.mode = modeId;
     state.isExam = modeId === 'probearbeit';
-    state.questions = MatheData.generateSession(modeId, getActiveReviewQueue(), sessionSolved);
+    state.weakTargetTag = extraOpt && extraOpt.tag ? extraOpt.tag : null;
+    if (modeId === 'schwaechen') {
+      state.questions = generateWeaknessQuestions(state.weakTargetTag ? 10 : 12, state.weakTargetTag);
+    } else {
+      state.questions = MatheData.generateSession(modeId, getActiveReviewQueue(), sessionSolved);
+    }
     state.index = 0;
     state.streak = 0;
     state.results = [];
@@ -1588,6 +1782,7 @@
   const parentModal = document.getElementById('parent-modal');
   const parentStatsBox = document.getElementById('parent-stats-box');
   const parentPrintBtn = document.getElementById('parent-print-btn');
+  const parentPrintWeakBtn = document.getElementById('parent-print-weak-btn');
   const parentCancelBtn = document.getElementById('parent-cancel-btn');
   const parentResetSubjectBtn = document.getElementById('parent-reset-subject-btn');
   const parentResetBtn = document.getElementById('parent-reset-btn');
@@ -1611,22 +1806,20 @@
       const rightTxt =
         pct === null ? 'noch nicht geübt' : `${rec.correct}/${rec.solved} (${pct} %)`;
       return `
-        <div class="pstat-row">
+        <button type="button" class="pstat-row pstat-row-btn" data-train-topic="${t.id}" title="${t.shortTitle} direkt üben">
           <div class="pstat-head">
-            <span class="pstat-name">${t.shortTitle}</span>
+            <span class="pstat-name">${t.shortTitle}<span class="pstat-train-cue">Üben ›</span></span>
             <span class="pstat-val ${cls} num">${rightTxt}</span>
           </div>
           <div class="pstat-bar">
             <div class="pstat-fill ${cls}" style="width:${pct === null ? 0 : pct}%"></div>
           </div>
-        </div>
+        </button>
       `;
     }).join('');
 
-    const mistakes = Object.entries(getMistakesForSubject(getActiveSubjectId()) || {})
-      .filter(([, count]) => count > 0)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 4);
+    const weakInfo = getWeaknessSummary();
+    const mistakes = weakInfo.mistakes.slice(0, 6);
 
     const overallPct = totalSolved > 0 ? Math.round((totalCorrect / totalSolved) * 100) : null;
     const smileyCount = (state.progress.smileys || []).length;
@@ -1640,16 +1833,57 @@
       mistakes.length > 0
         ? `
           <div class="pstat-mistakes">
-            <div class="pstat-mistakes-title">Häufigste Fehler-Typen:</div>
+            <div class="pstat-mistakes-title">Häufigste Fehler-Typen (antippen zum gezielten Üben):</div>
             <div class="pstat-chips">
               ${mistakes
-                .map(([tag, count]) => `<span class="pstat-chip">${tag} <strong>(${count}×)</strong></span>`)
+                .map(
+                  ([tag, count]) =>
+                    `<button type="button" class="pstat-chip-btn" data-train-tag="${String(tag).replace(/"/g, '&quot;')}">🎯 ${tag} <strong>(${count}×)</strong></button>`
+                )
                 .join('')}
             </div>
           </div>`
         : '';
 
-    parentStatsBox.innerHTML = `${summaryLine}<div class="pstat-list">${rows}</div>${mistakeHtml}`;
+    const weakActionHtml = weakInfo.hasWeaknesses
+      ? `
+        <div class="pstat-weak-action">
+          <button type="button" id="parent-start-weak-btn" class="btn btn-weak" style="width:100%;">
+            🎯 Schwächen gezielt üben (12 Aufgaben)
+          </button>
+        </div>`
+      : '';
+
+    parentStatsBox.innerHTML = `${summaryLine}<div class="pstat-list">${rows}</div>${mistakeHtml}${weakActionHtml}`;
+
+    if (parentPrintWeakBtn) {
+      parentPrintWeakBtn.disabled = !weakInfo.hasWeaknesses;
+      parentPrintWeakBtn.style.opacity = weakInfo.hasWeaknesses ? '' : '0.5';
+    }
+
+    parentStatsBox.querySelectorAll('[data-train-topic]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tid = btn.dataset.trainTopic;
+        closeParentModal();
+        startSession(tid);
+      });
+    });
+
+    parentStatsBox.querySelectorAll('[data-train-tag]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tag = btn.dataset.trainTag;
+        closeParentModal();
+        startSession('schwaechen', { tag });
+      });
+    });
+
+    const parentWeakBtn = document.getElementById('parent-start-weak-btn');
+    if (parentWeakBtn) {
+      parentWeakBtn.addEventListener('click', () => {
+        closeParentModal();
+        startSession('schwaechen');
+      });
+    }
   }
 
   function buildPrintAnswerSpace(q) {
@@ -1724,10 +1958,12 @@
     return `${q.expected}${q.unit ? ' ' + q.unit : ''}`;
   }
 
-  function printProbearbeit() {
+  function printProbearbeit(isWeaknessMode) {
     if (!printSheet) return;
-    const qs = MatheData.generateSession('probearbeit', [], new Set());
+    const isWeak = isWeaknessMode === true;
+    const qs = isWeak ? generateWeaknessQuestions(12, null) : MatheData.generateSession('probearbeit', [], new Set());
     const today = new Date().toLocaleDateString('de-DE');
+    const sheetTitle = isWeak ? 'Schwächen-Training' : 'Probearbeit';
 
     const tasksHtml = qs
       .map(
@@ -1773,7 +2009,7 @@
       <div class="print-page">
         <div class="print-header">
           <div>
-            <h1>${(MatheData.getActiveSubject && MatheData.getActiveSubject().name) || 'Mathe'} Klasse 3 — Probearbeit</h1>
+            <h1>${(MatheData.getActiveSubject && MatheData.getActiveSubject().name) || 'Mathe'} Klasse 3 — ${sheetTitle}</h1>
             <div class="print-subtitle">${(MatheData.getActiveUnit && MatheData.getActiveUnit() && MatheData.getActiveUnit().subtitle) || (MatheData.getActiveSubject && MatheData.getActiveSubject().subtitle) || 'Klasse 3'} · Niveau: ${({ easy: 'Leicht', normal: 'Buch-Niveau', hard: 'Knifflig' })[MatheData.getDifficulty()] || 'Buch-Niveau'}</div>
           </div>
           <div class="print-meta">
@@ -1784,7 +2020,7 @@
         <div class="print-grid">${tasksHtml}</div>
       </div>
       <div class="print-solutions-page">
-        <h2>Lösungsblatt für Eltern (Probearbeit vom ${today})</h2>
+        <h2>Lösungsblatt für Eltern (${sheetTitle} vom ${today})</h2>
         <div class="print-sol-list">${solutionsHtml}</div>
       </div>
     `;
@@ -1908,7 +2144,8 @@
     showView('home');
   }
 
-  if (parentPrintBtn) parentPrintBtn.addEventListener('click', printProbearbeit);
+  if (parentPrintBtn) parentPrintBtn.addEventListener('click', () => printProbearbeit(false));
+  if (parentPrintWeakBtn) parentPrintWeakBtn.addEventListener('click', () => printProbearbeit(true));
   if (parentCancelBtn) parentCancelBtn.addEventListener('click', closeParentModal);
   if (parentResetSubjectBtn) parentResetSubjectBtn.addEventListener('click', resetActiveSubjectProgress);
   if (parentResetBtn) parentResetBtn.addEventListener('click', resetAllProgress);
@@ -1979,6 +2216,9 @@
   });
 
   el.startExamBtn.addEventListener('click', () => startSession('probearbeit'));
+  if (el.startWeakBtn) {
+    el.startWeakBtn.addEventListener('click', () => startSession('schwaechen'));
+  }
   if (el.startReviewBtn) {
     el.startReviewBtn.addEventListener('click', () => {
       if (getActiveReviewQueue().length > 0) startSession('wiederholung');
@@ -1988,6 +2228,8 @@
     if (state.mode === 'wiederholung' && getActiveReviewQueue().length === 0) {
       renderHome();
       showView('home');
+    } else if (state.mode === 'schwaechen') {
+      startSession('schwaechen', state.weakTargetTag ? { tag: state.weakTargetTag } : null);
     } else {
       startSession(state.mode);
     }

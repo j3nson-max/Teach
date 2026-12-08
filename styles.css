@@ -3118,3 +3118,29 @@ body.print-preview-mode .print-sheet {
   padding-top: 0.75rem;
   border-top: 1px solid var(--line);
 }
+
+.topic-subfilter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+
+.subfilter-btn {
+  padding: 0.34rem 0.72rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--bg-soft);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.subfilter-btn.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}

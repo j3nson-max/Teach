@@ -887,16 +887,15 @@
         };
       }
       const tens = randInt(11, 98) * 10;
-      const e = pick([1, 2, 3, 4, 6, 7, 8, 9]);
+      const e = randInt(1, 9);
       const z = tens + e;
       const left = tens;
       const right = tens + 10;
-      const closer = e < 5 ? 'left' : 'right';
       return {
         topicId: 'nachbarzahlen',
         tag: 'Nachbarzehner (NZ)',
-        prompt: 'Notiere die Nachbarzehner (NZ). Welcher Zehner ist am nächsten?',
-        hint: `${z} liegt zwischen ${left} und ${right}. Schau auf die Einerstelle (${e}), um zu sehen, welcher Zehner näher liegt.`,
+        prompt: 'Notiere die beiden Nachbarzehner (NZ).',
+        hint: `${z} liegt zwischen dem kleineren Zehner (${left}) und dem größeren Zehner (${right}).`,
         visualHtml: '',
         type: 'neighbors',
         givenPos: 'center',
@@ -904,10 +903,9 @@
         leftLabel: 'NZ',
         centerLabel: 'Z',
         rightLabel: 'NZ',
-        askCloser: true,
-        closerQuestion: 'Welcher Zehner ist am nächsten?',
-        expected: { left, right, closer },
-        explain: `${z} liegt zwischen ${left} und ${right}. ${closer === 'left' ? left : right} ist näher an ${z}.`
+        askCloser: false,
+        expected: { left, right },
+        explain: `Die Nachbarzehner von ${z} sind ${left} und ${right}.`
       };
     }
 
@@ -935,17 +933,15 @@
       };
     }
     const hundreds = randInt(1, 8) * 100;
-    let offset = randInt(1, 99);
-    if (offset === 50) offset = pick([42, 48, 52, 58]);
+    const offset = randInt(1, 99);
     const z = hundreds + offset;
     const left = hundreds;
     const right = hundreds + 100;
-    const closer = offset < 50 ? 'left' : 'right';
     return {
       topicId: 'nachbarzahlen',
       tag: 'Nachbarhunderter (NH)',
-      prompt: 'Notiere die Nachbarhunderter (NH). Welcher Hunderter ist am nächsten?',
-      hint: `${z} liegt zwischen ${left} und ${right}. Bis 49 ist der kleinere Hunderter näher, ab 51 der größere.`,
+      prompt: 'Notiere die beiden Nachbarhunderter (NH).',
+      hint: `${z} liegt zwischen dem kleineren Hunderter (${left}) und dem größeren Hunderter (${right}).`,
       visualHtml: '',
       type: 'neighbors',
       givenPos: 'center',
@@ -953,10 +949,9 @@
       leftLabel: 'NH',
       centerLabel: 'Z',
       rightLabel: 'NH',
-      askCloser: true,
-      closerQuestion: 'Welcher Hunderter ist am nächsten?',
-      expected: { left, right, closer },
-      explain: `${z} liegt zwischen ${left} und ${right}. ${closer === 'left' ? left : right} ist näher an ${z}.`
+      askCloser: false,
+      expected: { left, right },
+      explain: `Die Nachbarhunderter von ${z} sind ${left} und ${right}.`
     };
   }
 
@@ -2301,7 +2296,7 @@
       if (input.left === q.expected.right && input.right === q.expected.left) {
         return 'Du hast links und rechts vertauscht! Links steht immer die kleinere Zahl, rechts die größere.';
       }
-      if (!q.askCloser && (q.center % 10 === 0 || q.center % 10 === 9)) {
+      if (q.leftLabel === 'V' && (q.center % 10 === 0 || q.center % 10 === 9)) {
         return 'Achtung beim Zehner- oder Hunderterübergang! Zähle von der mittleren Zahl genau 1 zurück und 1 weiter.';
       }
       if (q.askCloser && input.left === q.expected.left && input.right === q.expected.right) {

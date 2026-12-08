@@ -891,6 +891,12 @@
       { id: 'zehner', label: 'Auf Zehner' },
       { id: 'hunderter', label: 'Auf Hunderter' },
       { id: 'rueckwaerts', label: 'Rückwärts' }
+    ],
+    nachbarzahlen: [
+      { id: 'all', label: 'Alle' },
+      { id: 'vn', label: 'V / N' },
+      { id: 'nz', label: 'Nachbarzehner' },
+      { id: 'nh', label: 'Nachbarhunderter' }
     ]
   };
 

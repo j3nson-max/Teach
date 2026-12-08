@@ -6,6 +6,20 @@
   <title>Lern-Trainer Klasse 3 — Mathe, Deutsch & Englisch</title>
   <meta name="description" content="Minimalistischer, kindgerechter Lern-Trainer für die 3. Klasse (Mathe, Deutsch, Englisch)." />
   <meta name="theme-color" content="#b83b73" />
+  <script>
+    (function () {
+      try {
+        var s = localStorage.getItem('teach_active_subject_v1');
+        var map = { mathe: '#b83b73', deutsch: '#2563eb', englisch: '#4f46e5' };
+        var bg = { mathe: '#fdf9fb', deutsch: '#f8fafd', englisch: '#f8f9fe' };
+        if (s && map[s]) {
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', map[s]);
+          document.documentElement.style.setProperty('--bg-page', bg[s]);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -71,7 +85,7 @@
 
       <p id="section-label" class="section-label">Themen · max. 5 Punkte pro Thema</p>
       <div id="topic-grid" class="topic-grid"></div>
-      <div class="app-version" aria-label="App-Version">Version v19</div>
+      <div class="app-version" aria-label="App-Version">Version v20</div>
     </section>
 
     <!-- ================= FOKUS-MODUS (ÜBUNG / PROBEARBEIT) ================= -->
@@ -175,7 +189,7 @@
         </div>
       </article>
       <p id="live-ref" class="question-ref"></p>
-      <div class="app-version" aria-label="App-Version">Version v19</div>
+      <div class="app-version" aria-label="App-Version">Version v20</div>
     </section>
   </main>
 
@@ -317,7 +331,7 @@
       <div class="modal-actions" style="margin-top:1rem;">
         <button type="button" id="parent-cancel-btn" class="btn btn-quiet">Schließen</button>
       </div>
-      <div class="app-version" style="margin-top:0.65rem;" aria-label="App-Version">Version v19</div>
+      <div class="app-version" style="margin-top:0.65rem;" aria-label="App-Version">Version v20</div>
     </div>
   </div>
 

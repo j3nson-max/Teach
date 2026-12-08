@@ -3154,3 +3154,26 @@ body.no-gamification #summary-stars,
 body.no-gamification #practice-streak {
   display: none !important;
 }
+
+/* Aufgaben & Zahlen beim Antippen mit dem Finger nicht markierbar (kein Kopier-Menü auf Tablet) */
+.question-card,
+.question-card .question-prompt,
+.question-card .question-visual,
+.question-card .answer-area,
+.question-card .inline-eq,
+.question-card .neighbors-table,
+.question-card .hze-table,
+.question-card .compare-row,
+.question-card .book-chip,
+.question-card .num {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.question-card input,
+.question-card textarea {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}

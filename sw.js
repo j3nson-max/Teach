@@ -3,7 +3,7 @@
    Immer aktuellste Version bei Netzverbindung (no-cache Revalidation) + Offline-Fallback
    ========================================================================== */
 
-const CACHE_NAME = 'lern-trainer-v9';
+const CACHE_NAME = 'lern-trainer-v10';
 const APP_SHELL = [
   './',
   './index.html',

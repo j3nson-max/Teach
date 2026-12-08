@@ -57,6 +57,54 @@
     };
   }
 
+  function getSubjectIdForTopic(topicId) {
+    if (typeof topicId === 'string') {
+      if (topicId.startsWith('de_')) return 'deutsch';
+      if (topicId.startsWith('en_')) return 'englisch';
+    }
+    if (MatheData && Array.isArray(MatheData.SUBJECTS)) {
+      const found = MatheData.SUBJECTS.find(
+        (s) => Array.isArray(s.topics) && s.topics.some((t) => t.id === topicId)
+      );
+      if (found) return found.id;
+    }
+    return 'mathe';
+  }
+
+  function getActiveSubjectId() {
+    return (MatheData && MatheData.getActiveSubject && MatheData.getActiveSubject().id) || 'mathe';
+  }
+
+  function getReviewQueueForSubject(subjectId) {
+    if (!subjectId || subjectId === 'mathe') {
+      if (!Array.isArray(state.progress.reviewQueue)) state.progress.reviewQueue = [];
+      return state.progress.reviewQueue;
+    }
+    if (!state.progress.subjectReviewQueue || typeof state.progress.subjectReviewQueue !== 'object') {
+      state.progress.subjectReviewQueue = {};
+    }
+    if (!Array.isArray(state.progress.subjectReviewQueue[subjectId])) {
+      state.progress.subjectReviewQueue[subjectId] = [];
+    }
+    return state.progress.subjectReviewQueue[subjectId];
+  }
+
+  function getMistakesForSubject(subjectId) {
+    if (!subjectId || subjectId === 'mathe') {
+      if (!state.progress.mistakes || typeof state.progress.mistakes !== 'object') {
+        state.progress.mistakes = {};
+      }
+      return state.progress.mistakes;
+    }
+    if (!state.progress.subjectMistakes || typeof state.progress.subjectMistakes !== 'object') {
+      state.progress.subjectMistakes = {};
+    }
+    if (!state.progress.subjectMistakes[subjectId] || typeof state.progress.subjectMistakes[subjectId] !== 'object') {
+      state.progress.subjectMistakes[subjectId] = {};
+    }
+    return state.progress.subjectMistakes[subjectId];
+  }
+
   function loadProgress() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -68,10 +116,48 @@
         if (typeof parsed.cycleExam !== 'number' || Number.isNaN(parsed.cycleExam)) parsed.cycleExam = 0;
         if (!parsed.topics || typeof parsed.topics !== 'object') parsed.topics = {};
         if (!parsed.mistakes || typeof parsed.mistakes !== 'object') parsed.mistakes = {};
+        if (!parsed.subjectReviewQueue || typeof parsed.subjectReviewQueue !== 'object') parsed.subjectReviewQueue = {};
+        if (!parsed.subjectMistakes || typeof parsed.subjectMistakes !== 'object') parsed.subjectMistakes = {};
+
+        // Migration: Nicht-Mathe-Einträge aus reviewQueue in subjectReviewQueue umziehen,
+        // damit die Math-App 100 % sauber bleibt und nur Mathe-Wiederholungen sieht.
+        let migrated = false;
+        const matheQueue = [];
+        parsed.reviewQueue.forEach((item) => {
+          if (!item || !item.topicId) return;
+          const sid = getSubjectIdForTopic(item.topicId);
+          if (sid === 'mathe') {
+            matheQueue.push(item);
+          } else {
+            if (!Array.isArray(parsed.subjectReviewQueue[sid])) parsed.subjectReviewQueue[sid] = [];
+            if (!parsed.subjectReviewQueue[sid].some((x) => x.key === item.key)) {
+              parsed.subjectReviewQueue[sid].push(item);
+              if (parsed.subjectReviewQueue[sid].length > 16) {
+                parsed.subjectReviewQueue[sid].shift();
+              }
+            }
+            migrated = true;
+          }
+        });
+        if (migrated) {
+          parsed.reviewQueue = matheQueue;
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          } catch (_) {}
+        }
         return parsed;
       }
     } catch (_) {}
-    return { smileys: [], cycleTopics: {}, cycleExam: 0, topics: {}, mistakes: {}, reviewQueue: [] };
+    return {
+      smileys: [],
+      cycleTopics: {},
+      cycleExam: 0,
+      topics: {},
+      mistakes: {},
+      reviewQueue: [],
+      subjectReviewQueue: {},
+      subjectMistakes: {}
+    };
   }
 
   function saveProgress() {
@@ -139,10 +225,9 @@
 
     state.progress.topics[topicId].solved += 1;
     if (!isCorrect && tag) {
-      if (!state.progress.mistakes || typeof state.progress.mistakes !== 'object') {
-        state.progress.mistakes = {};
-      }
-      state.progress.mistakes[tag] = (Number(state.progress.mistakes[tag]) || 0) + 1;
+      const sid = getSubjectIdForTopic(topicId);
+      const bucket = getMistakesForSubject(sid);
+      bucket[tag] = (Number(bucket[tag]) || 0) + 1;
     }
     if (isCorrect) {
       state.progress.topics[topicId].correct += 1;
@@ -181,27 +266,36 @@
   }
 
   function addToReviewQueue(q) {
+    const sid = getSubjectIdForTopic(q.topicId);
+    const queue = getReviewQueueForSubject(sid);
     const key = `${q.topicId}:${q.tag}`;
-    const exists = state.progress.reviewQueue.some((item) => item.key === key);
+    const exists = queue.some((item) => item.key === key);
     if (!exists) {
-      state.progress.reviewQueue.push({
+      queue.push({
         key,
         topicId: q.topicId,
         tag: q.tag,
         addedAt: Date.now()
       });
-      if (state.progress.reviewQueue.length > 16) {
-        state.progress.reviewQueue.shift();
+      if (queue.length > 16) {
+        queue.shift();
       }
       saveProgress();
     }
   }
 
   function removeFromReviewQueue(q) {
+    const sid = getSubjectIdForTopic(q.topicId);
+    const queue = getReviewQueueForSubject(sid);
     const key = q.reviewKey || `${q.topicId}:${q.tag}`;
-    const before = state.progress.reviewQueue.length;
-    state.progress.reviewQueue = state.progress.reviewQueue.filter((item) => item.key !== key);
-    if (state.progress.reviewQueue.length !== before) {
+    const before = queue.length;
+    const filtered = queue.filter((item) => item.key !== key);
+    if (filtered.length !== before) {
+      if (sid === 'mathe') {
+        state.progress.reviewQueue = filtered;
+      } else {
+        state.progress.subjectReviewQueue[sid] = filtered;
+      }
       saveProgress();
     }
   }
@@ -318,7 +412,8 @@
 
   function getActiveReviewQueue() {
     const activeIds = new Set((MatheData.TOPICS || []).map((t) => t.id));
-    return (state.progress.reviewQueue || []).filter((item) => activeIds.has(item.topicId));
+    const queue = getReviewQueueForSubject(getActiveSubjectId());
+    return queue.filter((item) => activeIds.has(item.topicId));
   }
 
   function switchSubject(subjectId, persist) {
@@ -360,12 +455,16 @@
 
     const statsHeading = document.getElementById('parent-stats-heading');
     const printDesc = document.getElementById('parent-print-desc');
+    const resetSubjBtn = document.getElementById('parent-reset-subject-btn');
     const activeSubj = MatheData.getActiveSubject ? MatheData.getActiveSubject() : null;
     if (statsHeading && activeSubj) {
       statsHeading.textContent = `Lernstand & Schwächen (${activeSubj.name})`;
     }
     if (printDesc && activeSubj) {
       printDesc.textContent = `Erstellt eine frische ${activeSubj.name}-Probearbeit (${MatheData.TOPICS.length * 2} Aufgaben) zum Rechnen auf Papier – inklusive Lösungsblatt.`;
+    }
+    if (resetSubjBtn && activeSubj) {
+      resetSubjBtn.textContent = `Nur ${activeSubj.name} zurücksetzen`;
     }
   }
 
@@ -1417,6 +1516,7 @@
   const parentStatsBox = document.getElementById('parent-stats-box');
   const parentPrintBtn = document.getElementById('parent-print-btn');
   const parentCancelBtn = document.getElementById('parent-cancel-btn');
+  const parentResetSubjectBtn = document.getElementById('parent-reset-subject-btn');
   const parentResetBtn = document.getElementById('parent-reset-btn');
   const printSheet = document.getElementById('print-sheet');
   let logoTapCount = 0;
@@ -1450,7 +1550,7 @@
       `;
     }).join('');
 
-    const mistakes = Object.entries(state.progress.mistakes || {})
+    const mistakes = Object.entries(getMistakesForSubject(getActiveSubjectId()) || {})
       .filter(([, count]) => count > 0)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 4);
@@ -1694,9 +1794,38 @@
     }
   }
 
+  function resetActiveSubjectProgress() {
+    sessionSolved.clear();
+    const sid = getActiveSubjectId();
+    (MatheData.TOPICS || []).forEach((t) => {
+      if (state.progress.topics) delete state.progress.topics[t.id];
+      if (state.progress.cycleTopics) delete state.progress.cycleTopics[t.id];
+    });
+    if (sid === 'mathe') {
+      state.progress.reviewQueue = [];
+      state.progress.mistakes = {};
+    } else {
+      if (state.progress.subjectReviewQueue) state.progress.subjectReviewQueue[sid] = [];
+      if (state.progress.subjectMistakes) state.progress.subjectMistakes[sid] = {};
+    }
+    saveProgress();
+    closeParentModal();
+    renderHome();
+    showView('home');
+  }
+
   function resetAllProgress() {
     sessionSolved.clear();
-    state.progress = { smileys: [], cycleTopics: {}, cycleExam: 0, topics: {}, mistakes: {}, reviewQueue: [] };
+    state.progress = {
+      smileys: [],
+      cycleTopics: {},
+      cycleExam: 0,
+      topics: {},
+      mistakes: {},
+      reviewQueue: [],
+      subjectReviewQueue: {},
+      subjectMistakes: {}
+    };
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch (_) {}
@@ -1708,6 +1837,7 @@
 
   if (parentPrintBtn) parentPrintBtn.addEventListener('click', printProbearbeit);
   if (parentCancelBtn) parentCancelBtn.addEventListener('click', closeParentModal);
+  if (parentResetSubjectBtn) parentResetSubjectBtn.addEventListener('click', resetActiveSubjectProgress);
   if (parentResetBtn) parentResetBtn.addEventListener('click', resetAllProgress);
   if (parentModal) {
     parentModal.addEventListener('click', (e) => {

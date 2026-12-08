@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v14';
+  const APP_VERSION = 'v15';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -1316,7 +1316,7 @@
   }
 
   function renderAnswerUI(q) {
-    if (q.speechText && state.soundOn && (q.topicId === 'de_diktat' || q.topicId === 'en_listen')) {
+    if (q.speechText && state.soundOn && (q.autoSpeak || q.topicId === 'de_diktat' || q.topicId === 'en1_listen')) {
       setTimeout(() => speakText(q.speechText, q.speechLang || 'de-DE', 0.88), 260);
     }
 
@@ -1732,11 +1732,14 @@
       }
     } else if (q.type === 'text_input') {
       const inp = document.getElementById('ans-text');
-      const raw = inp ? inp.value.trim() : '';
+      const raw = inp ? inp.value.trim().replace(/\s+/g, ' ') : '';
       if (!raw) incomplete = true;
       else {
-        const exp = String(q.expected).trim();
-        isCorrect = q.caseSensitive ? raw === exp : raw.toLowerCase() === exp.toLowerCase();
+        const candidates = Array.isArray(q.accept) && q.accept.length > 0 ? q.accept : [q.expected];
+        isCorrect = candidates.some((c) => {
+          const exp = String(c).trim().replace(/\s+/g, ' ');
+          return q.caseSensitive ? raw === exp : raw.toLowerCase() === exp.toLowerCase();
+        });
         userSummary = raw;
         inputData = { text: raw };
         fieldChecks.push({ id: 'ans-text', ok: isCorrect });

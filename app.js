@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v19';
+  const APP_VERSION = 'v20';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -456,12 +456,61 @@
     } catch (_) {}
   }
 
+  const SUBJECT_SURFACES = {
+    mathe: {
+      bgPage: '#fdf9fb',
+      bgSoft: '#f5eef3',
+      bgSoftHover: '#ece1ea',
+      line: '#ece2e9',
+      lineStrong: '#d8cad4',
+      shadowCard: '0 8px 30px rgba(90, 32, 66, 0.055)',
+      shadowHover: '0 10px 26px rgba(90, 32, 66, 0.09)'
+    },
+    deutsch: {
+      bgPage: '#f8fafd',
+      bgSoft: '#eef3fa',
+      bgSoftHover: '#e1eaf6',
+      line: '#e2e8f0',
+      lineStrong: '#cbd5e1',
+      shadowCard: '0 8px 30px rgba(30, 58, 138, 0.055)',
+      shadowHover: '0 10px 26px rgba(30, 58, 138, 0.09)'
+    },
+    englisch: {
+      bgPage: '#f8f9fe',
+      bgSoft: '#eef0fa',
+      bgSoftHover: '#e2e6f7',
+      line: '#e2e5f3',
+      lineStrong: '#cbd0e8',
+      shadowCard: '0 8px 30px rgba(49, 46, 129, 0.055)',
+      shadowHover: '0 10px 26px rgba(49, 46, 129, 0.09)'
+    }
+  };
+
   function applySubjectTheme(subj) {
     if (!subj) return;
-    document.documentElement.style.setProperty('--accent', subj.accent || '#b83b73');
-    document.documentElement.style.setProperty('--accent-dark', subj.accentDark || '#962c5b');
-    document.documentElement.style.setProperty('--accent-hover', subj.accentDark || '#9e2f61');
-    document.documentElement.style.setProperty('--accent-soft', subj.accentSoft || '#fbe9f1');
+    const accent = subj.accent || '#b83b73';
+    const root = document.documentElement.style;
+    root.setProperty('--accent', accent);
+    root.setProperty('--accent-dark', subj.accentDark || '#962c5b');
+    root.setProperty('--accent-hover', subj.accentDark || '#9e2f61');
+    root.setProperty('--accent-soft', subj.accentSoft || '#fbe9f1');
+
+    const surf = SUBJECT_SURFACES[subj.id] || SUBJECT_SURFACES.mathe;
+    root.setProperty('--bg-page', surf.bgPage);
+    root.setProperty('--bg-soft', surf.bgSoft);
+    root.setProperty('--bg-soft-hover', surf.bgSoftHover);
+    root.setProperty('--line', surf.line);
+    root.setProperty('--line-strong', surf.lineStrong);
+    root.setProperty('--shadow-card', surf.shadowCard);
+    root.setProperty('--shadow-hover', surf.shadowHover);
+
+    let metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (!metaTheme) {
+      metaTheme = document.createElement('meta');
+      metaTheme.setAttribute('name', 'theme-color');
+      document.head.appendChild(metaTheme);
+    }
+    metaTheme.setAttribute('content', accent);
   }
 
   function getActiveReviewQueue() {

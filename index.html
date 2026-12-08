@@ -42,8 +42,6 @@
   <main class="app-main">
     <!-- ================= STARTSEITE ================= -->
     <section id="view-home" aria-label="Themenübersicht">
-      <nav id="subject-tabs" class="subject-tabs" aria-label="Fach auswählen"></nav>
-
       <div class="home-intro">
         <h1 id="home-title">Fit für Mathe</h1>
         <p id="home-subtitle">Wähle ein Thema aus oder starte eine gemischte Probearbeit.</p>
@@ -70,7 +68,7 @@
 
       <p id="section-label" class="section-label">Themen · max. 5 Punkte pro Thema</p>
       <div id="topic-grid" class="topic-grid"></div>
-      <div class="app-version" aria-label="App-Version">Version v1</div>
+      <div class="app-version" aria-label="App-Version">Version v2</div>
     </section>
 
     <!-- ================= FOKUS-MODUS (ÜBUNG / PROBEARBEIT) ================= -->
@@ -166,104 +164,123 @@
         </div>
       </article>
       <p id="live-ref" class="question-ref"></p>
-      <div class="app-version" aria-label="App-Version">Version v1</div>
+      <div class="app-version" aria-label="App-Version">Version v2</div>
     </section>
   </main>
 
-  <!-- Verstecktes Eltern-Menü (5× auf das „3“-Logo tippen) -->
+  <!-- Verstecktes Eltern-Menü (5× auf das „3“-Logo tippen oder 1,5s gedrückt halten) -->
   <div id="parent-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="parent-modal-title">
     <div class="modal-card modal-card-wide">
       <h2 id="parent-modal-title">Elternbereich</h2>
 
-      <div class="modal-section">
-        <h3>Lernstand &amp; Schwächen</h3>
-        <div id="parent-stats-box" class="parent-stats-box"></div>
+      <nav class="parent-tabs" id="parent-tabs" role="tablist" aria-label="Elternbereich-Bereiche">
+        <button type="button" class="parent-tab-btn is-active" data-ptab="settings" role="tab" aria-selected="true">⚙️ Start</button>
+        <button type="button" class="parent-tab-btn" data-ptab="stats" role="tab" aria-selected="false">📊 Stand</button>
+        <button type="button" class="parent-tab-btn" data-ptab="live" role="tab" aria-selected="false">📡 Live</button>
+        <button type="button" class="parent-tab-btn" data-ptab="more" role="tab" aria-selected="false">📄 Druck</button>
+      </nav>
+
+      <!-- Tab 1: Einstellungen (Aktives Fach, Schwierigkeit, Audio) -->
+      <div class="parent-tab-panel" data-ptab-panel="settings">
+        <div class="modal-section modal-section-first">
+          <h3>Aktives Fach</h3>
+          <p class="modal-sub">
+            Das Kind sieht auf der Startseite ausschließlich das hier gewählte Fach.
+          </p>
+          <div id="subject-picker-list" class="subject-picker-list" role="radiogroup" aria-label="Aktives Fach wählen"></div>
+        </div>
+
+        <div class="modal-section">
+          <h3>Schwierigkeitsgrad</h3>
+          <p class="modal-sub" id="difficulty-desc">
+            Buch-Niveau: Original-Mischung aus Mathebuch &amp; Arbeitsheft. Gilt für Übungen, Probearbeit &amp; Druckblatt.
+          </p>
+          <div class="diff-group" id="difficulty-group" role="radiogroup" aria-label="Schwierigkeitsgrad wählen">
+            <button type="button" class="diff-btn" data-diff="easy" aria-pressed="false">Leicht</button>
+            <button type="button" class="diff-btn is-active" data-diff="normal" aria-pressed="true">Buch-Niveau</button>
+            <button type="button" class="diff-btn" data-diff="hard" aria-pressed="false">Knifflig</button>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <h3>Audio / Töne</h3>
+          <p class="modal-sub">
+            Aktiviert oder deaktiviert Feedback-Töne sowie das automatische Vorlesen bei Diktat &amp; Englisch.
+          </p>
+          <button type="button" id="sound-toggle" class="btn btn-secondary" aria-pressed="true" style="width:100%;">
+            🔊 Töne sind an
+          </button>
+        </div>
       </div>
 
-      <div class="modal-section">
-        <h3>Live-Teilen</h3>
-        <p class="modal-sub">
-          Auf einem Gerät <strong>Teilen</strong> starten und auf einem zweiten Gerät den QR-Code scannen oder den Code eingeben.
-        </p>
+      <!-- Tab 2: Lernstand & Schwächen -->
+      <div class="parent-tab-panel hidden" data-ptab-panel="stats">
+        <div class="modal-section modal-section-first">
+          <h3 id="parent-stats-heading">Lernstand &amp; Schwächen</h3>
+          <div id="parent-stats-box" class="parent-stats-box"></div>
+        </div>
+      </div>
 
-        <div id="sync-host-off">
-          <button type="button" id="sync-start-host-btn" class="btn btn-primary" style="width:100%;">
-            Live-Teilen auf diesem Gerät starten
+      <!-- Tab 3: Live-Teilen -->
+      <div class="parent-tab-panel hidden" data-ptab-panel="live">
+        <div class="modal-section modal-section-first">
+          <h3>Live-Teilen</h3>
+          <p class="modal-sub">
+            Auf einem Gerät <strong>Teilen</strong> starten und auf einem zweiten Gerät den QR-Code scannen oder den Code eingeben.
+          </p>
+
+          <div id="sync-host-off">
+            <button type="button" id="sync-start-host-btn" class="btn btn-primary" style="width:100%;">
+              Live-Teilen auf diesem Gerät starten
+            </button>
+          </div>
+
+          <div id="sync-host-on" class="sync-box hidden">
+            <div class="sync-code-row">
+              <span>Code:</span>
+              <strong id="sync-code-display" class="num">---</strong>
+              <span id="sync-host-status" class="sync-badge"><span class="live-dot connecting"></span><span class="sync-badge-text">Verbinde …</span></span>
+            </div>
+            <div id="sync-qr-box" class="sync-qr-box" aria-label="QR-Code zum Live-Teilen"></div>
+            <div id="sync-url-display" class="sync-url"></div>
+            <div class="modal-actions" style="margin-top:0.75rem;">
+              <button type="button" id="sync-copy-url-btn" class="btn btn-secondary">Link kopieren</button>
+              <button type="button" id="sync-stop-host-btn" class="btn btn-quiet">Teilen stoppen</button>
+            </div>
+          </div>
+
+          <div class="sync-join-row">
+            <input id="sync-join-input" class="num-input md" type="text" inputmode="numeric" autocomplete="off" data-lpignore="true" placeholder="Code" aria-label="Live-Code eingeben" />
+            <button type="button" id="sync-join-btn" class="btn btn-secondary">Zuschauen</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Arbeitsblatt drucken & Neustart -->
+      <div class="parent-tab-panel hidden" data-ptab-panel="more">
+        <div class="modal-section modal-section-first">
+          <h3>Arbeitsblatt zum Drucken</h3>
+          <p class="modal-sub" id="parent-print-desc">
+            Erstellt eine frische Probearbeit für das aktive Fach zum Rechnen auf Papier – inklusive Lösungsblatt.
+          </p>
+          <button type="button" id="parent-print-btn" class="btn btn-secondary" style="width:100%;">
+            Probearbeit als Arbeitsblatt drucken
           </button>
         </div>
 
-        <div id="sync-host-on" class="sync-box hidden">
-          <div class="sync-code-row">
-            <span>Code:</span>
-            <strong id="sync-code-display" class="num">---</strong>
-            <span id="sync-host-status" class="sync-badge"><span class="live-dot connecting"></span><span class="sync-badge-text">Verbinde …</span></span>
-          </div>
-          <div id="sync-qr-box" class="sync-qr-box" aria-label="QR-Code zum Live-Teilen"></div>
-          <div id="sync-url-display" class="sync-url"></div>
-          <div class="modal-actions" style="margin-top:0.75rem;">
-            <button type="button" id="sync-copy-url-btn" class="btn btn-secondary">Link kopieren</button>
-            <button type="button" id="sync-stop-host-btn" class="btn btn-quiet">Teilen stoppen</button>
-          </div>
+        <div class="modal-section">
+          <h3>Neustart</h3>
+          <p class="modal-sub">
+            Setzt alle Smileys, den Fortschritt pro Thema und die Wiederholungskiste auf <strong>0</strong> zurück.
+          </p>
+          <button type="button" id="parent-reset-btn" class="btn btn-danger">Alles auf 0 setzen</button>
         </div>
-
-        <div class="sync-join-row">
-          <input id="sync-join-input" class="num-input md" type="text" inputmode="numeric" autocomplete="off" data-lpignore="true" placeholder="Code" aria-label="Live-Code eingeben" />
-          <button type="button" id="sync-join-btn" class="btn btn-secondary">Zuschauen</button>
-        </div>
-      </div>
-
-      <div class="modal-section">
-        <h3>Fächer ein-/ausblenden</h3>
-        <p class="modal-sub">
-          Wähle aus, welche Fächer auf der Startseite sichtbar sind (mindestens eins bleibt aktiv).
-        </p>
-        <div id="subject-toggle-list" class="subject-toggle-list"></div>
-      </div>
-
-      <div class="modal-section">
-        <h3>Schwierigkeitsgrad</h3>
-        <p class="modal-sub" id="difficulty-desc">
-          Buch-Niveau: Original-Mischung aus Mathebuch & Arbeitsheft. Gilt für Übungen, Probearbeit & Druckblatt.
-        </p>
-        <div class="diff-group" id="difficulty-group" role="radiogroup" aria-label="Schwierigkeitsgrad wählen">
-          <button type="button" class="diff-btn" data-diff="easy" aria-pressed="false">Leicht</button>
-          <button type="button" class="diff-btn is-active" data-diff="normal" aria-pressed="true">Buch-Niveau</button>
-          <button type="button" class="diff-btn" data-diff="hard" aria-pressed="false">Knifflig</button>
-        </div>
-      </div>
-
-      <div class="modal-section">
-        <h3>Audio / Töne</h3>
-        <p class="modal-sub">
-          Aktiviert oder deaktiviert die kurzen Feedback-Töne bei richtigen Antworten und neuen Smileys.
-        </p>
-        <button type="button" id="sound-toggle" class="btn btn-secondary" aria-pressed="true" style="width:100%;">
-          🔊 Töne sind an
-        </button>
-      </div>
-
-      <div class="modal-section">
-        <h3>Arbeitsblatt zum Drucken</h3>
-        <p class="modal-sub">
-          Erstellt eine frische Probearbeit (16 Aufgaben) zum Rechnen auf Papier – inklusive Lösungsblatt auf der letzten Seite.
-        </p>
-        <button type="button" id="parent-print-btn" class="btn btn-secondary" style="width:100%;">
-          Probearbeit als Arbeitsblatt drucken
-        </button>
-      </div>
-
-      <div class="modal-section">
-        <h3>Neustart</h3>
-        <p class="modal-sub">
-          Setzt alle Smileys, den Fortschritt pro Thema und die Wiederholungskiste auf <strong>0</strong> zurück.
-        </p>
-        <button type="button" id="parent-reset-btn" class="btn btn-danger">Alles auf 0 setzen</button>
       </div>
 
       <div class="modal-actions" style="margin-top:1rem;">
         <button type="button" id="parent-cancel-btn" class="btn btn-quiet">Schließen</button>
       </div>
-      <div class="app-version" style="margin-top:0.65rem;" aria-label="App-Version">Version v1</div>
+      <div class="app-version" style="margin-top:0.65rem;" aria-label="App-Version">Version v2</div>
     </div>
   </div>
 

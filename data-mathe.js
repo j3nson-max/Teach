@@ -2703,6 +2703,16 @@
     accent: '#b83b73',
     accentDark: '#962c5b',
     accentSoft: '#fbe9f1',
+    UNITS: [
+      {
+        id: 'mathe_a1',
+        title: 'Arbeit 1: Zahlen bis 1 000',
+        shortTitle: 'Arbeit 1',
+        subtitle: 'Arbeit 1 · Zahlenraum bis 1 000 · Klasse 3',
+        storageBucket: 'mathe',
+        TOPICS
+      }
+    ],
     TOPICS,
     setDifficulty,
     getDifficulty,

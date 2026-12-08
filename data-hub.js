@@ -155,7 +155,7 @@
     return mod.generateSimilarQuestion(orig, excludeSet);
   }
 
-  function generateSession(modeId, reviewItems, excludeSet) {
+  function generateSession(modeId, reviewItems, excludeSet, options) {
     if (modeId === 'wiederholung' && Array.isArray(reviewItems) && reviewItems.length > 0) {
       const blocked = new Set(excludeSet || []);
       return reviewItems.slice(0, 8).map((item) => {
@@ -187,7 +187,7 @@
       return mod.generateSession('probearbeit', reviewItems, excludeSet);
     }
     const mod = getModuleForTopicId(modeId);
-    return mod.generateSession(modeId, reviewItems, excludeSet);
+    return mod.generateSession(modeId, reviewItems, excludeSet, options);
   }
 
   const facade = {

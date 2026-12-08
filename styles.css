@@ -3244,3 +3244,38 @@ body.no-gamification #practice-streak {
   font-size: 0.86rem;
   font-weight: 700;
 }
+
+/* Sanfte Retry-Markierung für Multiple-Choice / Vergleich beim 1. Fehlversuch */
+.choice-btn.is-retry,
+.choice-btn.selected.is-retry {
+  background: #fff7ed;
+  border-color: #d97706;
+  color: #92400e;
+}
+
+/* Schöner Vorlese-Button für Englisch & Diktat */
+.audio-play-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-dark, var(--accent));
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 140ms ease, transform 120ms ease;
+}
+
+.audio-play-btn:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.audio-play-btn:active {
+  transform: scale(0.97);
+}

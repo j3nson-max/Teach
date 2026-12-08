@@ -3050,3 +3050,71 @@ body.print-preview-mode .print-sheet {
 .unit-picker-btn.is-active .unit-picker-meta {
   color: var(--accent-dark);
 }
+
+.btn-weak {
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1.5px solid #fdba74;
+}
+
+.btn-weak:hover {
+  background: #ffedd5;
+  border-color: #fb923c;
+}
+
+.pstat-row-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 0.35rem 0.45rem;
+  margin: 0 -0.45rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.pstat-row-btn:hover {
+  background: var(--bg-soft);
+  border-color: var(--line);
+}
+
+.pstat-train-cue {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-left: 0.35rem;
+}
+
+.pstat-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  border: 1.5px solid #fdba74;
+  background: #fff7ed;
+  color: #9a3412;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, transform 100ms ease;
+}
+
+.pstat-chip-btn:hover {
+  background: #ffedd5;
+  border-color: #fb923c;
+}
+
+.pstat-chip-btn:active {
+  transform: scale(0.97);
+}
+
+.pstat-weak-action {
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}

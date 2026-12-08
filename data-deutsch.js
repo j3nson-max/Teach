@@ -587,6 +587,16 @@
     accent: '#2563eb',
     accentDark: '#1d4ed8',
     accentSoft: '#eff6ff',
+    UNITS: [
+      {
+        id: 'deutsch_a1',
+        title: 'Paket 1: Wortarten & Rechtschreibung',
+        shortTitle: 'Paket 1',
+        subtitle: 'Paket 1 · Wortarten, Rechtschreibung & Diktat · Klasse 3',
+        storageBucket: 'deutsch',
+        TOPICS
+      }
+    ],
     TOPICS,
     setDifficulty,
     getDifficulty,

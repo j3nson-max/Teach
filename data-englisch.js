@@ -1,7 +1,7 @@
 /* ==========================================================================
    Englisch-Trainer Klasse 3 — Flex & Flory 3 (Britisches Englisch)
-   Unit 1: Colours, Numbers & All about me (6 Themen)
-   Unit 2: School things (5 Themen)
+   Unit 1: Colours, Numbers, Lollipop, I find …, All about me & Anglicisms (8 Themen)
+   Unit 2: School things inkl. Let's count! (6 Themen)
    ========================================================================== */
 
 (function (global) {
@@ -70,11 +70,31 @@
       badgeColor: '#6d28d9'
     },
     {
+      id: 'en1_lollipop',
+      title: 'Read and colour your lollipop!',
+      shortTitle: 'Lollipop',
+      pages: 'Revision Test · Aufgabe 2',
+      desc: '„Number twelve is orange.“ – Zahl und Farbe in einem Satz lesen, finden und schreiben.',
+      badge: '🍭',
+      badgeBg: '#fce7f3',
+      badgeColor: '#9d174d'
+    },
+    {
+      id: 'en1_count',
+      title: 'How many can you find?',
+      shortTitle: 'I find …',
+      pages: 'How many can you find? · Crossword',
+      desc: 'Dinge zählen und antworten: „I find eight.“ (one bis twelve).',
+      badge: '🔍',
+      badgeBg: '#ecfccb',
+      badgeColor: '#3f6212'
+    },
+    {
       id: 'en1_aboutme',
       title: 'All about me!',
       shortTitle: 'All about me',
       pages: 'Questions & Answers',
-      desc: "What's your name? How old are you? Favourite colour & I like / I don't like.",
+      desc: "What's your name? How old are you? Favourite colour & I like / I don't like – auch selbst schreiben.",
       badge: '💬',
       badgeBg: '#dcfce7',
       badgeColor: '#15803d'
@@ -83,8 +103,8 @@
       id: 'en1_anglicisms',
       title: 'We speak English!',
       shortTitle: 'Anglicisms',
-      pages: 'English is everywhere',
-      desc: 'Alltagswörter: skateboard, sandwich, hamburger, cupcake, teddy bear, tablet …',
+      pages: 'English is everywhere · Suchsel',
+      desc: 'Alltagswörter: skateboard, muffin, burger, cupcake, teddy bear … + Suchsel (internet, clown, party …).',
       badge: '🍔',
       badgeBg: '#ffedd5',
       badgeColor: '#c2410c'
@@ -107,7 +127,7 @@
       title: 'In my school bag',
       shortTitle: 'School bag',
       pages: 'School things · Ranzen',
-      desc: 'school bag, lunch box, book, exercise book, pencil case, folder, water bottle, sticky tape.',
+      desc: 'school bag, lunch box, book, exercise book, pencil case, folder, water bottle, sticky tape + teacher, pupil.',
       badge: '🎒',
       badgeBg: '#dcfce7',
       badgeColor: '#15803d'
@@ -141,6 +161,16 @@
       badge: '📖',
       badgeBg: '#f0fdfa',
       badgeColor: '#0f766e'
+    },
+    {
+      id: 'en2_count',
+      title: "Let's count!",
+      shortTitle: "Let's count",
+      pages: "Let's count! · There are …",
+      desc: 'Schulsachen auf dem Bild zählen: „There are nine scissors.“ – Zahlwort einsetzen.',
+      badge: '🔢',
+      badgeBg: '#fef9c3',
+      badgeColor: '#a16207'
     }
   ];
 
@@ -218,24 +248,48 @@
   const ABOUT_ME = [
     { q: 'Good morning!', a: 'Hello!', de: 'Begrüßung' },
     { q: "What's your name?", a: 'My name is Emma.', de: 'Frage nach dem Namen' },
+    { q: "What's your name?", a: 'My name is Sarah.', de: 'Frage nach dem Namen' },
     { q: "What's your name?", a: 'My name is Tom.', de: 'Frage nach dem Namen' },
-    { q: 'How old are you?', a: "I'm eight years old.", de: 'Frage nach dem Alter' },
+    { q: 'How old are you?', a: 'I am eight years old.', de: 'Frage nach dem Alter' },
     { q: 'How old are you?', a: "I'm nine years old.", de: 'Frage nach dem Alter' },
-    { q: 'What is your favourite colour?', a: 'My favourite colour is blue.', de: 'Frage nach der Lieblingsfarbe' },
-    { q: 'What is your favourite colour?', a: 'My favourite colours are pink and purple.', de: 'Frage nach den Lieblingsfarben' },
+    { q: "What's your favourite colour?", a: 'My favourite colour is blue.', de: 'Frage nach der Lieblingsfarbe' },
+    { q: "What's your favourite colour?", a: 'My favourite colours are pink and purple.', de: 'Frage nach den Lieblingsfarben' },
     { q: 'What do you like?', a: 'I like football and music.', de: 'Frage, was man mag' },
     { q: 'What do you like?', a: 'I like cupcakes and swimming.', de: 'Frage, was man mag' },
     { q: "What don't you like?", a: "I don't like spiders.", de: 'Frage, was man nicht mag' },
     { q: "What don't you like?", a: "I don't like ketchup.", de: 'Frage, was man nicht mag' }
   ];
 
+  // Zulässige Schreibweisen beim selbst geschriebenen Fragesatz (Be a question detective!)
+  const QUESTION_ACCEPT = {
+    "What's your name?": ["What's your name?", 'What is your name?'],
+    'How old are you?': ['How old are you?'],
+    "What's your favourite colour?": [
+      "What's your favourite colour?", 'What is your favourite colour?',
+      "What's your favorite color?", 'What is your favorite color?',
+      "What's your favourite color?", 'What is your favourite color?'
+    ],
+    'What do you like?': ['What do you like?'],
+    "What don't you like?": ["What don't you like?", 'What do you not like?']
+  };
+
+  const MUFFIN_SVG =
+    '<svg viewBox="0 0 80 80" width="64" height="64" style="display:inline-block;vertical-align:middle;" aria-hidden="true">' +
+    '<path d="M18 44 L24 70 L56 70 L62 44 Z" fill="#fcd34d" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<path d="M28 46 L31 70 M40 46 L40 70 M52 46 L49 70" stroke="#b45309" stroke-width="2"/>' +
+    '<path d="M14 46 C10 30 24 16 40 16 C56 16 70 30 66 46 Z" fill="#a16207" stroke="#713f12" stroke-width="2.5"/>' +
+    '<circle cx="30" cy="30" r="3" fill="#3b1d0a"/><circle cx="44" cy="25" r="3" fill="#3b1d0a"/><circle cx="52" cy="36" r="3" fill="#3b1d0a"/>' +
+    '<circle cx="36" cy="39" r="3" fill="#3b1d0a"/><circle cx="23" cy="40" r="2.6" fill="#3b1d0a"/>' +
+    '</svg>';
+
   const ANGLICISMS = [
     { en: 'basketball', de: 'Korbball-Sport', icon: '🏀', accept: ['basketball'] },
     { en: 'skateboard', de: 'Rollbrett mit 4 Rollen', icon: '🛹', accept: ['skateboard'] },
     { en: 'sandwich', de: 'belegtes Dreiecksbrot', icon: '🥪', accept: ['sandwich'] },
-    { en: 'hamburger', de: 'rundes Brötchen mit Bulette', icon: '🍔', accept: ['hamburger', 'burger'] },
+    { en: 'hamburger', alt: 'burger', de: 'rundes Brötchen mit Bulette (kurz: burger)', icon: '🍔', accept: ['hamburger', 'burger'] },
     { en: 'hot dog', de: 'Würstchen im langen Brötchen', icon: '🌭', accept: ['hot dog', 'hotdog'] },
-    { en: 'cupcake', de: 'kleines Törtchen mit Sahnehaube', icon: '🧁', accept: ['cupcake'] },
+    { en: 'cupcake', de: 'kleines Törtchen MIT bunter Sahnehaube', icon: '🧁', accept: ['cupcake'] },
+    { en: 'muffin', de: 'kleiner Rührkuchen OHNE Sahnehaube, mit Schokostückchen', icon: MUFFIN_SVG, accept: ['muffin'] },
     { en: 'donut', de: 'süßer Teig-Kringel', icon: '🍩', accept: ['donut', 'doughnut'] },
     { en: 'popcorn', de: 'Kino-Knabberei aus Mais', icon: '🍿', accept: ['popcorn'] },
     { en: 'teddy bear', de: 'Kuschelbär', icon: '🧸', accept: ['teddy bear', 'teddybear'] },
@@ -243,23 +297,35 @@
     { en: 'computer', de: 'Rechner mit Bildschirm', icon: '🖥️', accept: ['computer'] },
     { en: 'T-shirt', de: 'kurzärmeliges Oberteil', icon: '👕', accept: ['t-shirt', 'tshirt'] },
     { en: 'pullover', de: 'warmer Strick-Oberteil', icon: '🧥', accept: ['pullover'] },
-    { en: 'inline-skates', de: 'Rollschuhe mit Rollen in einer Reihe', icon: '🛼', accept: ['inline-skates', 'inline skates', 'inliner'] },
+    { en: 'inline-skates', alt: 'inliner', de: 'Rollschuhe mit Rollen in einer Reihe (auch: inliner)', icon: '🛼', accept: ['inline-skates', 'inline skates', 'inliner', 'inliners'] },
     { en: 'mountain bike', de: 'Gelände-Fahrrad', icon: '🚵', accept: ['mountain bike', 'mountainbike'] },
     { en: 'kiwi', de: 'grüne pelzige Frucht', icon: '🥝', accept: ['kiwi'] },
     { en: 'yoga', de: 'Entspannungs- und Dehnübungen', icon: '🧘', accept: ['yoga'] },
     { en: 'ketchup', de: 'rote Tomatensoße', icon: '🍅', accept: ['ketchup'] },
     { en: 'toaster', de: 'Gerät zum Brotrösten', icon: '🍞', accept: ['toaster'] },
-    { en: 'poster', de: 'großes Wandbild', icon: '🖼️', accept: ['poster'] }
+    { en: 'poster', de: 'großes Wandbild', icon: '🖼️', accept: ['poster'] },
+    // Suchsel „Can you find all English/German words?“ – gleiche Wörter in beiden Sprachen
+    { en: 'internet', de: 'weltweites Computer-Netz', icon: '🌐', accept: ['internet'], same: true },
+    { en: 'park', de: 'Grünanlage mit Bäumen und Wiesen', icon: '🏞️', accept: ['park'], same: true },
+    { en: 'test', de: 'Klassenarbeit / Prüfung', icon: '📝', accept: ['test'], same: true },
+    { en: 'film', de: 'bewegte Bilder im Kino', icon: '🎬', accept: ['film'], same: true },
+    { en: 'clown', de: 'lustiger Spaßmacher im Zirkus', icon: '🤡', accept: ['clown'], same: true },
+    { en: 'cowboy', de: 'Reiter mit Hut im Wilden Westen', icon: '🤠', accept: ['cowboy'], same: true },
+    { en: 'tennis', de: 'Sport mit Schläger und gelbem Ball', icon: '🎾', accept: ['tennis'], same: true },
+    { en: 'party', de: 'Feier mit Freunden', icon: '🥳', accept: ['party'], same: true },
+    { en: 'winter', de: 'kalte Jahreszeit mit Schnee', icon: '⛄', accept: ['winter'], same: true },
+    { en: 'ball', de: 'rundes Spielzeug zum Kicken', icon: '⚽', accept: ['ball'], same: true },
+    { en: 'shampoo', de: 'Seife zum Haarewaschen', icon: '🧴', accept: ['shampoo'], same: true }
   ];
 
   const PENCIL_CASE = [
     { en: 'ruler', de: 'Lineal', svgKey: 'ruler', accept: ['ruler'] },
     { en: 'rubber', de: 'Radiergummi', svgKey: 'rubber', accept: ['rubber'] },
     { en: 'pencil', de: 'Bleistift', svgKey: 'pencil', accept: ['pencil'] },
-    { en: 'pencil sharpener', de: 'Anspitzer', svgKey: 'sharpener', accept: ['pencil sharpener', 'sharpener'] },
-    { en: 'glue stick', de: 'Klebestift', svgKey: 'glue', accept: ['glue stick', 'gluestick', 'glue'] },
+    { en: 'pencil sharpener', alt: 'sharpener', de: 'Anspitzer', svgKey: 'sharpener', accept: ['pencil sharpener', 'sharpener'] },
+    { en: 'glue stick', alt: 'glue', de: 'Klebestift', svgKey: 'glue', accept: ['glue stick', 'gluestick', 'glue'] },
     { en: 'felt tip', de: 'Filzstift', svgKey: 'felttip', accept: ['felt tip', 'felttip', 'felt-tip'] },
-    { en: 'coloured pencil', de: 'Buntstift', svgKey: 'coloured_pencil', accept: ['coloured pencil', 'colored pencil', 'colours', 'colors'] },
+    { en: 'coloured pencil', alt: 'colours', de: 'Buntstift', altDe: 'Buntstifte', svgKey: 'coloured_pencil', accept: ['coloured pencil', 'colored pencil', 'colours', 'colors', 'coloured pencils'] },
     { en: 'scissors', de: 'Schere', svgKey: 'scissors', accept: ['scissors'] },
     { en: 'pen', de: 'Füller', svgKey: 'pen', accept: ['pen'] }
   ];
@@ -272,12 +338,16 @@
     { en: 'pencil case', de: 'Federmäppchen', svgKey: 'pencilcase', accept: ['pencil case', 'pencilcase'] },
     { en: 'folder', de: 'Schnellhefter / Mappe', svgKey: 'folder', accept: ['folder'] },
     { en: 'water bottle', de: 'Trinkflasche', svgKey: 'waterbottle', accept: ['water bottle', 'waterbottle'] },
-    { en: 'sticky tape', de: 'Klebeband', svgKey: 'stickytape', accept: ['sticky tape', 'stickytape'] }
+    { en: 'sticky tape', de: 'Klebeband', svgKey: 'stickytape', accept: ['sticky tape', 'stickytape'] },
+    { en: 'teacher', de: 'Lehrer / Lehrerin', svgKey: 'teacher', accept: ['teacher'] },
+    { en: 'pupil', de: 'Schüler / Schülerin', svgKey: 'pupil', accept: ['pupil'] }
   ];
 
-  function schoolSvg(key) {
+  function schoolSvg(key, size) {
+    const px = size || 84;
+    const style = size ? 'display:inline-block;vertical-align:middle;' : 'display:block;margin:0 auto;';
     const wrap = (inner) =>
-      `<svg viewBox="0 0 80 80" width="84" height="84" style="display:block;margin:0 auto;" aria-hidden="true">${inner}</svg>`;
+      `<svg viewBox="0 0 80 80" width="${px}" height="${px}" style="${style}" aria-hidden="true">${inner}</svg>`;
     switch (key) {
       case 'ruler':
         return wrap(
@@ -418,6 +488,29 @@
           '<path d="M36 20 L68 24 L66 36 L48 34" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5" stroke-linejoin="round"/>' +
           '<path d="M68 24 L70 28 L68 32 L66 36" fill="none" stroke="#0369a1" stroke-width="2"/>'
         );
+      case 'teacher':
+        return wrap(
+          '<rect x="30" y="8" width="46" height="34" rx="3" fill="#166534" stroke="#78350f" stroke-width="3"/>' +
+          '<text x="53" y="30" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff" font-family="sans-serif">ABC</text>' +
+          '<line x1="24" y1="40" x2="40" y2="26" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>' +
+          '<circle cx="18" cy="26" r="8" fill="#fcd9b6" stroke="#9a3412" stroke-width="2"/>' +
+          '<path d="M10 24 C10 14 26 14 26 24 L26 20 C22 16 14 16 10 20 Z" fill="#78350f"/>' +
+          '<rect x="12" y="20" width="12" height="4" rx="1" fill="none" stroke="#1e293b" stroke-width="1.5"/>' +
+          '<path d="M6 76 L8 44 C8 38 28 38 28 44 L30 76 Z" fill="#7c3aed" stroke="#4c1d95" stroke-width="2.5"/>' +
+          '<line x1="26" y1="46" x2="24" y2="40" stroke="#fcd9b6" stroke-width="4" stroke-linecap="round"/>'
+        );
+      case 'pupil':
+        return wrap(
+          '<rect x="44" y="40" width="26" height="28" rx="6" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>' +
+          '<rect x="49" y="50" width="16" height="10" rx="3" fill="#fca5a5" stroke="#991b1b" stroke-width="1.5"/>' +
+          '<circle cx="32" cy="28" r="11" fill="#fcd9b6" stroke="#9a3412" stroke-width="2"/>' +
+          '<path d="M21 26 C21 12 43 12 43 26 C40 20 26 18 21 26 Z" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>' +
+          '<circle cx="28" cy="29" r="1.6" fill="#1e293b"/><circle cx="36" cy="29" r="1.6" fill="#1e293b"/>' +
+          '<path d="M28 34 Q32 37 36 34" fill="none" stroke="#9a3412" stroke-width="1.8" stroke-linecap="round"/>' +
+          '<path d="M20 70 L22 46 C22 40 42 40 42 46 L44 70 Z" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>' +
+          '<path d="M40 46 L46 44" stroke="#991b1b" stroke-width="3" stroke-linecap="round"/>' +
+          '<rect x="24" y="70" width="6" height="8" fill="#1e40af"/><rect x="34" y="70" width="6" height="8" fill="#1e40af"/>'
+        );
       default:
         return '';
     }
@@ -435,7 +528,9 @@
     { clue: 'You carry your sandwich and apple in it.', ans: 'lunch box', de: 'Darin nimmst du dein Pausenbrot mit.', accept: ['lunch box', 'lunchbox'] },
     { clue: 'You drink water from it at school.', ans: 'water bottle', de: 'Daraus trinkst du Wasser in der Schule.', accept: ['water bottle', 'waterbottle'] },
     { clue: 'You put your worksheets neatly inside it.', ans: 'folder', de: 'Darin heftest du deine Arbeitsblätter ab.', accept: ['folder'] },
-    { clue: 'You read stories or learn from it.', ans: 'book', de: 'Darin liest du Geschichten oder lernst.', accept: ['book'] }
+    { clue: 'You read stories or learn from it.', ans: 'book', de: 'Darin liest du Geschichten oder lernst.', accept: ['book'] },
+    { clue: 'This person teaches the class at school.', ans: 'teacher', de: 'Diese Person unterrichtet die Klasse.', accept: ['teacher'] },
+    { clue: 'This child goes to school and learns there.', ans: 'pupil', de: 'Dieses Kind geht in die Schule und lernt dort.', accept: ['pupil'] }
   ];
 
   const SCRAMBLED_SCHOOL = [
@@ -481,6 +576,20 @@
       options: ['purple', 'green', 'red', 'yellow'],
       ans: 'purple',
       hint: 'Lies den letzten Satz: „The school bag is …“'
+    },
+    {
+      text: 'In the blue pencil case, there is a black pencil sharpener and a white rubber. The felt tips are purple, yellow and green.',
+      q: 'What colour are the felt tips?',
+      options: ['purple, yellow and green', 'black and white', 'blue and black', 'red, yellow and blue'],
+      ans: 'purple, yellow and green',
+      hint: 'Lies den letzten Satz: „The felt tips are …“'
+    },
+    {
+      text: 'In the blue pencil case, there is a black pencil sharpener and a white rubber. The felt tips are purple, yellow and green.',
+      q: 'What colour is the pencil case?',
+      options: ['blue', 'black', 'white', 'purple'],
+      ans: 'blue',
+      hint: 'Welche Farbe steht direkt vor „pencil case“?'
     },
     {
       text: 'In the blue pencil case, there is a black pencil sharpener and a white rubber.',
@@ -796,9 +905,76 @@
   }
 
   function genAboutMe(forceTricky) {
+    const isEasy = currentDifficulty === 'easy';
+    const mode = isEasy
+      ? pick(['match', 'detective_mc'])
+      : forceTricky
+        ? pick(['detective_write', 'detective_write', 'fill_age', 'fill_colour', 'detective_mc'])
+        : pick(['match', 'detective_mc', 'detective_write', 'fill_age', 'fill_colour']);
+
+    if (mode === 'fill_age') {
+      const age = pick(NUMBERS.filter((x) => x.n >= 7 && x.n <= 10));
+      return {
+        topicId: 'en1_aboutme',
+        tag: 'How old are you? (Write)',
+        prompt: 'How old are you? – Ergänze die Antwort mit dem englischen Zahlwort.',
+        hint: `Die Zahl auf dem Kuchen ist ${age.n}. Hilfe: ${firstLetterMask(age.en)}`,
+        visualHtml: `
+          <div style="text-align:center;margin:0.35rem 0;">
+            <div style="font-size:2.6rem;line-height:1.1;">🎂 <span class="book-chip num" style="font-size:1.5rem;vertical-align:middle;">${age.n}</span></div>
+            <div class="book-chip" style="margin-top:0.5rem;font-size:1.1rem;">„How old are you?“ – „I am ____ years old.“</div>
+          </div>`,
+        type: 'text_input',
+        placeholder: `${age.en[0]}…`,
+        expected: age.en,
+        accept: [age.en],
+        caseSensitive: false,
+        explain: `I am ${age.en} years old. (= I'm ${age.en} years old.)`
+      };
+    }
+
+    if (mode === 'fill_colour') {
+      const c = pick(COLOURS);
+      return {
+        topicId: 'en1_aboutme',
+        tag: "What's your favourite colour? (Write)",
+        prompt: "What's your favourite colour? – Schreibe die Farbe auf Englisch.",
+        hint: `Die Farbe heißt auf Deutsch „${c.de}“. Hilfe: ${firstLetterMask(c.en)}`,
+        visualHtml: `
+          <div style="text-align:center;margin:0.35rem 0;">
+            <div>${swatchHtml(c.hex, c.border)}</div>
+            <div class="book-chip" style="margin-top:0.5rem;font-size:1.1rem;">„My favourite colour is ____.“</div>
+          </div>`,
+        type: 'text_input',
+        placeholder: `${c.en[0]}…`,
+        expected: c.en,
+        accept: c.accept,
+        caseSensitive: false,
+        explain: `My favourite colour is ${c.en}. (${c.de})`
+      };
+    }
+
+    if (mode === 'detective_write') {
+      const pool = ABOUT_ME.filter((x) => QUESTION_ACCEPT[x.q]);
+      const item = pick(pool);
+      const firstWord = item.q.split(' ')[0];
+      return {
+        topicId: 'en1_aboutme',
+        tag: 'Question Detective (Write)',
+        prompt: 'Be a question detective! – Schreibe die passende Frage.',
+        hint: `Hier geht es um: ${item.de}. Die Frage beginnt mit „${firstWord} …“.`,
+        visualHtml: `<div style="text-align:center;margin:0.4rem 0;"><span class="book-chip" style="font-size:1.1rem;">„${item.a}“</span></div>`,
+        type: 'text_input',
+        placeholder: `${firstWord} …?`,
+        expected: item.q,
+        accept: QUESTION_ACCEPT[item.q],
+        caseSensitive: false,
+        explain: `Auf die Frage „${item.q}“ antwortet man: „${item.a}“`
+      };
+    }
+
     const item = pick(ABOUT_ME);
-    const reverse = forceTricky || Math.random() < 0.45;
-    if (reverse) {
+    if (mode === 'detective_mc') {
       // Question Detective: Antwort gegeben -> passende Frage finden
       const uniqueQs = [...new Set(ABOUT_ME.map((x) => x.q))].filter((q) => q !== item.q);
       const dist = shuffle(uniqueQs).slice(0, 3);
@@ -836,32 +1012,215 @@
   function genAnglicisms(forceTricky) {
     const isEasy = currentDifficulty === 'easy';
     const item = pick(ANGLICISMS);
+    const shown = item.alt && Math.random() < 0.4 ? item.alt : item.en;
+    const extra = [];
+    if (item.alt) extra.push(`Beide Wörter gehen: „${item.en}“ oder „${item.alt}“.`);
+    if (item.same) extra.push('Dieses Wort ist auf Englisch und Deutsch gleich!');
+    const extraTxt = extra.length ? ' ' + extra.join(' ') : '';
+    const visual = `<div style="text-align:center;margin:0.45rem 0;"><div style="font-size:3.2rem;line-height:1.15;">${item.icon}</div></div>`;
     if (!isEasy && forceTricky) {
       return {
         topicId: 'en1_anglicisms',
         tag: 'Write Anglicisms',
         prompt: 'I speak English! – Schreibe das englische Wort zum Bild.',
-        hint: `Beschreibung: ${item.de} · Hilfe: ${firstLetterMask(item.en)}`,
-        visualHtml: `<div style="text-align:center;margin:0.45rem 0;"><div style="font-size:3.2rem;line-height:1.15;">${item.icon}</div></div>`,
+        hint: `Beschreibung: ${item.de} · Hilfe: ${firstLetterMask(shown)}`,
+        visualHtml: visual,
         type: 'text_input',
-        placeholder: `${item.en[0]}…`,
-        expected: item.en,
+        placeholder: `${shown[0]}…`,
+        expected: shown,
         accept: item.accept,
         caseSensitive: false,
-        explain: `${item.icon} = ${item.en} (${item.de}).`
+        explain: `Das ist „${shown}“ (${item.de}).${extraTxt}`
       };
     }
     const dist = shuffle(ANGLICISMS.filter((x) => x.en !== item.en)).slice(0, 3).map((x) => x.en);
     return {
       topicId: 'en1_anglicisms',
-      tag: 'I speak English!',
+      tag: item.same ? 'English/German words' : 'I speak English!',
       prompt: 'What is the English word? – Welches Wort passt zum Bild?',
       hint: `Beschreibung: ${item.de}.`,
-      visualHtml: `<div style="text-align:center;margin:0.45rem 0;"><div style="font-size:3.2rem;line-height:1.15;">${item.icon}</div></div>`,
+      visualHtml: visual,
       type: 'multiple_choice',
-      options: shuffle([item.en, ...dist]),
-      expected: item.en,
-      explain: `${item.icon} heißt „${item.en}“ (${item.de}).`
+      options: shuffle([shown, ...dist]),
+      expected: shown,
+      explain: `Das Bild zeigt „${shown}“ (${item.de}).${extraTxt}`
+    };
+  }
+
+  /* ---------- Lollipop (Revision Test Aufgabe 2) ---------- */
+
+  function lollipopSvg(nums, colouredNum, colourHex) {
+    const cx = 70, cy = 66, r = 58;
+    const n = nums.length;
+    let wedges = '';
+    nums.forEach((num, i) => {
+      const a0 = (i / n) * Math.PI * 2 - Math.PI / 2;
+      const a1 = ((i + 1) / n) * Math.PI * 2 - Math.PI / 2;
+      const x0 = (cx + r * Math.cos(a0)).toFixed(1), y0 = (cy + r * Math.sin(a0)).toFixed(1);
+      const x1 = (cx + r * Math.cos(a1)).toFixed(1), y1 = (cy + r * Math.sin(a1)).toFixed(1);
+      const fill = num === colouredNum ? colourHex : '#ffffff';
+      wedges += `<path d="M${cx} ${cy} L${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1} Z" fill="${fill}" stroke="#334155" stroke-width="2"/>`;
+      const am = (a0 + a1) / 2;
+      const tx = (cx + 37 * Math.cos(am)).toFixed(1), ty = (cy + 37 * Math.sin(am) + 6).toFixed(1);
+      const dark = num === colouredNum && ['#1e293b', '#92400e', '#9333ea', '#3b82f6', '#64748b', '#ef4444'].includes(colourHex);
+      wedges += `<text x="${tx}" y="${ty}" text-anchor="middle" font-size="17" font-weight="900" font-family="sans-serif" fill="${dark ? '#ffffff' : '#1e293b'}">${num}</text>`;
+    });
+    return `<svg viewBox="0 0 140 200" width="150" height="214" style="display:block;margin:0 auto;" aria-hidden="true">
+      <rect x="64" y="122" width="12" height="74" rx="5" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+      ${wedges}
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#334155" stroke-width="2.5"/>
+    </svg>`;
+  }
+
+  function genLollipop(forceTricky) {
+    const isEasy = currentDifficulty === 'easy';
+    const nums = shuffle(NUMBERS.filter((x) => x.n <= 12)).slice(0, 8).map((x) => x.n);
+    const target = NUMBERS[pick(nums)];
+    const colour = pick(COLOURS.filter((c) => c.en !== 'white'));
+    const sentence = `Number ${target.en} is ${colour.en}.`;
+    const mode = isEasy
+      ? pick(['find_number', 'pick_sentence'])
+      : forceTricky
+        ? pick(['write_colour', 'write_number', 'find_number'])
+        : pick(['find_number', 'pick_sentence', 'write_colour', 'write_number']);
+
+    if (mode === 'find_number') {
+      const others = shuffle(nums.filter((n) => n !== target.n)).slice(0, 3).map(String);
+      return {
+        topicId: 'en1_lollipop',
+        tag: 'Read and colour your lollipop!',
+        prompt: 'Read and colour your lollipop! – Welches Feld malst du an?',
+        hint: `Lies das Zahlwort „${target.en}“ und suche die passende Ziffer auf dem Lolli.`,
+        visualHtml: `
+          <div style="text-align:center;margin:0.3rem 0;">
+            <div class="book-chip" style="font-size:1.2rem;">${sentence}</div>
+            ${lollipopSvg(nums, null, null)}
+          </div>`,
+        type: 'multiple_choice',
+        options: shuffle([String(target.n), ...others]),
+        expected: String(target.n),
+        explain: `„${target.en}“ = ${target.n} → Feld ${target.n} wird ${colour.en} (${colour.de}).`
+      };
+    }
+
+    const visualColoured = lollipopSvg(nums, target.n, colour.hex);
+
+    if (mode === 'write_colour') {
+      return {
+        topicId: 'en1_lollipop',
+        tag: 'Lollipop (Write the colour)',
+        prompt: 'Look at the lollipop! – Schreibe die Farbe auf Englisch.',
+        hint: `Die Farbe heißt auf Deutsch „${colour.de}“. Hilfe: ${firstLetterMask(colour.en)}`,
+        visualHtml: `
+          <div style="text-align:center;margin:0.3rem 0;">
+            ${visualColoured}
+            <div class="book-chip" style="font-size:1.15rem;">Number ${target.en} is ____.</div>
+          </div>`,
+        type: 'text_input',
+        placeholder: `${colour.en[0]}…`,
+        expected: colour.en,
+        accept: colour.accept,
+        caseSensitive: false,
+        explain: sentence
+      };
+    }
+
+    if (mode === 'write_number') {
+      return {
+        topicId: 'en1_lollipop',
+        tag: 'Lollipop (Write the number)',
+        prompt: 'Look at the lollipop! – Schreibe das Zahlwort auf Englisch.',
+        hint: `Das bunte Feld hat die Zahl ${target.n}. Hilfe: ${firstLetterMask(target.en)}`,
+        visualHtml: `
+          <div style="text-align:center;margin:0.3rem 0;">
+            ${visualColoured}
+            <div class="book-chip" style="font-size:1.15rem;">Number ____ is ${colour.en}.</div>
+          </div>`,
+        type: 'text_input',
+        placeholder: `${target.en[0]}…`,
+        expected: target.en,
+        accept: [target.en],
+        caseSensitive: false,
+        explain: sentence
+      };
+    }
+
+    // pick_sentence
+    const wrongNum = NUMBERS[pick(nums.filter((n) => n !== target.n))];
+    const confusable = { 2: 12, 12: 2, 3: 13, 13: 3, 11: 1, 1: 11, 7: 6, 6: 7, 8: 9, 9: 8, 0: 10, 10: 0, 4: 5, 5: 4 };
+    const confNum = NUMBERS[confusable[target.n] !== undefined ? confusable[target.n] : wrongNum.n];
+    const wrongColour = pick(COLOURS.filter((c) => c.en !== colour.en && c.en !== 'white'));
+    const opts = [
+      sentence,
+      `Number ${confNum.en} is ${colour.en}.`,
+      `Number ${target.en} is ${wrongColour.en}.`,
+      `Number ${wrongNum.en === confNum.en ? NUMBERS[(target.n + 4) % 13].en : wrongNum.en} is ${wrongColour.en}.`
+    ];
+    return {
+      topicId: 'en1_lollipop',
+      tag: 'Lollipop (Read and match)',
+      prompt: 'Look at the lollipop! – Welcher Satz passt?',
+      hint: 'Schau auf das bunte Feld: Welche Zahl steht darin und welche Farbe hat es?',
+      visualHtml: `<div style="text-align:center;margin:0.3rem 0;">${visualColoured}</div>`,
+      type: 'multiple_choice',
+      options: shuffle([...new Set(opts)]),
+      expected: sentence,
+      explain: `${sentence} (${target.n} = ${target.en}, ${colour.de} = ${colour.en})`
+    };
+  }
+
+  /* ---------- How many can you find? – I find … ---------- */
+
+  const FIND_ITEMS = ['🐞', '⚽', '🌼', '🐌', '🐝', '🍄'];
+
+  function nearNumberWords(n, min, max) {
+    const near = NUMBERS.filter((x) => x.n !== n && x.n >= min && x.n <= max && Math.abs(x.n - n) <= 3);
+    return shuffle(near).slice(0, 3).map((x) => x.en);
+  }
+
+  function genFindCount(forceTricky) {
+    const isEasy = currentDifficulty === 'easy';
+    const [targetIcon, other1, other2] = shuffle(FIND_ITEMS);
+    const n = randInt(1, 12);
+    const target = NUMBERS[n];
+    const icons = [];
+    for (let i = 0; i < n; i++) icons.push(targetIcon);
+    const o1 = randInt(2, 6);
+    const o2 = isEasy ? 0 : randInt(1, 5);
+    for (let i = 0; i < o1; i++) icons.push(other1);
+    for (let i = 0; i < o2; i++) icons.push(other2);
+    const grid = `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.35rem;max-width:380px;margin:0.4rem auto;font-size:1.85rem;line-height:1.2;">${shuffle(icons).map((ic) => `<span>${ic}</span>`).join('')}</div>`;
+    const visual = `
+      <div style="text-align:center;margin:0.3rem 0;">
+        <div class="book-chip" style="font-size:1.1rem;">How many <span style="font-size:1.5rem;vertical-align:middle;">${targetIcon}</span> can you find?</div>
+        ${grid}
+        <div style="font-weight:800;font-size:1.05rem;">I find ____.</div>
+      </div>`;
+    if (!isEasy && forceTricky) {
+      return {
+        topicId: 'en1_count',
+        tag: 'I find … (Write)',
+        prompt: 'How many can you find? – Zähle und schreibe das Zahlwort auf Englisch.',
+        hint: `Zähle nur ${targetIcon}. Hilfe: ${firstLetterMask(target.en)}`,
+        visualHtml: visual,
+        type: 'text_input',
+        placeholder: `${target.en[0]}…`,
+        expected: target.en,
+        accept: [target.en],
+        caseSensitive: false,
+        explain: `Es sind ${n} ${targetIcon} → I find ${target.en}.`
+      };
+    }
+    return {
+      topicId: 'en1_count',
+      tag: 'I find …',
+      prompt: 'How many can you find? – Zähle und wähle das richtige Zahlwort.',
+      hint: `Zähle nur ${targetIcon} – tippe sie mit dem Finger der Reihe nach an.`,
+      visualHtml: visual,
+      type: 'multiple_choice',
+      options: shuffle([target.en, ...nearNumberWords(n, 1, 12)]),
+      expected: target.en,
+      explain: `Es sind ${n} ${targetIcon} → I find ${target.en}.`
     };
   }
 
@@ -875,6 +1234,7 @@
       : forceTricky
         ? pick(['write_en', 'de_to_en'])
         : pick(['de_to_en', 'en_to_de', 'write_en']);
+    const altNote = item.alt ? ` Auf dem Arbeitsblatt steht auch kurz „${item.alt}“.` : '';
 
     if (mode === 'write_en') {
       return {
@@ -888,38 +1248,105 @@
         expected: item.en,
         accept: item.accept,
         caseSensitive: false,
-        explain: `${item.de} heißt auf Englisch „${item.en}“.`
+        explain: `${item.de} heißt auf Englisch „${item.en}“.${altNote}`
       };
     }
 
     if (mode === 'en_to_de') {
+      const useAlt = item.alt && Math.random() < 0.5;
+      const shownEn = useAlt ? item.alt : item.en;
+      const expectedDe = useAlt && item.altDe ? item.altDe : item.de;
       const dist = shuffle(pool.filter((x) => x.en !== item.en)).slice(0, 3).map((x) => x.de);
       return {
         topicId,
         tag: tagLabel,
         prompt: 'Read and match! – Was bedeutet dieses Wort auf Deutsch?',
-        hint: `Höre dir „${item.en}“ noch einmal genau an.`,
-        visualHtml: `<div style="display:flex;align-items:center;justify-content:center;gap:0.8rem;flex-wrap:wrap;margin:0.4rem 0;"><span class="book-chip" style="font-size:1.2rem;">${item.en}</span> ${audioButtonHtml(item.en, 'Anhören')}</div>`,
-        speechText: item.en,
+        hint: `Höre dir „${shownEn}“ noch einmal genau an.`,
+        visualHtml: `<div style="display:flex;align-items:center;justify-content:center;gap:0.8rem;flex-wrap:wrap;margin:0.4rem 0;"><span class="book-chip" style="font-size:1.2rem;">${shownEn}</span> ${audioButtonHtml(shownEn, 'Anhören')}</div>`,
+        speechText: shownEn,
         speechLang: 'en-GB',
         type: 'multiple_choice',
-        options: shuffle([item.de, ...dist]),
-        expected: item.de,
-        explain: `${item.en} = ${item.de}.`
+        options: shuffle([expectedDe, ...dist]),
+        expected: expectedDe,
+        explain: `${shownEn} = ${expectedDe}.${useAlt ? ` (lang: ${item.en})` : altNote}`
       };
     }
 
+    const shown = item.alt && Math.random() < 0.35 ? item.alt : item.en;
     const dist = shuffle(pool.filter((x) => x.en !== item.en)).slice(0, 3).map((x) => x.en);
     return {
       topicId,
       tag: tagLabel,
       prompt: 'What is it in English? – Wie heißt das auf Englisch?',
-      hint: `Das Bild zeigt: ${item.de} · Anfangsbuchstabe: ${item.en[0]}…`,
+      hint: `Das Bild zeigt: ${item.de} · Anfangsbuchstabe: ${shown[0]}…`,
       visualHtml: `<div style="text-align:center;margin:0.45rem 0;">${schoolSvg(item.svgKey)}</div>`,
       type: 'multiple_choice',
-      options: shuffle([item.en, ...dist]),
-      expected: item.en,
-      explain: `${item.de} = ${item.en}.`
+      options: shuffle([shown, ...dist]),
+      expected: shown,
+      explain: `${item.de} = ${shown}.${item.alt ? ` Beides geht: „${item.en}“ oder „${item.alt}“.` : ''}`
+    };
+  }
+
+  /* ---------- Let's count! – There are … ---------- */
+
+  const COUNT_THINGS = [
+    { key: 'scissors', one: 'scissors', many: 'scissors', de: 'Scheren' },
+    { key: 'pencilcase', one: 'pencil case', many: 'pencil cases', de: 'Federmäppchen' },
+    { key: 'book', one: 'book', many: 'books', de: 'Bücher' },
+    { key: 'glue', one: 'glue stick', many: 'glue sticks', de: 'Klebestifte' },
+    { key: 'pencil', one: 'pencil', many: 'pencils', de: 'Bleistifte' },
+    { key: 'exercisebook', one: 'exercise book', many: 'exercise books', de: 'Schulhefte' },
+    { key: 'ruler', one: 'ruler', many: 'rulers', de: 'Lineale' },
+    { key: 'rubber', one: 'rubber', many: 'rubbers', de: 'Radiergummis' }
+  ];
+
+  function genSchoolCount(forceTricky) {
+    const isEasy = currentDifficulty === 'easy';
+    const thing = pick(COUNT_THINGS);
+    const n = Math.random() < 0.1 ? 1 : randInt(2, 12);
+    const target = NUMBERS[n];
+    const isOne = n === 1;
+    const noun = isOne ? (thing.one === 'scissors' ? 'pair of scissors' : thing.one) : thing.many;
+    const frame = isOne ? `There is ____ ${noun}.` : `There are ____ ${noun}.`;
+    const full = isOne ? `There is one ${noun}.` : `There are ${target.en} ${noun}.`;
+    const other = pick(COUNT_THINGS.filter((t) => t.key !== thing.key));
+    const pics = [];
+    for (let i = 0; i < n; i++) pics.push(thing.key);
+    const extraCount = isEasy ? 0 : randInt(1, 3);
+    for (let i = 0; i < extraCount; i++) pics.push(other.key);
+    const grid = `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.25rem;max-width:400px;margin:0.4rem auto;">${shuffle(pics).map((k) => schoolSvg(k, 42)).join('')}</div>`;
+    const visual = `
+      <div style="text-align:center;margin:0.3rem 0;">
+        <div class="book-chip" style="font-size:1.1rem;">Count the ${thing.many}!</div>
+        ${grid}
+        <div style="font-weight:800;font-size:1.08rem;">${frame}</div>
+      </div>`;
+
+    if (!isEasy && forceTricky) {
+      return {
+        topicId: 'en2_count',
+        tag: "Let's count! (Write)",
+        prompt: "Let's count! – Zähle und schreibe das Zahlwort auf Englisch.",
+        hint: `Zähle nur die ${thing.de}. Hilfe: ${firstLetterMask(target.en)}`,
+        visualHtml: visual,
+        type: 'text_input',
+        placeholder: `${target.en[0]}…`,
+        expected: target.en,
+        accept: [target.en],
+        caseSensitive: false,
+        explain: full
+      };
+    }
+    return {
+      topicId: 'en2_count',
+      tag: "Let's count!",
+      prompt: "Let's count! – Wie viele sind es? Wähle das richtige Zahlwort.",
+      hint: `Zähle nur die ${thing.de} („${thing.many}“).`,
+      visualHtml: visual,
+      type: 'multiple_choice',
+      options: shuffle([target.en, ...nearNumberWords(n, 1, 12)]),
+      expected: target.en,
+      explain: full
     };
   }
 
@@ -1035,6 +1462,9 @@
       case 'en2_riddles': return genSchoolRiddles(forceTricky);
       case 'en2_scrambled': return genScrambled(forceTricky);
       case 'en2_readcount': return genReadCount(forceTricky);
+      case 'en1_lollipop': return genLollipop(forceTricky);
+      case 'en1_count': return genFindCount(forceTricky);
+      case 'en2_count': return genSchoolCount(forceTricky);
       default: return genColours(false);
     }
   }

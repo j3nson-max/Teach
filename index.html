@@ -49,6 +49,9 @@
           <button type="button" id="start-exam-btn" class="btn btn-primary">
             Probearbeit (16 Aufgaben)
           </button>
+          <button type="button" id="start-weak-btn" class="btn btn-weak hidden">
+            🎯 Schwächen üben
+          </button>
           <button type="button" id="start-review-btn" class="btn btn-review hidden">
             Wiederholen (0)
           </button>
@@ -68,7 +71,7 @@
 
       <p id="section-label" class="section-label">Themen · max. 5 Punkte pro Thema</p>
       <div id="topic-grid" class="topic-grid"></div>
-      <div class="app-version" aria-label="App-Version">Version v4</div>
+      <div class="app-version" aria-label="App-Version">Version v5</div>
     </section>
 
     <!-- ================= FOKUS-MODUS (ÜBUNG / PROBEARBEIT) ================= -->
@@ -164,7 +167,7 @@
         </div>
       </article>
       <p id="live-ref" class="question-ref"></p>
-      <div class="app-version" aria-label="App-Version">Version v4</div>
+      <div class="app-version" aria-label="App-Version">Version v5</div>
     </section>
   </main>
 
@@ -271,8 +274,11 @@
           <p class="modal-sub" id="parent-print-desc">
             Erstellt eine frische Probearbeit für das aktive Fach zum Rechnen auf Papier – inklusive Lösungsblatt.
           </p>
-          <button type="button" id="parent-print-btn" class="btn btn-secondary" style="width:100%;">
+          <button type="button" id="parent-print-btn" class="btn btn-secondary" style="width:100%;margin-bottom:0.55rem;">
             Probearbeit als Arbeitsblatt drucken
+          </button>
+          <button type="button" id="parent-print-weak-btn" class="btn btn-weak" style="width:100%;">
+            🎯 Schwächen-Arbeitsblatt drucken (12 Aufgaben)
           </button>
         </div>
 
@@ -293,7 +299,7 @@
       <div class="modal-actions" style="margin-top:1rem;">
         <button type="button" id="parent-cancel-btn" class="btn btn-quiet">Schließen</button>
       </div>
-      <div class="app-version" style="margin-top:0.65rem;" aria-label="App-Version">Version v4</div>
+      <div class="app-version" style="margin-top:0.65rem;" aria-label="App-Version">Version v5</div>
     </div>
   </div>
 

@@ -1044,6 +1044,8 @@
       state.index + 1 === total ? 'Auswertung →' : 'Weiter →';
 
     renderAnswerUI(q);
+    state.fingerTrickOn = false;
+    renderFingerTrickState(q);
     enhanceInputs();
     broadcastLiveQuestion('open', '');
 
@@ -1052,6 +1054,107 @@
     if (firstInput && window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
       firstInput.focus();
     }
+  }
+
+  /* ---------- Runden: Optionaler Finger-Trick (Zuhalten + Nachbar-Hinweisgeber) ---------- */
+
+  const fingerTrickBtn = document.getElementById('finger-trick-btn');
+  const fingerTrickNote = document.getElementById('finger-trick-note');
+
+  function getRoundingFingerInfo(q) {
+    if (state.isExam || !q || q.topicId !== 'runden' || q.type !== 'single_number' || !q.inlinePrefix) {
+      return null;
+    }
+    const m = String(q.inlinePrefix).match(/^(\d+)(\s*≈.*)$/);
+    if (!m) return null;
+    const numStr = m[1];
+    const rest = m[2];
+    if (q.tag === 'Runde auf Zehner' && numStr.length >= 2) {
+      const coverIdx = numStr.length - 2;
+      const neighborIdx = numStr.length - 1;
+      return {
+        numStr,
+        rest,
+        coverIdx,
+        neighborIdx,
+        coverDigit: numStr[coverIdx],
+        neighborDigit: numStr[neighborIdx],
+        placeName: 'Zehnerstelle',
+        neighborName: 'Einerstelle'
+      };
+    }
+    if (q.tag === 'Runde auf Hunderter' && numStr.length >= 3) {
+      const coverIdx = numStr.length - 3;
+      const neighborIdx = numStr.length - 2;
+      return {
+        numStr,
+        rest,
+        coverIdx,
+        neighborIdx,
+        coverDigit: numStr[coverIdx],
+        neighborDigit: numStr[neighborIdx],
+        placeName: 'Hunderterstelle',
+        neighborName: 'Zehnerstelle'
+      };
+    }
+    return null;
+  }
+
+  function renderFingerTrickState(q) {
+    const info = getRoundingFingerInfo(q);
+    if (!info) {
+      if (fingerTrickBtn) {
+        fingerTrickBtn.classList.add('hidden');
+        fingerTrickBtn.classList.remove('is-active');
+        fingerTrickBtn.setAttribute('aria-pressed', 'false');
+      }
+      if (fingerTrickNote) fingerTrickNote.classList.add('hidden');
+      return;
+    }
+
+    if (fingerTrickBtn) {
+      fingerTrickBtn.classList.remove('hidden');
+      fingerTrickBtn.classList.toggle('is-active', Boolean(state.fingerTrickOn));
+      fingerTrickBtn.setAttribute('aria-pressed', String(Boolean(state.fingerTrickOn)));
+    }
+
+    const prefixSpan = document.getElementById('inline-prefix-span');
+    if (state.fingerTrickOn) {
+      if (prefixSpan) {
+        const digitsHtml = info.numStr
+          .split('')
+          .map((ch, idx) => {
+            if (idx === info.coverIdx) {
+              return `<span class="ft-digit ft-cover" title="Zuhalten"><span class="ft-finger" aria-hidden="true">👆</span>${ch}</span>`;
+            }
+            if (idx === info.neighborIdx) {
+              return `<span class="ft-digit ft-neighbor" title="Hinweisgeber">${ch}</span>`;
+            }
+            return `<span class="ft-digit">${ch}</span>`;
+          })
+          .join('');
+        prefixSpan.innerHTML = `${digitsHtml}${info.rest}`;
+      }
+      if (fingerTrickNote) {
+        fingerTrickNote.innerHTML =
+          `<strong>👆 Finger-Trick:</strong> Halte die ${info.placeName} (<strong>${info.coverDigit}</strong>) zu. ` +
+          `Der Nachbar rechts daneben (<strong>${info.neighborDigit}</strong>, ${info.neighborName}) sagt dir, ` +
+          `ob die vordere Zahl gleich bleibt (<strong>0–4</strong>) oder um 1 größer wird (<strong>5–9</strong>).`;
+        fingerTrickNote.classList.remove('hidden');
+      }
+    } else {
+      if (prefixSpan) prefixSpan.textContent = q.inlinePrefix;
+      if (fingerTrickNote) fingerTrickNote.classList.add('hidden');
+    }
+  }
+
+  if (fingerTrickBtn) {
+    fingerTrickBtn.addEventListener('click', () => {
+      const q = state.questions[state.index];
+      if (!getRoundingFingerInfo(q)) return;
+      state.fingerTrickOn = !state.fingerTrickOn;
+      renderFingerTrickState(q);
+    });
   }
 
   /* ---------- Eingabe-Komfort & Tastatur-Scroll ---------- */
@@ -1228,7 +1331,7 @@
       if (q.inlinePrefix || q.inlineSuffix) {
         el.answerArea.innerHTML = `
           <div class="inline-math-row num">
-            ${q.inlinePrefix ? `<span>${q.inlinePrefix}</span>` : ''}
+            ${q.inlinePrefix ? `<span id="inline-prefix-span">${q.inlinePrefix}</span>` : ''}
             <input id="ans-main" class="num-input md" type="number" inputmode="numeric" autocomplete="off" placeholder="?" aria-label="Lösung" />
             ${q.inlineSuffix ? `<span>${q.inlineSuffix}</span>` : ''}
           </div>

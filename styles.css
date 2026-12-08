@@ -3227,3 +3227,20 @@ body.no-gamification #practice-streak {
   color: #92400e;
   border-color: #f59e0b;
 }
+
+/* Live-View Versions-Hinweis */
+.live-version-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: #fffbeb;
+  border: 1.5px solid #fcd34d;
+  color: #78350f;
+  font-size: 0.86rem;
+  font-weight: 700;
+}

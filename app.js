@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v24';
+  const APP_VERSION = 'v25';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -688,7 +688,11 @@
         : `${unitPrefix} · Themen`;
     }
     if (el.startExamBtn) {
-      el.startExamBtn.textContent = `Probearbeit (${MatheData.TOPICS.length * 2} Aufgaben)`;
+      const savedExam = getResumableSession('probearbeit');
+      el.startExamBtn.textContent =
+        savedExam && savedExam.index > 0
+          ? `Probearbeit fortsetzen (${savedExam.index + 1}/${savedExam.questions.length})`
+          : `Probearbeit (${MatheData.TOPICS.length * 2} Aufgaben)`;
     }
 
     // Smiley-Fortschritt & gesammelte Smileys
@@ -715,13 +719,22 @@
     const weakInfo = getWeaknessSummary();
     if (el.startWeakBtn) {
       el.startWeakBtn.classList.toggle('hidden', !weakInfo.hasWeaknesses);
+      const savedWeak = getResumableSession('schwaechen');
+      el.startWeakBtn.textContent =
+        savedWeak && savedWeak.index > 0
+          ? `🎯 Schwächen fortsetzen (${savedWeak.index + 1}/${savedWeak.questions.length})`
+          : '🎯 Schwächen üben';
     }
 
     // Wiederholungskiste anzeigen (gefiltert auf das aktive Fach)
     const revCount = getActiveReviewQueue().length;
     if (el.startReviewBtn) {
       el.startReviewBtn.classList.toggle('hidden', revCount === 0);
-      el.startReviewBtn.textContent = `Wiederholen (${revCount})`;
+      const savedRev = revCount > 0 ? getResumableSession('wiederholung') : null;
+      el.startReviewBtn.textContent =
+        savedRev && savedRev.index > 0
+          ? `Wiederholen fortsetzen (${savedRev.index + 1}/${savedRev.questions.length})`
+          : `Wiederholen (${revCount})`;
     }
 
     el.topicGrid.innerHTML = MatheData.TOPICS.map((t) => {
@@ -734,10 +747,18 @@
       const medalHtml = medal
         ? `<span class="topic-medal" title="${medal.name} (${topicCorrect} richtig)">${medal.icon}</span>`
         : '';
+      const savedTopic = getResumableSession(t.id);
+      const resumeHtml =
+        savedTopic && savedTopic.index > 0
+          ? `<span class="topic-resume num">Weiter · ${savedTopic.index + 1}/${savedTopic.questions.length}</span>`
+          : '';
       return `
         <button class="topic-card" type="button" data-topic="${t.id}" id="topic-card-${t.id}">
           <div class="topic-card-main">
-            <h3 class="topic-title">${t.shortTitle}</h3>
+            <div class="topic-title-row">
+              <h3 class="topic-title">${t.shortTitle}</h3>
+              ${resumeHtml}
+            </div>
             <p class="topic-desc">${t.desc}</p>
           </div>
           <div class="topic-badges">
@@ -1000,9 +1021,112 @@
       btn.addEventListener('click', () => {
         const nextFilter = btn.dataset.subfilter;
         if (nextFilter === state.subFilter) return;
-        startSession(state.mode, { subFilter: nextFilter });
+        startSession(state.mode, { subFilter: nextFilter, forceFresh: true });
       });
     });
+  }
+
+  /* ---------- Laufende Runden dauerhaft speichern & fortsetzen ---------- */
+
+  const SAVED_SESSIONS_KEY = 'teach_saved_sessions_v1';
+
+  function loadSavedSessions() {
+    try {
+      const raw = localStorage.getItem(SAVED_SESSIONS_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function writeSavedSessions(map) {
+    try {
+      const keys = Object.keys(map || {});
+      if (keys.length > 40) {
+        keys
+          .sort((a, b) => ((map[a] && map[a].updatedAt) || 0) - ((map[b] && map[b].updatedAt) || 0))
+          .slice(0, keys.length - 40)
+          .forEach((k) => { delete map[k]; });
+      }
+      localStorage.setItem(SAVED_SESSIONS_KEY, JSON.stringify(map || {}));
+    } catch (_) {}
+  }
+
+  function getSavedSessionKey(modeId, tag) {
+    const sid = getActiveSubjectId();
+    const activeUnit = MatheData.getActiveUnit ? MatheData.getActiveUnit() : null;
+    const uid = (activeUnit && activeUnit.id) || 'default';
+    return `${sid}|${uid}|${modeId}${tag ? '|' + tag : ''}`;
+  }
+
+  function getResumableSession(modeId, tag) {
+    if (!modeId) return null;
+    if (modeId === 'wiederholung' && getActiveReviewQueue().length === 0) return null;
+    const map = loadSavedSessions();
+    const key = getSavedSessionKey(modeId, tag);
+    const entry = map[key];
+    if (!entry || !Array.isArray(entry.questions) || entry.questions.length === 0) return null;
+    const curDiff = MatheData.getDifficulty ? MatheData.getDifficulty() : 'normal';
+    if (entry.difficulty && entry.difficulty !== curDiff) return null;
+    const idx = Number(entry.index);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= entry.questions.length) return null;
+    return entry;
+  }
+
+  function saveActiveSession() {
+    if (!state.mode || !Array.isArray(state.questions) || state.questions.length === 0) return;
+    const key = getSavedSessionKey(state.mode, state.weakTargetTag);
+    const resumeIndex = state.checked ? state.index + 1 : state.index;
+    const map = loadSavedSessions();
+    if (resumeIndex >= state.questions.length) {
+      if (map[key]) {
+        delete map[key];
+        writeSavedSessions(map);
+      }
+      return;
+    }
+    map[key] = {
+      mode: state.mode,
+      isExam: Boolean(state.isExam),
+      weakTargetTag: state.weakTargetTag || null,
+      subFilter: state.subFilter || 'all',
+      difficulty: MatheData.getDifficulty ? MatheData.getDifficulty() : 'normal',
+      questions: state.questions,
+      index: resumeIndex,
+      streak: state.streak || 0,
+      results: Array.isArray(state.results) ? state.results : [],
+      updatedAt: Date.now()
+    };
+    writeSavedSessions(map);
+  }
+
+  function clearSavedSession(modeId, tag) {
+    if (!modeId) return;
+    const map = loadSavedSessions();
+    const key = getSavedSessionKey(modeId, tag);
+    if (map[key]) {
+      delete map[key];
+      writeSavedSessions(map);
+    }
+  }
+
+  function clearSavedSessionsForSubject(sid) {
+    const map = loadSavedSessions();
+    const prefix = `${sid}|`;
+    let changed = false;
+    Object.keys(map).forEach((k) => {
+      if (k.startsWith(prefix)) {
+        delete map[k];
+        changed = true;
+      }
+    });
+    if (changed) writeSavedSessions(map);
+  }
+
+  function clearAllSavedSessions() {
+    try { localStorage.removeItem(SAVED_SESSIONS_KEY); } catch (_) {}
   }
 
   /* ---------- Session starten ---------- */
@@ -1010,9 +1134,29 @@
   const sessionSolved = new Set();
 
   function startSession(modeId, extraOpt) {
+    const targetTag = extraOpt && extraOpt.tag ? extraOpt.tag : null;
+    const forceFresh = Boolean(extraOpt && extraOpt.forceFresh);
+    const saved = !forceFresh ? getResumableSession(modeId, targetTag) : null;
+
+    if (saved) {
+      state.mode = saved.mode;
+      state.isExam = Boolean(saved.isExam);
+      state.weakTargetTag = saved.weakTargetTag || null;
+      state.subFilter = saved.subFilter || 'all';
+      state.questions = saved.questions;
+      state.index = saved.index;
+      state.streak = saved.streak || 0;
+      state.results = Array.isArray(saved.results) ? saved.results : [];
+      renderTopicSubfilterBar();
+      showView('practice');
+      renderQuestion();
+      saveActiveSession();
+      return;
+    }
+
     state.mode = modeId;
     state.isExam = modeId === 'probearbeit';
-    state.weakTargetTag = extraOpt && extraOpt.tag ? extraOpt.tag : null;
+    state.weakTargetTag = targetTag;
     state.subFilter = extraOpt && extraOpt.subFilter ? extraOpt.subFilter : 'all';
     if (modeId === 'schwaechen') {
       state.questions = generateWeaknessQuestions(state.weakTargetTag ? 10 : 12, state.weakTargetTag);
@@ -1027,6 +1171,7 @@
     renderTopicSubfilterBar();
     showView('practice');
     renderQuestion();
+    saveActiveSession();
   }
 
   /* ---------- Aktuelle Aufgabe rendern ---------- */
@@ -1942,6 +2087,7 @@
       state.index + 1 === state.questions.length ? 'Auswertung →' : 'Weiter →';
     el.checkBtn.classList.add('hidden');
     el.nextBtn.classList.remove('hidden');
+    saveActiveSession();
     el.nextBtn.focus();
   }
 
@@ -1949,6 +2095,7 @@
     if (state.index + 1 < state.questions.length) {
       state.index += 1;
       renderQuestion();
+      saveActiveSession();
     } else {
       renderSummary();
     }
@@ -1957,6 +2104,7 @@
   /* ---------- Auswertung rendern ---------- */
 
   function renderSummary() {
+    clearSavedSession(state.mode, state.weakTargetTag);
     el.progressFill.style.width = '100%';
     const total = state.results.length;
     const correct = state.results.filter((r) => r.isCorrect).length;
@@ -2366,6 +2514,7 @@
       if (state.progress.subjectReviewQueue) state.progress.subjectReviewQueue[sid] = [];
       if (state.progress.subjectMistakes) state.progress.subjectMistakes[sid] = {};
     }
+    clearSavedSessionsForSubject(sid);
     saveProgress();
     closeParentModal();
     renderHome();
@@ -2374,6 +2523,7 @@
 
   function resetAllProgress() {
     sessionSolved.clear();
+    clearAllSavedSessions();
     state.progress = {
       smileys: [],
       cycleTopics: {},
@@ -2480,9 +2630,9 @@
       renderHome();
       showView('home');
     } else if (state.mode === 'schwaechen') {
-      startSession('schwaechen', state.weakTargetTag ? { tag: state.weakTargetTag } : null);
+      startSession('schwaechen', state.weakTargetTag ? { tag: state.weakTargetTag, forceFresh: true } : { forceFresh: true });
     } else {
-      startSession(state.mode);
+      startSession(state.mode, { forceFresh: true });
     }
   });
 

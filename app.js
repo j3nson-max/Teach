@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v25';
+  const APP_VERSION = 'v26';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -3051,26 +3051,15 @@
       updateBadge(syncEl.hostStatus, st, label);
       updateBadge(qStatus, st, label);
 
-      if (hostIndHome) {
-        hostIndHome.classList.toggle('hidden', !active);
-        hostIndHome.title = st === 'connected' ? `Live-Teilen aktiv · ${niceCode}` : `Live-Teilen: ${label}`;
-        const dot = hostIndHome.querySelector('.live-dot');
-        if (dot) {
-          dot.classList.remove('online', 'connecting', 'offline');
-          if (st === 'connected') dot.classList.add('online');
-          else if (st === 'offline') dot.classList.add('offline');
-          else dot.classList.add('connecting');
-        }
-      }
-
-      if (focusLiveBtn) {
-        focusLiveBtn.classList.toggle('is-live', st === 'connected');
-        focusLiveBtn.classList.toggle('is-connecting', active && st !== 'connected');
-        focusLiveBtn.title = st === 'connected'
+      [hostIndHome, focusLiveBtn].forEach((btn) => {
+        if (!btn) return;
+        btn.classList.toggle('is-live', st === 'connected');
+        btn.classList.toggle('is-connecting', active && st !== 'connected');
+        btn.title = st === 'connected'
           ? `Live-Teilen aktiv · ${niceCode}`
           : active ? `Live-Teilen: ${label}` : 'Live-Teilen';
-        const icon = focusLiveBtn.querySelector('.focus-live-icon');
-        const dot = focusLiveBtn.querySelector('.live-dot');
+        const icon = btn.querySelector('.focus-live-icon');
+        const dot = btn.querySelector('.live-dot');
         if (icon) icon.classList.toggle('hidden', active);
         if (dot) {
           dot.classList.toggle('hidden', !active);
@@ -3079,7 +3068,7 @@
           else if (st === 'offline') dot.classList.add('offline');
           else dot.classList.add('connecting');
         }
-      }
+      });
     }
 
     liveHost = MatheSync.createLiveClient({
@@ -3108,21 +3097,19 @@
     if (qOff) qOff.classList.remove('hidden');
     if (qOn) qOn.classList.add('hidden');
 
-    const hostIndHome = document.getElementById('host-live-indicator-home');
-    if (hostIndHome) hostIndHome.classList.add('hidden');
-
-    const focusLiveBtn = document.getElementById('focus-live-btn');
-    if (focusLiveBtn) {
-      focusLiveBtn.classList.remove('is-live', 'is-connecting');
-      focusLiveBtn.title = 'Live-Teilen';
-      const icon = focusLiveBtn.querySelector('.focus-live-icon');
-      const dot = focusLiveBtn.querySelector('.live-dot');
+    ['host-live-indicator-home', 'focus-live-btn'].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.classList.remove('is-live', 'is-connecting');
+      btn.title = 'Live-Teilen';
+      const icon = btn.querySelector('.focus-live-icon');
+      const dot = btn.querySelector('.live-dot');
       if (icon) icon.classList.remove('hidden');
       if (dot) {
         dot.classList.add('hidden');
         dot.classList.remove('online', 'connecting', 'offline');
       }
-    }
+    });
   }
 
   const liveVersionBanner = document.getElementById('live-version-banner');

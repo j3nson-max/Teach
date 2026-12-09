@@ -3,12 +3,13 @@
    Immer aktuellste Version bei Netzverbindung (no-cache Revalidation) + Offline-Fallback
    ========================================================================== */
 
-const CACHE_NAME = 'lern-trainer-v27';
+const CACHE_NAME = 'lern-trainer-v28';
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
   './data-mathe.js',
+  './data-mathe-vorschule.js',
   './data-deutsch.js',
   './data-englisch.js',
   './data-hub.js',

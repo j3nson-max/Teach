@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v23';
+  const APP_VERSION = 'v24';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -2854,48 +2854,82 @@
     } catch (_) {}
 
     const liveUrl = getLiveUrl(code);
+    const niceCode = MatheSync.formatCode(code);
+    const qrSvg = window.MatheQR ? MatheQR.renderQrSvg(liveUrl, 160) : '';
+
     if (syncEl.hostOff) syncEl.hostOff.classList.add('hidden');
     if (syncEl.hostOn) syncEl.hostOn.classList.remove('hidden');
-    if (syncEl.codeDisplay) syncEl.codeDisplay.textContent = MatheSync.formatCode(code);
+    if (syncEl.codeDisplay) syncEl.codeDisplay.textContent = niceCode;
     if (syncEl.urlDisplay) syncEl.urlDisplay.textContent = liveUrl;
     const qrBox = document.getElementById('sync-qr-box');
-    if (qrBox && window.MatheQR) {
-      qrBox.innerHTML = MatheQR.renderQrSvg(liveUrl, 160);
-    }
+    if (qrBox && qrSvg) qrBox.innerHTML = qrSvg;
+
+    const qOff = document.getElementById('quick-sync-off');
+    const qOn = document.getElementById('quick-sync-on');
+    const qCode = document.getElementById('quick-sync-code');
+    const qUrl = document.getElementById('quick-sync-url');
+    const qQr = document.getElementById('quick-sync-qr');
+    const qStatus = document.getElementById('quick-sync-status');
+    if (qOff) qOff.classList.add('hidden');
+    if (qOn) qOn.classList.remove('hidden');
+    if (qCode) qCode.textContent = niceCode;
+    if (qUrl) qUrl.textContent = liveUrl;
+    if (qQr && qrSvg) qQr.innerHTML = qrSvg;
 
     const hostIndHome = document.getElementById('host-live-indicator-home');
-    const hostIndFocus = document.getElementById('host-live-indicator-focus');
+    const focusLiveBtn = document.getElementById('focus-live-btn');
+
+    function updateBadge(badgeEl, st, label) {
+      if (!badgeEl) return;
+      const badgeText = badgeEl.querySelector('.sync-badge-text');
+      const badgeDot = badgeEl.querySelector('.live-dot');
+      if (badgeText) badgeText.textContent = label;
+      else badgeEl.textContent = label;
+      if (badgeDot) {
+        badgeDot.classList.remove('online', 'connecting', 'offline');
+        if (st === 'connected') badgeDot.classList.add('online');
+        else if (st === 'offline') badgeDot.classList.add('offline');
+        else badgeDot.classList.add('connecting');
+      }
+      badgeEl.classList.toggle('ok', st === 'connected');
+    }
 
     function updateHostIndicators(st) {
       const map = { connecting: 'Verbinde …', connected: 'Live verbunden', reconnecting: 'Verbinde neu …', offline: 'Aus' };
       const label = map[st] || st;
-      const nice = MatheSync.formatCode(code);
-      if (syncEl.hostStatus) {
-        const badgeText = syncEl.hostStatus.querySelector('.sync-badge-text');
-        const badgeDot = syncEl.hostStatus.querySelector('.live-dot');
-        if (badgeText) badgeText.textContent = label;
-        else syncEl.hostStatus.textContent = label;
-        if (badgeDot) {
-          badgeDot.classList.remove('online', 'connecting', 'offline');
-          if (st === 'connected') badgeDot.classList.add('online');
-          else if (st === 'offline') badgeDot.classList.add('offline');
-          else badgeDot.classList.add('connecting');
-        }
-        syncEl.hostStatus.classList.toggle('ok', st === 'connected');
-      }
-      [hostIndHome, hostIndFocus].forEach((wrap) => {
-        if (!wrap) return;
-        const active = st !== 'offline';
-        wrap.classList.toggle('hidden', !active);
-        wrap.title = st === 'connected' ? `Live-Teilen aktiv · ${nice}` : `Live-Teilen: ${label}`;
-        const dot = wrap.querySelector('.live-dot');
+      const active = st !== 'offline';
+      updateBadge(syncEl.hostStatus, st, label);
+      updateBadge(qStatus, st, label);
+
+      if (hostIndHome) {
+        hostIndHome.classList.toggle('hidden', !active);
+        hostIndHome.title = st === 'connected' ? `Live-Teilen aktiv · ${niceCode}` : `Live-Teilen: ${label}`;
+        const dot = hostIndHome.querySelector('.live-dot');
         if (dot) {
           dot.classList.remove('online', 'connecting', 'offline');
           if (st === 'connected') dot.classList.add('online');
           else if (st === 'offline') dot.classList.add('offline');
           else dot.classList.add('connecting');
         }
-      });
+      }
+
+      if (focusLiveBtn) {
+        focusLiveBtn.classList.toggle('is-live', st === 'connected');
+        focusLiveBtn.classList.toggle('is-connecting', active && st !== 'connected');
+        focusLiveBtn.title = st === 'connected'
+          ? `Live-Teilen aktiv · ${niceCode}`
+          : active ? `Live-Teilen: ${label}` : 'Live-Teilen';
+        const icon = focusLiveBtn.querySelector('.focus-live-icon');
+        const dot = focusLiveBtn.querySelector('.live-dot');
+        if (icon) icon.classList.toggle('hidden', active);
+        if (dot) {
+          dot.classList.toggle('hidden', !active);
+          dot.classList.remove('online', 'connecting', 'offline');
+          if (st === 'connected') dot.classList.add('online');
+          else if (st === 'offline') dot.classList.add('offline');
+          else dot.classList.add('connecting');
+        }
+      }
     }
 
     liveHost = MatheSync.createLiveClient({
@@ -2919,10 +2953,26 @@
     }
     if (syncEl.hostOff) syncEl.hostOff.classList.remove('hidden');
     if (syncEl.hostOn) syncEl.hostOn.classList.add('hidden');
-    ['host-live-indicator-home', 'host-live-indicator-focus'].forEach((id) => {
-      const wrap = document.getElementById(id);
-      if (wrap) wrap.classList.add('hidden');
-    });
+    const qOff = document.getElementById('quick-sync-off');
+    const qOn = document.getElementById('quick-sync-on');
+    if (qOff) qOff.classList.remove('hidden');
+    if (qOn) qOn.classList.add('hidden');
+
+    const hostIndHome = document.getElementById('host-live-indicator-home');
+    if (hostIndHome) hostIndHome.classList.add('hidden');
+
+    const focusLiveBtn = document.getElementById('focus-live-btn');
+    if (focusLiveBtn) {
+      focusLiveBtn.classList.remove('is-live', 'is-connecting');
+      focusLiveBtn.title = 'Live-Teilen';
+      const icon = focusLiveBtn.querySelector('.focus-live-icon');
+      const dot = focusLiveBtn.querySelector('.live-dot');
+      if (icon) icon.classList.remove('hidden');
+      if (dot) {
+        dot.classList.add('hidden');
+        dot.classList.remove('online', 'connecting', 'offline');
+      }
+    }
   }
 
   const liveVersionBanner = document.getElementById('live-version-banner');
@@ -3087,19 +3137,52 @@
     showView('home');
   }
 
+  function copyLiveLink(btn) {
+    if (!liveHost) return;
+    const u = getLiveUrl(liveHost.code);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(u).then(() => {
+        if (btn) {
+          btn.textContent = 'Kopiert ✓';
+          setTimeout(() => { btn.textContent = 'Link kopieren'; }, 1800);
+        }
+      }).catch(() => {});
+    }
+  }
+
+  const liveQuickModal = document.getElementById('live-quick-modal');
+  const focusLiveBtnEl = document.getElementById('focus-live-btn');
+  const homeLiveBtnEl = document.getElementById('host-live-indicator-home');
+  const quickStartBtn = document.getElementById('quick-sync-start-btn');
+  const quickStopBtn = document.getElementById('quick-sync-stop-btn');
+  const quickCopyBtn = document.getElementById('quick-sync-copy-btn');
+  const quickCloseBtn = document.getElementById('quick-sync-close-btn');
+
+  function openLiveQuickModal() {
+    if (!liveQuickModal) return;
+    liveQuickModal.classList.remove('hidden');
+  }
+  function closeLiveQuickModal() {
+    if (!liveQuickModal) return;
+    liveQuickModal.classList.add('hidden');
+  }
+
+  if (focusLiveBtnEl) focusLiveBtnEl.addEventListener('click', openLiveQuickModal);
+  if (homeLiveBtnEl) homeLiveBtnEl.addEventListener('click', openLiveQuickModal);
+  if (quickStartBtn) quickStartBtn.addEventListener('click', () => startLiveHost());
+  if (quickStopBtn) quickStopBtn.addEventListener('click', () => stopLiveHost(true));
+  if (quickCopyBtn) quickCopyBtn.addEventListener('click', () => copyLiveLink(quickCopyBtn));
+  if (quickCloseBtn) quickCloseBtn.addEventListener('click', closeLiveQuickModal);
+  if (liveQuickModal) {
+    liveQuickModal.addEventListener('click', (e) => {
+      if (e.target === liveQuickModal) closeLiveQuickModal();
+    });
+  }
+
   if (syncEl.startHostBtn) syncEl.startHostBtn.addEventListener('click', () => startLiveHost());
   if (syncEl.stopHostBtn) syncEl.stopHostBtn.addEventListener('click', () => stopLiveHost(true));
   if (syncEl.copyUrlBtn) {
-    syncEl.copyUrlBtn.addEventListener('click', () => {
-      if (!liveHost) return;
-      const u = getLiveUrl(liveHost.code);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(u).then(() => {
-          syncEl.copyUrlBtn.textContent = 'Kopiert ✓';
-          setTimeout(() => { syncEl.copyUrlBtn.textContent = 'Link kopieren'; }, 1800);
-        }).catch(() => {});
-      }
-    });
+    syncEl.copyUrlBtn.addEventListener('click', () => copyLiveLink(syncEl.copyUrlBtn));
   }
   if (syncEl.joinBtn) {
     syncEl.joinBtn.addEventListener('click', () => {
@@ -3124,9 +3207,14 @@
     });
   }
 
-  // Enter-Taste für schnelles Arbeiten am PC/Laptop
+  // Enter-Taste für schnelles Arbeiten am PC/Laptop + Escape für Live-Overlay
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && liveQuickModal && !liveQuickModal.classList.contains('hidden')) {
+      closeLiveQuickModal();
+      return;
+    }
     if (e.key !== 'Enter') return;
+    if (liveQuickModal && !liveQuickModal.classList.contains('hidden')) return;
     if (el.viewPractice.classList.contains('hidden')) return;
     if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
     e.preventDefault();

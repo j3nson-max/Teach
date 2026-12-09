@@ -40,9 +40,9 @@
       <span class="brand-title">Lern-Trainer</span>
     </button>
     <div class="header-actions">
-      <span id="host-live-indicator-home" class="host-live-dot hidden" title="Live-Teilen" aria-label="Live-Teilen Status">
+      <button type="button" id="host-live-indicator-home" class="icon-btn host-live-dot hidden" title="Live-Teilen öffnen" aria-label="Live-Teilen Status öffnen">
         <span class="live-dot"></span>
-      </span>
+      </button>
       <div class="star-pill" title="Gesammelte Smileys">
         <span class="smiley-icon" aria-hidden="true">😊</span>
         <span id="total-smileys" class="num">0</span>
@@ -85,7 +85,7 @@
 
       <p id="section-label" class="section-label">Themen · max. 5 Punkte pro Thema</p>
       <div id="topic-grid" class="topic-grid"></div>
-      <div class="app-version" aria-label="App-Version">Version v23</div>
+      <div class="app-version" aria-label="App-Version">Version v24</div>
     </section>
 
     <!-- ================= FOKUS-MODUS (ÜBUNG / PROBEARBEIT) ================= -->
@@ -98,9 +98,16 @@
           <div id="practice-progress-fill" class="focus-progress-fill" style="width: 0%"></div>
         </div>
         <span id="step-indicator" class="focus-step num">1 / 8</span>
-        <span id="host-live-indicator-focus" class="host-live-dot hidden" title="Live-Teilen" aria-label="Live-Teilen Status">
-          <span class="live-dot"></span>
-        </span>
+        <button type="button" id="focus-live-btn" class="icon-btn focus-live-btn" aria-label="Live-Teilen" title="Live-Teilen">
+          <svg class="focus-live-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+            <path d="M8.5 8.5a5 5 0 0 0 0 7"/>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+            <path d="M5.5 5.5a9.2 9.2 0 0 0 0 13"/>
+            <path d="M18.5 5.5a9.2 9.2 0 0 1 0 13"/>
+          </svg>
+          <span class="live-dot hidden" aria-hidden="true"></span>
+        </button>
         <button type="button" id="car-mode-toggle-focus" class="icon-btn icon-text-btn" aria-pressed="false" aria-label="Großansicht an oder aus" title="Großansicht">
           A+
         </button>
@@ -189,7 +196,7 @@
         </div>
       </article>
       <p id="live-ref" class="question-ref"></p>
-      <div class="app-version" aria-label="App-Version">Version v23</div>
+      <div class="app-version" aria-label="App-Version">Version v24</div>
     </section>
   </main>
 
@@ -331,7 +338,41 @@
       <div class="modal-actions" style="margin-top:1rem;">
         <button type="button" id="parent-cancel-btn" class="btn btn-quiet">Schließen</button>
       </div>
-      <div class="app-version" style="margin-top:0.65rem;" aria-label="App-Version">Version v23</div>
+      <div class="app-version" style="margin-top:0.65rem;" aria-label="App-Version">Version v24</div>
+    </div>
+  </div>
+
+  <!-- Kompaktes Live-Teilen-Overlay während einer Aufgabe -->
+  <div id="live-quick-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="live-quick-title">
+    <div class="modal-card">
+      <h2 id="live-quick-title">📡 Live-Teilen</h2>
+      <p class="modal-sub">
+        Auf einem zweiten Gerät live mitlesen – die aktuelle Aufgabe bleibt dabei einfach offen.
+      </p>
+
+      <div id="quick-sync-off">
+        <button type="button" id="quick-sync-start-btn" class="btn btn-primary" style="width:100%;">
+          Live-Teilen starten
+        </button>
+      </div>
+
+      <div id="quick-sync-on" class="sync-box hidden">
+        <div class="sync-code-row">
+          <span>Code:</span>
+          <strong id="quick-sync-code" class="num">---</strong>
+          <span id="quick-sync-status" class="sync-badge"><span class="live-dot connecting"></span><span class="sync-badge-text">Verbinde …</span></span>
+        </div>
+        <div id="quick-sync-qr" class="sync-qr-box" aria-label="QR-Code zum Live-Teilen"></div>
+        <div id="quick-sync-url" class="sync-url"></div>
+        <div class="modal-actions" style="margin-top:0.75rem;">
+          <button type="button" id="quick-sync-copy-btn" class="btn btn-secondary">Link kopieren</button>
+          <button type="button" id="quick-sync-stop-btn" class="btn btn-quiet">Teilen stoppen</button>
+        </div>
+      </div>
+
+      <div class="modal-actions" style="margin-top:0.9rem;">
+        <button type="button" id="quick-sync-close-btn" class="btn btn-quiet">Schließen</button>
+      </div>
     </div>
   </div>
 

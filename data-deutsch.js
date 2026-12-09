@@ -584,9 +584,9 @@
     name: 'Deutsch',
     icon: '📖',
     subtitle: 'Wortarten, Rechtschreibung & Diktat · Klasse 3',
-    accent: '#2563eb',
-    accentDark: '#1d4ed8',
-    accentSoft: '#eff6ff',
+    accent: '#b83b73',
+    accentDark: '#962c5b',
+    accentSoft: '#fbe9f1',
     UNITS: [
       {
         id: 'deutsch_a1',

@@ -1823,9 +1823,35 @@ body.car-mode .question-ref {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
   flex: 0 0 auto;
+}
+
+.focus-live-btn {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  opacity: 0.58;
+  border: 1px solid transparent;
+  transition: background var(--ease), color var(--ease), opacity var(--ease), border-color var(--ease);
+}
+
+.focus-live-btn:hover {
+  opacity: 1;
+}
+
+.focus-live-btn.is-live {
+  opacity: 1;
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+}
+
+.focus-live-btn.is-connecting {
+  opacity: 1;
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
 }
 
 .sync-badge {

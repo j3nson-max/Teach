@@ -479,45 +479,49 @@
           '</g>'
         );
       case 'sharpener':
-        // Klassischer Keil-Anspitzer mit Klinge + Bleistiftende im Loch (sofort erkennbar!)
+        // Deutlicher Keil-Anspitzer + langer schräger Bleistift mit rosa Radierer, der im Loch steckt + Holzspan
         return wrap(
-          '<rect x="52" y="34" width="24" height="12" rx="1.5" fill="#facc15" stroke="#854d0e" stroke-width="2"/>' +
-          '<line x1="52" y1="40" x2="76" y2="40" stroke="#ca8a04" stroke-width="1.5"/>' +
-          '<path d="M12 22 L54 16 C58 16 60 19 60 23 L60 57 C60 61 58 64 54 64 L12 58 C8 57 6 54 6 50 L6 30 C6 26 8 23 12 22 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5" stroke-linejoin="round"/>' +
-          '<polygon points="18,25 46,21 46,59 18,55" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>' +
-          '<line x1="23" y1="25" x2="23" y2="55" stroke="#0f172a" stroke-width="2.5"/>' +
-          '<circle cx="36" cy="40" r="4.5" fill="#94a3b8" stroke="#334155" stroke-width="2"/>' +
-          '<line x1="33" y1="40" x2="39" y2="40" stroke="#334155" stroke-width="1.8"/>' +
-          '<ellipse cx="54" cy="40" rx="4.5" ry="7.5" fill="#0f172a"/>'
+          '<g transform="rotate(-14 40 40)">' +
+          '<path d="M18 16 C12 8 24 4 30 12 C25 14 24 18 26 22 Z" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>' +
+          '<rect x="44" y="34" width="26" height="12" rx="1.5" fill="#facc15" stroke="#854d0e" stroke-width="2"/>' +
+          '<rect x="66" y="34" width="4" height="12" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>' +
+          '<rect x="70" y="34" width="6" height="12" rx="2" fill="#f472b6" stroke="#9d174d" stroke-width="1.8"/>' +
+          '<path d="M10 24 L46 18 C50 18 52 21 52 25 L52 55 C52 59 50 62 46 62 L10 56 C7 55 5 52 5 49 L5 31 C5 27 7 25 10 24 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2.4" stroke-linejoin="round"/>' +
+          '<polygon points="15,26 39,23 39,57 15,54" fill="#e2e8f0" stroke="#475569" stroke-width="1.8"/>' +
+          '<line x1="20" y1="26" x2="20" y2="54" stroke="#0f172a" stroke-width="2.4"/>' +
+          '<circle cx="30" cy="40" r="4" fill="#94a3b8" stroke="#334155" stroke-width="1.8"/>' +
+          '<line x1="27.5" y1="40" x2="32.5" y2="40" stroke="#334155" stroke-width="1.6"/>' +
+          '<ellipse cx="46" cy="40" rx="4" ry="7" fill="#0f172a"/>' +
+          '</g>'
         );
       case 'glue':
-        // Offener Klebestift (ohne Text-Spoiler!) mit herausgedrehter Klebmasse & Kappe daneben
+        // Klassischer offener Klebestift (wie Pritt/UHU) mit abgerundeter weißer Klebemasse, Rillen-Drehrad & schräger Kappe daneben
         return wrap(
-          '<rect x="20" y="12" width="18" height="14" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>' +
-          '<rect x="16" y="25" width="26" height="40" rx="3" fill="#facc15" stroke="#a16207" stroke-width="2.5"/>' +
-          '<rect x="16" y="34" width="26" height="15" fill="#ef4444"/>' +
-          '<rect x="15" y="62" width="28" height="9" rx="3" fill="#dc2626" stroke="#991b1b" stroke-width="2"/>' +
-          '<path d="M21 63v7 M27 63v7 M33 63v7 M39 63v7" stroke="#fca5a5" stroke-width="1.5"/>' +
-          '<rect x="50" y="45" width="20" height="26" rx="4" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>'
+          '<path d="M21 26 L21 15 C21 11 24 9 29 9 C34 9 37 11 37 15 L37 26 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>' +
+          '<line x1="25" y1="13" x2="25" y2="23" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>' +
+          '<rect x="16" y="25" width="26" height="39" rx="3" fill="#facc15" stroke="#a16207" stroke-width="2.4"/>' +
+          '<rect x="16" y="34" width="26" height="14" fill="#ef4444"/>' +
+          '<circle cx="29" cy="41" r="4" fill="#fef08a"/>' +
+          '<rect x="15" y="61" width="28" height="10" rx="3" fill="#dc2626" stroke="#991b1b" stroke-width="2"/>' +
+          '<path d="M20 62v8 M25 62v8 M30 62v8 M35 62v8 M40 62v8" stroke="#fca5a5" stroke-width="1.4"/>' +
+          '<g transform="rotate(14 60 58)">' +
+          '<rect x="50" y="42" width="20" height="28" rx="5" fill="#ef4444" stroke="#991b1b" stroke-width="2.4"/>' +
+          '<ellipse cx="60" cy="44" rx="8" ry="2.8" fill="#7f1d1d"/>' +
+          '</g>'
         );
       case 'felttip':
-        // 3 bunte Filzstifte mit dicker Plastik-Hülle, Filzspitze & gezeichneter Farblinie
+        // EIN dicker Filzstift mit abgenommener Kappe daneben & breiter gemalter Farblinie (klar getrennt von 3 Holz-Buntstiften!)
         return wrap(
-          '<path d="M10 68 Q28 60 44 68 T72 66" fill="none" stroke="#a855f7" stroke-width="4.5" stroke-linecap="round"/>' +
-          '<g transform="translate(-14,0)">' +
-          '<rect x="26" y="26" width="12" height="32" rx="2.5" fill="#a855f7" stroke="#6b21a8" stroke-width="2"/>' +
-          '<rect x="28" y="19" width="8" height="7" rx="1" fill="#ffffff" stroke="#6b21a8" stroke-width="1.8"/>' +
-          '<path d="M29 19 L31 11 L33 11 L35 19 Z" fill="#a855f7" stroke="#6b21a8" stroke-width="1.5"/>' +
+          '<path d="M10 66 Q24 56 38 66 T68 62" fill="none" stroke="#a855f7" stroke-width="5.5" stroke-linecap="round"/>' +
+          '<g transform="rotate(-32 34 36)">' +
+          '<rect x="8" y="26" width="38" height="16" rx="4" fill="#ffffff" stroke="#6b21a8" stroke-width="2.4"/>' +
+          '<rect x="14" y="29" width="26" height="10" rx="2" fill="#a855f7"/>' +
+          '<rect x="46" y="29" width="9" height="10" rx="1.5" fill="#e9d5ff" stroke="#6b21a8" stroke-width="2"/>' +
+          '<path d="M55 30 L66 32 C69 33 69 35 66 36 L55 38 Z" fill="#a855f7" stroke="#6b21a8" stroke-width="1.8"/>' +
           '</g>' +
-          '<g transform="translate(0,-3)">' +
-          '<rect x="34" y="26" width="12" height="32" rx="2.5" fill="#f97316" stroke="#c2410c" stroke-width="2"/>' +
-          '<rect x="36" y="19" width="8" height="7" rx="1" fill="#ffffff" stroke="#c2410c" stroke-width="1.8"/>' +
-          '<path d="M37 19 L39 11 L41 11 L43 19 Z" fill="#f97316" stroke="#c2410c" stroke-width="1.5"/>' +
-          '</g>' +
-          '<g transform="translate(14,0)">' +
-          '<rect x="42" y="26" width="12" height="32" rx="2.5" fill="#06b6d4" stroke="#0e7490" stroke-width="2"/>' +
-          '<rect x="44" y="19" width="8" height="7" rx="1" fill="#ffffff" stroke="#0e7490" stroke-width="1.8"/>' +
-          '<path d="M45 19 L47 11 L49 11 L51 19 Z" fill="#06b6d4" stroke="#0e7490" stroke-width="1.5"/>' +
+          '<g transform="rotate(18 65 26)">' +
+          '<rect x="57" y="14" width="14" height="22" rx="4" fill="#a855f7" stroke="#6b21a8" stroke-width="2.2"/>' +
+          '<rect x="69" y="17" width="3.5" height="12" rx="1.5" fill="#6b21a8"/>' +
           '</g>'
         );
       case 'coloured_pencil':
@@ -571,15 +575,19 @@
           '<rect x="35" y="36" width="10" height="10" rx="2.5" fill="#fde047" stroke="#854d0e" stroke-width="2"/>'
         );
       case 'lunchbox':
-        // Offene Brotdose (ohne Text-Spoiler!) mit Pausenbrot & Apfel darin
+        // Deutliche geöffnete Brotdose mit Verschluss-Clip, belegtem Toastbrot (Käse+Salat) & rotem Apfel mit Blatt
         return wrap(
-          '<path d="M14 34 L18 14 C19 11 22 10 25 10 L55 10 C58 10 61 11 62 14 L66 34 Z" fill="#fdba74" stroke="#c2410c" stroke-width="2.5" stroke-linejoin="round"/>' +
-          '<rect x="12" y="34" width="56" height="34" rx="7" fill="#fb923c" stroke="#c2410c" stroke-width="2.5"/>' +
-          '<rect x="17" y="38" width="46" height="24" rx="4" fill="#fff7ed"/>' +
-          '<polygon points="21,58 31,42 42,58" fill="#fde68a" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>' +
-          '<line x1="25" y1="53" x2="38" y2="53" stroke="#22c55e" stroke-width="2.5"/>' +
-          '<circle cx="52" cy="52" r="8" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>' +
-          '<path d="M52 44 C53 41 56 40 57 42" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linecap="round"/>'
+          '<rect x="12" y="10" width="56" height="22" rx="7" fill="#fdba74" stroke="#c2410c" stroke-width="2.4"/>' +
+          '<rect x="32" y="10" width="16" height="6" rx="2" fill="#ffffff" stroke="#c2410c" stroke-width="1.8"/>' +
+          '<rect x="10" y="32" width="60" height="36" rx="8" fill="#fb923c" stroke="#c2410c" stroke-width="2.5"/>' +
+          '<rect x="15" y="36" width="50" height="25" rx="5" fill="#fff7ed"/>' +
+          '<rect x="19" y="42" width="22" height="16" rx="4" fill="#fde68a" stroke="#92400e" stroke-width="2"/>' +
+          '<path d="M19 48 Q24 45 30 48 T41 48" fill="none" stroke="#22c55e" stroke-width="3"/>' +
+          '<line x1="20" y1="52" x2="40" y2="52" stroke="#facc15" stroke-width="2.8"/>' +
+          '<circle cx="53" cy="51" r="8.5" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>' +
+          '<path d="M53 42 L53 38" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<ellipse cx="57" cy="40" rx="4" ry="2.2" transform="rotate(-25 57 40)" fill="#22c55e"/>' +
+          '<rect x="33" y="64" width="14" height="6" rx="2" fill="#ffffff" stroke="#c2410c" stroke-width="1.8"/>'
         );
       case 'book':
         // Leicht geöffnetes Buch mit sichtbaren weißen Seiten & rotem Lesezeichen
@@ -620,14 +628,14 @@
           '<circle cx="62" cy="42" r="4.5" fill="#fde047" stroke="#9d174d" stroke-width="2"/>'
         );
       case 'folder':
-        // Schnellhefter mit weißen Blättern darin & Beschriftungsstreifen
+        // Klassische grüne Mappe / Schnellhefter mit Reiter-Lasche oben links & weißen Arbeitsblättern darin (klar getrennt von book!)
         return wrap(
-          '<rect x="14" y="14" width="48" height="56" rx="4" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>' +
-          '<rect x="22" y="18" width="44" height="48" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>' +
-          '<line x1="28" y1="28" x2="58" y2="28" stroke="#cbd5e1" stroke-width="2"/>' +
-          '<line x1="28" y1="36" x2="54" y2="36" stroke="#cbd5e1" stroke-width="2"/>' +
-          '<rect x="14" y="14" width="38" height="56" rx="4" fill="#4ade80" stroke="#15803d" stroke-width="2.5"/>' +
-          '<rect x="20" y="28" width="24" height="12" rx="2" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>'
+          '<path d="M10 22 C10 18 13 16 17 16 L32 16 L38 23 L66 23 C69 23 71 25 71 28 L71 62 C71 65 69 67 66 67 L15 67 C12 67 10 65 10 62 Z" fill="#16a34a" stroke="#14532d" stroke-width="2.4" stroke-linejoin="round"/>' +
+          '<rect x="18" y="20" width="44" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>' +
+          '<line x1="24" y1="27" x2="54" y2="27" stroke="#cbd5e1" stroke-width="2"/>' +
+          '<line x1="24" y1="33" x2="48" y2="33" stroke="#cbd5e1" stroke-width="2"/>' +
+          '<path d="M10 34 L71 34 L67 63 C66.5 65.5 64.5 67 62 67 L15 67 C12.5 67 10.5 65.5 10 63 Z" fill="#4ade80" stroke="#14532d" stroke-width="2.4" stroke-linejoin="round"/>' +
+          '<rect x="26" y="45" width="28" height="10" rx="2" fill="#ffffff" stroke="#14532d" stroke-width="1.6"/>'
         );
       case 'waterbottle':
         // Trinkflasche mit Trinkaufsatz & Wassertropfen-Symbol
@@ -647,33 +655,37 @@
           '<line x1="40" y1="27" x2="62" y2="27" stroke="#ffffff" stroke-width="2" opacity="0.8"/>'
         );
       case 'teacher':
-        // Freundliche Lehrerin mit Brille, Zeigestock & grüner Schultafel (ABC / 1+1)
+        // Freundliche Lehrerin mit Haaren, Brille, Arm + Hand am Zeigestock & großer Schultafel (ABC / 1+1)
         return wrap(
-          '<rect x="32" y="8" width="44" height="36" rx="3" fill="#166534" stroke="#92400e" stroke-width="3"/>' +
-          '<text x="54" y="24" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff" font-family="sans-serif">ABC</text>' +
-          '<text x="54" y="38" text-anchor="middle" font-size="10" font-weight="800" fill="#fde047" font-family="sans-serif">1+1=2</text>' +
+          '<rect x="33" y="8" width="43" height="36" rx="3" fill="#166534" stroke="#92400e" stroke-width="3"/>' +
+          '<text x="54.5" y="24" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff" font-family="sans-serif">ABC</text>' +
+          '<text x="54.5" y="38" text-anchor="middle" font-size="10" font-weight="800" fill="#fde047" font-family="sans-serif">1+1=2</text>' +
+          '<path d="M8 22 C8 10 30 10 30 22 L31 32 L7 32 Z" fill="#78350f"/>' +
           '<circle cx="19" cy="24" r="9.5" fill="#fde2c4" stroke="#9a3412" stroke-width="2"/>' +
-          '<path d="M9.5 23 C9.5 11 28.5 11 28.5 23 C25 18 13 18 9.5 23 Z" fill="#78350f"/>' +
+          '<path d="M10 22 C13 15 25 15 28 22 C24 18 14 18 10 22 Z" fill="#78350f"/>' +
           '<circle cx="15.5" cy="24" r="2.6" fill="none" stroke="#1e293b" stroke-width="1.5"/>' +
           '<circle cx="22.5" cy="24" r="2.6" fill="none" stroke="#1e293b" stroke-width="1.5"/>' +
           '<line x1="18.1" y1="24" x2="19.9" y2="24" stroke="#1e293b" stroke-width="1.4"/>' +
           '<path d="M16 29 Q19 31.5 22 29" fill="none" stroke="#9a3412" stroke-width="1.6" stroke-linecap="round"/>' +
-          '<path d="M8 74 L10 42 C10 36 28 36 28 42 L30 74 Z" fill="#6366f1" stroke="#3730a3" stroke-width="2.2"/>' +
-          '<line x1="27" y1="45" x2="45" y2="28" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>'
+          '<path d="M8 73 L11 43 C11 37 27 37 27 43 L30 73 Z" fill="#6366f1" stroke="#3730a3" stroke-width="2.2"/>' +
+          '<path d="M26 44 L36 38" stroke="#6366f1" stroke-width="6" stroke-linecap="round"/>' +
+          '<circle cx="36" cy="38" r="3.2" fill="#fde2c4" stroke="#9a3412" stroke-width="1.4"/>' +
+          '<line x1="36" y1="38" x2="48" y2="27" stroke="#92400e" stroke-width="2.4" stroke-linecap="round"/>'
         );
       case 'pupil':
-        // Freundliches Schulkind mit Schulranzen auf dem Rücken & Heft in der Hand
+        // Fröhliches Schulkind mit Winkearm, deutlich sichtbarem rotem Schulranzen & offenem Heft am Schreibtisch
         return wrap(
-          '<rect x="24" y="38" width="32" height="24" rx="7" fill="#ef4444" stroke="#991b1b" stroke-width="2.2"/>' +
+          '<rect x="12" y="54" width="56" height="6" rx="2" fill="#b45309" stroke="#78350f" stroke-width="2"/>' +
+          '<rect x="17" y="60" width="6" height="16" fill="#92400e"/>' +
+          '<rect x="57" y="60" width="6" height="16" fill="#92400e"/>' +
           '<circle cx="40" cy="23" r="11" fill="#fde2c4" stroke="#9a3412" stroke-width="2"/>' +
           '<path d="M29 22 C29 10 51 10 51 22 C47 16 33 16 29 22 Z" fill="#eab308" stroke="#a16207" stroke-width="1.5"/>' +
           '<circle cx="36" cy="24" r="1.6" fill="#1e293b"/><circle cx="44" cy="24" r="1.6" fill="#1e293b"/>' +
           '<path d="M36 29 Q40 32.5 44 29" fill="none" stroke="#9a3412" stroke-width="1.8" stroke-linecap="round"/>' +
-          '<path d="M28 66 L30 41 C30 36 50 36 50 41 L52 66 Z" fill="#22c55e" stroke="#15803d" stroke-width="2.2"/>' +
-          '<line x1="33" y1="38" x2="33" y2="54" stroke="#991b1b" stroke-width="3" stroke-linecap="round"/>' +
-          '<line x1="47" y1="38" x2="47" y2="54" stroke="#991b1b" stroke-width="3" stroke-linecap="round"/>' +
-          '<rect x="52" y="47" width="14" height="17" rx="2" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1.8"/>' +
-          '<rect x="33" y="66" width="5" height="9" rx="1" fill="#1e40af"/><rect x="42" y="66" width="5" height="9" rx="1" fill="#1e40af"/>'
+          '<path d="M26 54 L28 40 C28 35 52 35 52 40 L54 54 Z" fill="#22c55e" stroke="#15803d" stroke-width="2.2"/>' +
+          '<path d="M51 42 L61 27" stroke="#22c55e" stroke-width="6" stroke-linecap="round"/>' +
+          '<circle cx="62" cy="26" r="3.6" fill="#fde2c4" stroke="#9a3412" stroke-width="1.4"/>' +
+          '<rect x="26" y="47" width="22" height="7" rx="1.5" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>'
         );
       default:
         return '';

@@ -399,7 +399,6 @@
     { en: 'pullover', de: 'warmer Strick-Oberteil', icon: ANGLICISM_SVGS.pullover, accept: ['pullover'] },
     { en: 'inline-skates', alt: 'inliner', de: 'Rollschuhe mit Rollen in einer Reihe (auch: inliner)', icon: ANGLICISM_SVGS.inlineskates, accept: ['inline-skates', 'inline skates', 'inliner', 'inliners'] },
     { en: 'mountain bike', de: 'Gelände-Fahrrad', icon: '🚵', accept: ['mountain bike', 'mountainbike'] },
-    { en: 'kiwi', de: 'grüne pelzige Frucht', icon: '🥝', accept: ['kiwi'] },
     { en: 'yoga', de: 'Entspannungs- und Dehnübungen', icon: '🧘', accept: ['yoga'] },
     { en: 'ketchup', de: 'rote Tomatensoße', icon: ANGLICISM_SVGS.ketchup, accept: ['ketchup'] },
     { en: 'toaster', de: 'Gerät zum Brotrösten', icon: ANGLICISM_SVGS.toaster, accept: ['toaster'] },

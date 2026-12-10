@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v39';
+  const APP_VERSION = 'v40';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -1207,28 +1207,129 @@
     ]
   };
 
+  const NUM_INPUT_MODE_KEY = 'teach_num_input_mode_v1';
+  state.numberInputMode = (function () {
+    try {
+      const v = localStorage.getItem(NUM_INPUT_MODE_KEY);
+      if (v === 'choice' || v === 'keyboard') return v;
+    } catch (_) {}
+    return 'keyboard';
+  })();
+
+  function setNumberInputMode(mode) {
+    if (mode !== 'keyboard' && mode !== 'choice') return;
+    state.numberInputMode = mode;
+    try { localStorage.setItem(NUM_INPUT_MODE_KEY, mode); } catch (_) {}
+  }
+
+  function buildNumberChoices(q) {
+    if (Array.isArray(q._numChoices) && q._numChoices.length >= 4) return q._numChoices;
+    const ans = Number(q.expected);
+    const set = new Set([ans]);
+    const isSmall = (q.topicId && q.topicId.startsWith('en')) || (ans >= 0 && ans <= 20 && !q.inlinePrefix);
+    const minVal = 0;
+    const maxVal = isSmall ? 20 : Math.max(1000, ans + 50);
+
+    const candidates = [];
+    if (isSmall) {
+      const conf = { 0: [1, 10], 2: [3, 12], 3: [2, 13], 4: [5, 14], 5: [4, 15], 6: [7, 16], 7: [6, 17], 8: [9, 18], 9: [8, 19], 10: [0, 20], 11: [1, 12], 12: [13, 2, 20], 13: [12, 3, 14], 14: [4, 13, 15], 15: [5, 14, 16], 16: [6, 15, 17], 17: [7, 16, 18], 18: [8, 17, 19], 19: [9, 18, 20], 20: [12, 10, 19] };
+      if (conf[ans]) candidates.push(...conf[ans]);
+      candidates.push(ans - 1, ans + 1, ans - 2, ans + 2, ans - 3, ans + 3);
+    } else if (ans >= 100 && ans % 100 === 0) {
+      candidates.push(ans - 100, ans + 100, ans - 200, ans + 200, ans - 10, ans + 10);
+    } else if (ans >= 20 && ans % 10 === 0) {
+      candidates.push(ans - 10, ans + 10, ans - 20, ans + 20, ans - 100, ans + 100);
+    } else {
+      const s = String(ans);
+      if (s.length === 2 && s[0] !== s[1]) candidates.push(Number(s[1] + s[0]));
+      if (s.length === 3 && s[1] !== s[2]) candidates.push(Number(s[0] + s[2] + s[1]));
+      candidates.push(ans - 1, ans + 1, ans - 10, ans + 10, ans - 2, ans + 2, ans - 100, ans + 100);
+    }
+
+    // Mischen der Kandidaten
+    for (let i = candidates.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+    }
+    for (let i = 0; i < candidates.length && set.size < 4; i++) {
+      const c = candidates[i];
+      if (Number.isInteger(c) && c >= minVal && c <= maxVal) set.add(c);
+    }
+    let step = 1;
+    while (set.size < 4 && step < 50) {
+      if (ans + step <= maxVal) set.add(ans + step);
+      if (set.size < 4 && ans - step >= minVal) set.add(ans - step);
+      step += 1;
+    }
+    const arr = [...set].map(String);
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    q._numChoices = arr;
+    return arr;
+  }
+
   function renderTopicSubfilterBar() {
     const bar = document.getElementById('topic-subfilter-bar');
     if (!bar) return;
     const opts = !state.isExam && state.mode && TOPIC_SUBFILTERS[state.mode];
-    if (!opts) {
+    const curQ = state.questions && state.questions[state.index];
+    const showNumMode = Boolean(curQ && curQ.type === 'single_number');
+
+    if (!opts && !showNumMode) {
       bar.classList.add('hidden');
       bar.innerHTML = '';
       return;
     }
-    const active = state.subFilter || 'all';
-    bar.innerHTML = opts
-      .map(
-        (o) =>
-          `<button type="button" class="subfilter-btn ${o.id === active ? 'is-active' : ''}" data-subfilter="${o.id}" aria-pressed="${o.id === active}">${o.label}</button>`
-      )
-      .join('');
+
+    const parts = [];
+    if (opts) {
+      const active = state.subFilter || 'all';
+      parts.push(
+        opts
+          .map(
+            (o) =>
+              `<button type="button" class="subfilter-btn ${o.id === active ? 'is-active' : ''}" data-subfilter="${o.id}" aria-pressed="${o.id === active}">${o.label}</button>`
+          )
+          .join('')
+      );
+    }
+    if (opts && showNumMode) {
+      parts.push('<span class="subfilter-sep" aria-hidden="true"></span>');
+    }
+    if (showNumMode) {
+      const m = state.numberInputMode || 'keyboard';
+      parts.push(
+        `<button type="button" class="subfilter-btn ${m === 'keyboard' ? 'is-active' : ''}" data-num-mode="keyboard" aria-pressed="${m === 'keyboard'}">⌨️ Eintippen</button>` +
+        `<button type="button" class="subfilter-btn ${m === 'choice' ? 'is-active' : ''}" data-num-mode="choice" aria-pressed="${m === 'choice'}">☑️ Auswahl</button>`
+      );
+    }
+
+    bar.innerHTML = parts.join('');
     bar.classList.remove('hidden');
+
     bar.querySelectorAll('[data-subfilter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextFilter = btn.dataset.subfilter;
         if (nextFilter === state.subFilter) return;
         startSession(state.mode, { subFilter: nextFilter, forceFresh: true });
+      });
+    });
+
+    bar.querySelectorAll('[data-num-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextMode = btn.dataset.numMode;
+        if (nextMode === state.numberInputMode) return;
+        setNumberInputMode(nextMode);
+        const q = state.questions && state.questions[state.index];
+        if (q && q.type === 'single_number' && !state.checked) {
+          state.selectedChoice = null;
+          renderAnswerUI(q);
+          enhanceInputs();
+          scheduleLiveInputBroadcast(true);
+        }
+        renderTopicSubfilterBar();
       });
     });
   }
@@ -1448,6 +1549,7 @@
       state.index + 1 === total ? 'Auswertung →' : 'Weiter →';
 
     renderAnswerUI(q);
+    renderTopicSubfilterBar();
     state.fingerTrickOn = false;
     renderFingerTrickState(q);
     enhanceInputs();
@@ -1733,6 +1835,33 @@
       return;
     }
 
+    if (q.type === 'single_number' && state.numberInputMode === 'choice') {
+      const choices = buildNumberChoices(q);
+      const eqRow =
+        q.inlinePrefix || q.inlineSuffix
+          ? `<div class="inline-math-row num" style="margin-bottom:0.75rem;">${q.inlinePrefix ? `<span id="inline-prefix-span">${q.inlinePrefix}</span>` : ''}<span class="book-chip">?</span>${q.inlineSuffix ? `<span>${q.inlineSuffix}</span>` : ''}</div>`
+          : '';
+      const unitSuffix = q.unit ? ` ${q.unit}` : '';
+      el.answerArea.innerHTML = `
+        ${eqRow}
+        <div class="choice-grid">
+          ${choices
+            .map((val) => `<button type="button" class="choice-btn num" data-val="${val}">${val}${unitSuffix}</button>`)
+            .join('')}
+        </div>
+      `;
+      el.answerArea.querySelectorAll('.choice-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (state.checked) return;
+          state.selectedChoice = btn.dataset.val;
+          el.answerArea.querySelectorAll('.choice-btn').forEach((b) => b.classList.remove('selected', 'is-retry'));
+          btn.classList.add('selected');
+          scheduleLiveInputBroadcast(true);
+        });
+      });
+      return;
+    }
+
     if (q.type === 'single_number' || q.type === 'custom_qs') {
       if (q.inlinePrefix || q.inlineSuffix) {
         el.answerArea.innerHTML = `
@@ -2007,7 +2136,16 @@
     let inputData = {};
     const fieldChecks = []; // [{ id, ok }]
 
-    if (q.type === 'single_number') {
+    const isNumChoice = q.type === 'single_number' && state.numberInputMode === 'choice';
+    if (isNumChoice) {
+      if (!state.selectedChoice) incomplete = true;
+      else {
+        const v = Number(state.selectedChoice);
+        isCorrect = v === q.expected;
+        userSummary = `${v}${q.unit ? ' ' + q.unit : ''}`;
+        inputData = { val: v };
+      }
+    } else if (q.type === 'single_number') {
       const v = numVal('ans-main');
       if (v === null) incomplete = true;
       else {
@@ -2198,7 +2336,7 @@
       playTone(false);
       fieldChecks.forEach((f) => markInput(f.id, f.ok, false));
       const hintMsg = MatheData.diagnoseError(q, inputData);
-      if (q.type === 'compare' || q.type === 'multiple_choice') {
+      if (q.type === 'compare' || q.type === 'multiple_choice' || isNumChoice) {
         el.answerArea.querySelectorAll('.choice-btn').forEach((btn) => {
           btn.classList.toggle('is-retry', btn.dataset.val === state.selectedChoice);
         });
@@ -2225,11 +2363,12 @@
 
     // Endgültige Auswertung (richtig, Probearbeit oder 2. Versuch)
     fieldChecks.forEach((f) => markInput(f.id, f.ok, true));
-    if (q.type === 'compare' || q.type === 'multiple_choice') {
+    if (q.type === 'compare' || q.type === 'multiple_choice' || isNumChoice) {
+      const expStr = String(q.expected);
       el.answerArea.querySelectorAll('.choice-btn').forEach((btn) => {
         btn.disabled = true;
         btn.classList.remove('is-retry');
-        if (btn.dataset.val === q.expected) btn.classList.add('is-correct');
+        if (btn.dataset.val === expStr) btn.classList.add('is-correct');
         else if (btn.dataset.val === state.selectedChoice && !isCorrect) btn.classList.add('is-wrong');
       });
     }

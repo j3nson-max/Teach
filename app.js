@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v60';
+  const APP_VERSION = 'v61';
   const SYNC_PROTO = 1;
 
   const state = {

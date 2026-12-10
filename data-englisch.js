@@ -1112,13 +1112,18 @@
     };
   }
 
-  function genAboutMe(forceTricky) {
+  function genAboutMe(forceTricky, subFilter) {
     const isEasy = currentDifficulty === 'easy';
-    const mode = isEasy
-      ? pick(['match', 'detective_mc'])
-      : forceTricky
-        ? pick(['detective_write', 'detective_write', 'fill_age', 'fill_colour', 'detective_mc'])
-        : pick(['match', 'detective_mc', 'detective_write', 'fill_age', 'fill_colour']);
+    const mode =
+      subFilter === 'choice'
+        ? pick(['match', 'detective_mc'])
+        : subFilter === 'write'
+          ? pick(['detective_write', 'detective_write', 'fill_age', 'fill_colour'])
+          : isEasy
+            ? pick(['match', 'detective_mc'])
+            : forceTricky
+              ? pick(['detective_write', 'detective_write', 'fill_age', 'fill_colour', 'detective_mc'])
+              : pick(['match', 'detective_mc', 'detective_write', 'fill_age', 'fill_colour']);
 
     if (mode === 'fill_age') {
       const age = pick(NUMBERS.filter((x) => x.n >= 7 && x.n <= 10));
@@ -1669,7 +1674,7 @@
       case 'en1_numbers': return genNumbers(forceTricky, subFilter, numRange);
       case 'en1_neighbours': return genNeighbours(forceTricky, numRange);
       case 'en1_listen': return genListenNumbers(forceTricky, numRange);
-      case 'en1_aboutme': return genAboutMe(forceTricky);
+      case 'en1_aboutme': return genAboutMe(forceTricky, subFilter);
       case 'en1_anglicisms': return genAnglicisms(forceTricky, subFilter);
       case 'en2_pencilcase': return genSchoolVocab('en2_pencilcase', PENCIL_CASE, 'In my pencil case', forceTricky, subFilter);
       case 'en2_schoolbag': return genSchoolVocab('en2_schoolbag', SCHOOL_BAG, 'In my school bag', forceTricky, subFilter);

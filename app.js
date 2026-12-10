@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v32';
+  const APP_VERSION = 'v33';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -2738,6 +2738,7 @@
     single_number: 'Zahl eintippen',
     neighbors: 'Nachbarzahlen',
     order: 'Reihenfolge',
+    hze_input: 'Stellenwerttafel (H/Z/E)',
     hze_parts: 'Stellenwert (H/Z/E)',
     hze_values: 'Stellenwerte (+)',
     calc_and_qs: 'Rechnen & Quersumme',
@@ -2745,6 +2746,33 @@
   };
   const QA_DIFF_LABELS = { easy: 'Leicht', normal: 'Buch-Niveau', hard: 'Knifflig' };
   const qaState = { diff: 'all', topic: 'all' };
+
+  function formatQaExpected(q) {
+    if (!q) return '';
+    const exp = q.expected;
+    if (exp == null) return '';
+    if (q.type === 'order' && Array.isArray(exp)) return exp.join(' · ');
+    if (q.type === 'neighbors' && typeof exp === 'object') {
+      const l = exp.left != null ? exp.left : q.left;
+      const c = exp.center != null ? exp.center : q.center;
+      const r = exp.right != null ? exp.right : q.right;
+      return `${l} | ${c} | ${r}`;
+    }
+    if ((q.type === 'hze_input' || q.type === 'hze_parts') && typeof exp === 'object') {
+      return `${exp.h} H, ${exp.z} Z, ${exp.e} E = ${exp.zahl}`;
+    }
+    if (q.type === 'hze_values' && typeof exp === 'object') {
+      return `${exp.hVal} + ${exp.zVal} + ${exp.eVal}`;
+    }
+    if (q.type === 'calc_and_qs' && typeof exp === 'object') {
+      return `Ergebnis ${exp.res}, Quersumme ${exp.qs}`;
+    }
+    if (q.type === 'div_rest' && typeof exp === 'object') {
+      return exp.r ? `${exp.q} Rest ${exp.r}` : String(exp.q);
+    }
+    if (typeof exp === 'object') return JSON.stringify(exp);
+    return String(exp);
+  }
 
   function escapeHtmlQa(str) {
     return String(str == null ? '' : str)
@@ -2870,7 +2898,7 @@
                 .join('')}</div>`;
             }
 
-            const expectedText = formatExpected(q);
+            const expectedText = formatQaExpected(q);
             const acceptExtra =
               Array.isArray(q.accept) && q.accept.length > 1
                 ? ` <span style="color:var(--ink-soft);">(auch akzeptiert: ${escapeHtmlQa(q.accept.join(', '))})</span>`

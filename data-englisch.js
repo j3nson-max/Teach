@@ -1755,6 +1755,92 @@
     return list;
   }
 
+  function buildDeAccept(de) {
+    const raw = String(de || '').trim();
+    if (!raw) return [];
+    const out = [raw];
+    const noParen = raw.replace(/\s*\([^)]*\)/g, '').trim();
+    if (noParen && noParen !== raw) out.push(noParen);
+    noParen.split('/').forEach((part) => {
+      const p = part.trim();
+      if (p) out.push(p);
+    });
+    return [...new Set(out)];
+  }
+
+  function getVocabList() {
+    const list = [];
+    COLOURS.forEach((c) => {
+      list.push({
+        id: `col_${c.en}`,
+        en: c.en,
+        de: c.de,
+        accept: c.accept || [c.en],
+        deAccept: buildDeAccept(c.de),
+        category: 'colours',
+        categoryLabel: 'Farben',
+        unit: 'u1',
+        visualHtml: `<div style="display:flex;justify-content:center;align-items:center;">${swatchHtml(c.hex, c.border)}</div>`
+      });
+    });
+    NUMBERS.forEach((x) => {
+      list.push({
+        id: `num_${x.n}`,
+        en: x.en,
+        de: String(x.n),
+        accept: [x.en],
+        deAccept: [String(x.n)],
+        category: 'numbers',
+        categoryLabel: 'Zahlen',
+        unit: 'u1',
+        visualHtml: `<span class="book-chip num" style="font-size:1.7rem;padding:0.25rem 0.9rem;">${x.n}</span>`
+      });
+    });
+    ANGLICISMS.forEach((a) => {
+      const isSvg = typeof a.icon === 'string' && a.icon.trim().startsWith('<svg');
+      list.push({
+        id: `ang_${a.en.replace(/\s+/g, '_')}`,
+        en: a.en,
+        de: a.de,
+        accept: a.accept || [a.en],
+        deAccept: buildDeAccept(a.de),
+        category: 'anglicisms',
+        categoryLabel: 'Anglizismen',
+        unit: 'u1',
+        visualHtml: isSvg
+          ? `<div style="display:flex;justify-content:center;align-items:center;">${a.icon}</div>`
+          : `<div style="font-size:3rem;line-height:1.1;text-align:center;">${a.icon || ''}</div>`
+      });
+    });
+    PENCIL_CASE.forEach((p) => {
+      list.push({
+        id: `pc_${p.svgKey || p.en.replace(/\s+/g, '_')}`,
+        en: p.en,
+        de: p.de,
+        accept: p.accept || [p.en],
+        deAccept: buildDeAccept(p.de),
+        category: 'school',
+        categoryLabel: 'Federmäppchen',
+        unit: 'u2',
+        visualHtml: schoolSvg(p.svgKey, 86)
+      });
+    });
+    SCHOOL_BAG.forEach((s) => {
+      list.push({
+        id: `sb_${s.svgKey || s.en.replace(/\s+/g, '_')}`,
+        en: s.en,
+        de: s.de,
+        accept: s.accept || [s.en],
+        deAccept: buildDeAccept(s.de),
+        category: 'school',
+        categoryLabel: 'Schultasche',
+        unit: 'u2',
+        visualHtml: schoolSvg(s.svgKey, 86)
+      });
+    });
+    return list;
+  }
+
   global.TeachSubjects = global.TeachSubjects || {};
   global.TeachSubjects.englisch = {
     id: 'englisch',
@@ -1772,6 +1858,7 @@
     diagnoseError,
     buildStep2Html,
     generateSimilarQuestion,
-    generateSession
+    generateSession,
+    getVocabList
   };
 })(window);

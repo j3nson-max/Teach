@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v57';
+  const APP_VERSION = 'v58';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -1245,6 +1245,11 @@
       { id: 'write', label: 'Schreiben' }
     ],
     en2_pencilcase: [
+      { id: 'all', label: 'Alle' },
+      { id: 'choice', label: 'Auswählen' },
+      { id: 'write', label: 'Schreiben' }
+    ],
+    en2_pack_pencilcase: [
       { id: 'all', label: 'Alle' },
       { id: 'choice', label: 'Auswählen' },
       { id: 'write', label: 'Schreiben' }

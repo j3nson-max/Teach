@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v41';
+  const APP_VERSION = 'v42';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -778,15 +778,13 @@
       const isEn = String(targetLang).toLowerCase().startsWith('en');
       const finalRate = typeof rate === 'number' && !Number.isNaN(rate) ? rate : (isEn ? 0.62 : 0.9);
 
-      // Für Englisch zuerst echte menschliche Neural-MP3-Datei in langsamer, klarer Variante abspielen
+      // Für Englisch zuerst echte menschliche Neural-MP3-Datei abspielen (native 1.0× ohne metallisches Time-Stretching!)
       if (isEn && enAudioManifest) {
         const key = String(text).toLowerCase().trim().replace(/\s+/g, ' ');
         const entry = enAudioManifest[key];
         if (entry && entry.file) {
           const audio = new Audio(`./${entry.file}`);
-          audio.playbackRate = 0.78;
-          if ('preservesPitch' in audio) audio.preservesPitch = true;
-          if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = true;
+          audio.playbackRate = 1.0;
           activeAudioEl = audio;
           if (triggerBtn) triggerBtn.classList.add('is-speaking');
           const cleanup = () => {

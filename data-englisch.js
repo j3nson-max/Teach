@@ -127,7 +127,7 @@
       title: 'In my school bag',
       shortTitle: 'School bag',
       pages: 'School things · Ranzen',
-      desc: 'school bag, lunch box, book, exercise book, pencil case, folder, water bottle, sticky tape + teacher, pupil.',
+      desc: 'school bag, lunch box, book, exercise book, pencil case, folder, water bottle, sticky tape.',
       badge: '🎒',
       badgeBg: '#dcfce7',
       badgeColor: '#15803d'
@@ -438,9 +438,7 @@
     { en: 'pencil case', de: 'Federmäppchen', svgKey: 'pencilcase', accept: ['pencil case', 'pencilcase'] },
     { en: 'folder', de: 'Schnellhefter / Mappe', svgKey: 'folder', accept: ['folder'] },
     { en: 'water bottle', de: 'Trinkflasche', svgKey: 'waterbottle', accept: ['water bottle', 'waterbottle'] },
-    { en: 'sticky tape', de: 'Klebeband', svgKey: 'stickytape', accept: ['sticky tape', 'stickytape'] },
-    { en: 'teacher', de: 'Lehrer / Lehrerin', svgKey: 'teacher', accept: ['teacher'] },
-    { en: 'pupil', de: 'Schüler / Schülerin', svgKey: 'pupil', accept: ['pupil'] }
+    { en: 'sticky tape', de: 'Klebeband', svgKey: 'stickytape', accept: ['sticky tape', 'stickytape'] }
   ];
 
   function schoolSvg(key, size) {
@@ -654,39 +652,6 @@
           '<path d="M32 22 L70 22 L67 26 L70 30 L67 34 L48 34" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5" stroke-linejoin="round"/>' +
           '<line x1="40" y1="27" x2="62" y2="27" stroke="#ffffff" stroke-width="2" opacity="0.8"/>'
         );
-      case 'teacher':
-        // Freundliche Lehrerin mit Haaren, Brille, Arm + Hand am Zeigestock & großer Schultafel (ABC / 1+1)
-        return wrap(
-          '<rect x="33" y="8" width="43" height="36" rx="3" fill="#166534" stroke="#92400e" stroke-width="3"/>' +
-          '<text x="54.5" y="24" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff" font-family="sans-serif">ABC</text>' +
-          '<text x="54.5" y="38" text-anchor="middle" font-size="10" font-weight="800" fill="#fde047" font-family="sans-serif">1+1=2</text>' +
-          '<path d="M8 22 C8 10 30 10 30 22 L31 32 L7 32 Z" fill="#78350f"/>' +
-          '<circle cx="19" cy="24" r="9.5" fill="#fde2c4" stroke="#9a3412" stroke-width="2"/>' +
-          '<path d="M10 22 C13 15 25 15 28 22 C24 18 14 18 10 22 Z" fill="#78350f"/>' +
-          '<circle cx="15.5" cy="24" r="2.6" fill="none" stroke="#1e293b" stroke-width="1.5"/>' +
-          '<circle cx="22.5" cy="24" r="2.6" fill="none" stroke="#1e293b" stroke-width="1.5"/>' +
-          '<line x1="18.1" y1="24" x2="19.9" y2="24" stroke="#1e293b" stroke-width="1.4"/>' +
-          '<path d="M16 29 Q19 31.5 22 29" fill="none" stroke="#9a3412" stroke-width="1.6" stroke-linecap="round"/>' +
-          '<path d="M8 73 L11 43 C11 37 27 37 27 43 L30 73 Z" fill="#6366f1" stroke="#3730a3" stroke-width="2.2"/>' +
-          '<path d="M26 44 L36 38" stroke="#6366f1" stroke-width="6" stroke-linecap="round"/>' +
-          '<circle cx="36" cy="38" r="3.2" fill="#fde2c4" stroke="#9a3412" stroke-width="1.4"/>' +
-          '<line x1="36" y1="38" x2="48" y2="27" stroke="#92400e" stroke-width="2.4" stroke-linecap="round"/>'
-        );
-      case 'pupil':
-        // Fröhliches Schulkind mit Winkearm, deutlich sichtbarem rotem Schulranzen & offenem Heft am Schreibtisch
-        return wrap(
-          '<rect x="12" y="54" width="56" height="6" rx="2" fill="#b45309" stroke="#78350f" stroke-width="2"/>' +
-          '<rect x="17" y="60" width="6" height="16" fill="#92400e"/>' +
-          '<rect x="57" y="60" width="6" height="16" fill="#92400e"/>' +
-          '<circle cx="40" cy="23" r="11" fill="#fde2c4" stroke="#9a3412" stroke-width="2"/>' +
-          '<path d="M29 22 C29 10 51 10 51 22 C47 16 33 16 29 22 Z" fill="#eab308" stroke="#a16207" stroke-width="1.5"/>' +
-          '<circle cx="36" cy="24" r="1.6" fill="#1e293b"/><circle cx="44" cy="24" r="1.6" fill="#1e293b"/>' +
-          '<path d="M36 29 Q40 32.5 44 29" fill="none" stroke="#9a3412" stroke-width="1.8" stroke-linecap="round"/>' +
-          '<path d="M26 54 L28 40 C28 35 52 35 52 40 L54 54 Z" fill="#22c55e" stroke="#15803d" stroke-width="2.2"/>' +
-          '<path d="M51 42 L61 27" stroke="#22c55e" stroke-width="6" stroke-linecap="round"/>' +
-          '<circle cx="62" cy="26" r="3.6" fill="#fde2c4" stroke="#9a3412" stroke-width="1.4"/>' +
-          '<rect x="26" y="47" width="22" height="7" rx="1.5" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>'
-        );
       default:
         return '';
     }
@@ -704,9 +669,7 @@
     { clue: 'You carry your sandwich and apple in it.', ans: 'lunch box', de: 'Darin nimmst du dein Pausenbrot mit.', accept: ['lunch box', 'lunchbox'] },
     { clue: 'You drink water from it at school.', ans: 'water bottle', de: 'Daraus trinkst du Wasser in der Schule.', accept: ['water bottle', 'waterbottle'] },
     { clue: 'You put your worksheets neatly inside it.', ans: 'folder', de: 'Darin heftest du deine Arbeitsblätter ab.', accept: ['folder'] },
-    { clue: 'You read stories or learn from it.', ans: 'book', de: 'Darin liest du Geschichten oder lernst.', accept: ['book'] },
-    { clue: 'This person teaches the class at school.', ans: 'teacher', de: 'Diese Person unterrichtet die Klasse.', accept: ['teacher'] },
-    { clue: 'This child goes to school and learns there.', ans: 'pupil', de: 'Dieses Kind geht in die Schule und lernt dort.', accept: ['pupil'] }
+    { clue: 'You read stories or learn from it.', ans: 'book', de: 'Darin liest du Geschichten oder lernst.', accept: ['book'] }
   ];
 
   const SCRAMBLED_SCHOOL = [

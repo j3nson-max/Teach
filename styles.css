@@ -1910,6 +1910,68 @@ body.car-mode .question-ref {
   color: var(--err);
 }
 
+.audio-btn-group {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.audio-play-btn.audio-slow-btn {
+  background: var(--bg-soft);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.audio-play-btn.audio-slow-btn:hover {
+  background: var(--bg-soft-hover);
+}
+
+.audio-play-btn.is-speaking {
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  transform: scale(1.03);
+}
+
+.feedback-audio-row {
+  margin-top: 0.55rem;
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.voice-picker-row {
+  margin-top: 0.75rem;
+}
+
+.voice-picker-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+  margin-bottom: 0.35rem;
+}
+
+.voice-picker-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.voice-select {
+  flex: 1;
+  min-width: 0;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line-strong);
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
 .sync-badge {
   display: inline-flex;
   align-items: center;

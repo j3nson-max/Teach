@@ -3581,6 +3581,14 @@ body.print-preview-mode .print-sheet {
   color: #ffffff;
 }
 
+.subfilter-sep {
+  width: 1.5px;
+  height: 20px;
+  background: var(--line-strong);
+  margin: 0 0.15rem;
+  align-self: center;
+}
+
 /* Ruhiger Lernmodus (Gamification pausiert) */
 body.no-gamification .star-pill,
 body.no-gamification #smiley-panel,

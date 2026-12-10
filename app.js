@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v50';
+  const APP_VERSION = 'v51';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -3639,8 +3639,66 @@
   /* ---------- Live-Mitlesen (Tablet ↔ Tesla-Browser via MQTT/WSS) ---------- */
   const LIVE_CODE_KEY = 'mathe_trainer_live_code';
   const LIVE_ACTIVE_KEY = 'mathe_trainer_live_active';
+  const LIVE_HISTORY_KEY = 'mathe_trainer_live_history_v1';
+  const LIVE_HISTORY_MAX = 6;
   let liveHost = null;
   let liveViewer = null;
+
+  function loadLiveHistory() {
+    const out = [];
+    const seen = new Set();
+    const pushCode = (raw) => {
+      if (!window.MatheSync) return;
+      const c = MatheSync.normalizeCode(raw);
+      if (c.length >= 3 && !seen.has(c)) {
+        seen.add(c);
+        out.push(c);
+      }
+    };
+    try {
+      const raw = localStorage.getItem(LIVE_HISTORY_KEY);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) arr.forEach(pushCode);
+      }
+    } catch (_) {}
+    try {
+      const last = localStorage.getItem(LIVE_CODE_KEY);
+      if (last) pushCode(last);
+    } catch (_) {}
+    return out.slice(0, LIVE_HISTORY_MAX);
+  }
+
+  function saveLiveHistory(list) {
+    try {
+      localStorage.setItem(LIVE_HISTORY_KEY, JSON.stringify(list.slice(0, LIVE_HISTORY_MAX)));
+    } catch (_) {}
+  }
+
+  function recordLiveHistory(code) {
+    if (!window.MatheSync) return;
+    const clean = MatheSync.normalizeCode(code);
+    if (clean.length < 3) return;
+    const prev = loadLiveHistory().filter((c) => c !== clean);
+    const next = [clean, ...prev].slice(0, LIVE_HISTORY_MAX);
+    saveLiveHistory(next);
+    try { localStorage.setItem(LIVE_CODE_KEY, clean); } catch (_) {}
+  }
+
+  function removeLiveHistory(code) {
+    if (!window.MatheSync) return;
+    const clean = MatheSync.normalizeCode(code);
+    const next = loadLiveHistory().filter((c) => c !== clean);
+    saveLiveHistory(next);
+    try {
+      const curLast = MatheSync.normalizeCode(localStorage.getItem(LIVE_CODE_KEY));
+      if (curLast === clean) {
+        if (next.length > 0) localStorage.setItem(LIVE_CODE_KEY, next[0]);
+        else localStorage.removeItem(LIVE_CODE_KEY);
+      }
+    } catch (_) {}
+    renderLiveQuickHistory();
+  }
 
   const syncEl = {
     hostOff: document.getElementById('sync-host-off'),
@@ -3835,19 +3893,22 @@
     }
   }
 
-  function startLiveHost(existingCode) {
+  function startLiveHost(existingCode, opts) {
     if (!window.MatheSync) return;
     stopLiveHost(false);
-    let code = MatheSync.normalizeCode(existingCode);
-    if (!code) {
-      try { code = MatheSync.normalizeCode(localStorage.getItem(LIVE_CODE_KEY)); } catch (_) {}
+    const forceNew = Boolean(opts && opts.forceNew);
+    let code = forceNew ? '' : MatheSync.normalizeCode(existingCode);
+    if (!code && !forceNew) {
+      const hist = loadLiveHistory();
+      if (hist.length > 0) code = hist[0];
     }
     if (!code) code = MatheSync.generateCode();
 
+    recordLiveHistory(code);
     try {
-      localStorage.setItem(LIVE_CODE_KEY, code);
       localStorage.setItem(LIVE_ACTIVE_KEY, '1');
     } catch (_) {}
+    renderLiveQuickHistory();
 
     const liveUrl = getLiveUrl(code);
     const niceCode = MatheSync.formatCode(code);
@@ -4140,9 +4201,64 @@
   const quickStopBtn = document.getElementById('quick-sync-stop-btn');
   const quickCopyBtn = document.getElementById('quick-sync-copy-btn');
   const quickCloseBtn = document.getElementById('quick-sync-close-btn');
+  const quickHistoryWrap = document.getElementById('quick-sync-history-wrap');
+  const quickHistoryList = document.getElementById('quick-sync-history-list');
+  const quickCodeInput = document.getElementById('quick-sync-code-input');
+  const quickUseBtn = document.getElementById('quick-sync-use-btn');
+  const quickCodeErr = document.getElementById('quick-sync-code-err');
+  const quickNewBtn = document.getElementById('quick-sync-new-btn');
+
+  function renderLiveQuickHistory() {
+    if (!window.MatheSync) return;
+    const hist = loadLiveHistory();
+    if (quickStartBtn) {
+      quickStartBtn.textContent =
+        hist.length > 0
+          ? `Fortsetzen: ${MatheSync.formatCode(hist[0])}`
+          : 'Live-Teilen starten';
+    }
+    if (quickNewBtn) {
+      quickNewBtn.classList.toggle('hidden', hist.length === 0);
+    }
+    if (quickHistoryWrap && quickHistoryList) {
+      if (hist.length === 0) {
+        quickHistoryWrap.classList.add('hidden');
+        quickHistoryList.innerHTML = '';
+      } else {
+        quickHistoryWrap.classList.remove('hidden');
+        quickHistoryList.innerHTML = hist
+          .map((code) => {
+            const nice = MatheSync.formatCode(code);
+            return `<span class="quick-sync-chip">
+              <button type="button" class="quick-sync-chip-go" data-live-code="${code}" title="Session ${nice} starten">${nice}</button>
+              <button type="button" class="quick-sync-chip-del" data-del-code="${code}" aria-label="Code ${nice} entfernen" title="Entfernen">×</button>
+            </span>`;
+          })
+          .join('');
+      }
+    }
+  }
+
+  function startFromQuickCodeInput() {
+    if (!quickCodeInput || !window.MatheSync) return;
+    const clean = MatheSync.normalizeCode(quickCodeInput.value);
+    if (clean.length < 3) {
+      if (quickCodeErr) {
+        quickCodeErr.textContent = 'Bitte mindestens 3 Zeichen eingeben (z. B. 482-915).';
+        quickCodeErr.classList.remove('hidden');
+      }
+      quickCodeInput.focus();
+      return;
+    }
+    if (quickCodeErr) quickCodeErr.classList.add('hidden');
+    quickCodeInput.value = '';
+    startLiveHost(clean);
+  }
 
   function openLiveQuickModal() {
     if (!liveQuickModal) return;
+    if (quickCodeErr) quickCodeErr.classList.add('hidden');
+    renderLiveQuickHistory();
     liveQuickModal.classList.remove('hidden');
   }
   function closeLiveQuickModal() {
@@ -4153,7 +4269,36 @@
   if (focusLiveBtnEl) focusLiveBtnEl.addEventListener('click', openLiveQuickModal);
   if (homeLiveBtnEl) homeLiveBtnEl.addEventListener('click', openLiveQuickModal);
   if (quickStartBtn) quickStartBtn.addEventListener('click', () => startLiveHost());
-  if (quickStopBtn) quickStopBtn.addEventListener('click', () => stopLiveHost(true));
+  if (quickNewBtn) quickNewBtn.addEventListener('click', () => startLiveHost(null, { forceNew: true }));
+  if (quickUseBtn) quickUseBtn.addEventListener('click', startFromQuickCodeInput);
+  if (quickCodeInput) {
+    quickCodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        startFromQuickCodeInput();
+      }
+    });
+    quickCodeInput.addEventListener('input', () => {
+      if (quickCodeErr) quickCodeErr.classList.add('hidden');
+    });
+  }
+  if (quickHistoryList) {
+    quickHistoryList.addEventListener('click', (e) => {
+      const goBtn = e.target.closest('[data-live-code]');
+      if (goBtn) {
+        startLiveHost(goBtn.dataset.liveCode);
+        return;
+      }
+      const delBtn = e.target.closest('[data-del-code]');
+      if (delBtn) {
+        removeLiveHistory(delBtn.dataset.delCode);
+      }
+    });
+  }
+  if (quickStopBtn) quickStopBtn.addEventListener('click', () => {
+    stopLiveHost(true);
+    renderLiveQuickHistory();
+  });
   if (quickCopyBtn) quickCopyBtn.addEventListener('click', () => copyLiveLink(quickCopyBtn));
   if (quickCloseBtn) quickCloseBtn.addEventListener('click', closeLiveQuickModal);
   if (liveQuickModal) {

@@ -56,6 +56,9 @@
           <button type="button" id="start-exam-btn" class="btn btn-primary">
             Probearbeit (16 Aufgaben)
           </button>
+          <button type="button" id="start-vocab-btn" class="btn btn-secondary btn-vocab hidden">
+            🗂️ Vokabeltrainer
+          </button>
           <button type="button" id="start-weak-btn" class="btn btn-weak hidden">
             🎯 Schwächen üben
           </button>
@@ -78,7 +81,7 @@
 
       <p id="section-label" class="section-label">Themen · max. 5 Punkte pro Thema</p>
       <div id="topic-grid" class="topic-grid"></div>
-      <div class="app-version" aria-label="App-Version">Version v51</div>
+      <div class="app-version" aria-label="App-Version">Version v52</div>
     </section>
 
     <!-- ================= FOKUS-MODUS (ÜBUNG / PROBEARBEIT) ================= -->
@@ -192,7 +195,7 @@
         </div>
       </article>
       <p id="live-ref" class="question-ref"></p>
-      <div class="app-version" aria-label="App-Version">Version v51</div>
+      <div class="app-version" aria-label="App-Version">Version v52</div>
     </section>
 
     <!-- ================= ELTERN-PRÜFANSICHT (ALLE AUFGABENTYPEN) ================= -->
@@ -213,6 +216,44 @@
 
       <div id="qa-summary-line" class="qa-summary-line"></div>
       <div id="qa-list" class="qa-list"></div>
+    </section>
+
+    <!-- ================= ENGLISCH VOKABELTRAINER ================= -->
+    <section id="view-vocab" class="practice-shell hidden" aria-label="Englisch Vokabeltrainer">
+      <div class="focus-bar">
+        <button type="button" id="vocab-back-btn" class="btn btn-quiet back-btn">← Startseite</button>
+        <div class="vocab-topbar-title">🗂️ Vokabeltrainer</div>
+        <button type="button" id="vocab-only-weak-btn" class="btn btn-quiet btn-sm vocab-weak-toggle" title="Nur noch unsichere Wörter üben">
+          Alle Wörter
+        </button>
+      </div>
+
+      <div id="vocab-box-bar" class="vocab-box-bar" aria-label="Lernboxen-Übersicht"></div>
+
+      <div class="vocab-filters">
+        <div id="vocab-mode-bar" class="subfilter-bar" role="radiogroup" aria-label="Modus wählen"></div>
+        <div id="vocab-dir-bar" class="subfilter-bar" role="radiogroup" aria-label="Richtung wählen"></div>
+        <div id="vocab-cat-bar" class="subfilter-bar" role="radiogroup" aria-label="Kategorie wählen"></div>
+      </div>
+
+      <article id="vocab-card" class="question-card vocab-card">
+        <div class="vocab-card-meta">
+          <span id="vocab-cat-tag" class="question-tag">Farben</span>
+          <span id="vocab-box-badge" class="vocab-box-badge">Box 1</span>
+        </div>
+
+        <div id="vocab-visual" class="vocab-visual"></div>
+        <div id="vocab-prompt-word" class="vocab-word"></div>
+        <div id="vocab-front-audio" class="vocab-audio-row hidden"></div>
+
+        <div id="vocab-interact-area" class="vocab-interact-area"></div>
+        <div id="vocab-feedback" class="feedback-banner hidden" role="status" aria-live="polite"></div>
+
+        <div id="vocab-action-row" class="vocab-action-row hidden">
+          <button type="button" id="vocab-next-btn" class="btn btn-primary">Nächste Vokabel →</button>
+        </div>
+      </article>
+      <div class="app-version" aria-label="App-Version">Version v52</div>
     </section>
   </main>
 
@@ -323,6 +364,19 @@
             <button type="button" id="parent-redeem-all-btn" class="btn btn-quiet">Alle einlösen</button>
           </div>
         </div>
+
+        <div class="modal-section" id="parent-custom-vocab-section">
+          <h3>🗂️ Eigene Englisch-Vokabeln</h3>
+          <p class="modal-sub">
+            Ergänze eigene Wörter für den Englisch-Vokabeltrainer (erscheinen unter „Eigene“ &amp; „Alle“).
+          </p>
+          <div class="parent-vocab-row">
+            <input type="text" id="parent-vocab-en" class="num-input parent-vocab-input" placeholder="Englisch (z. B. dog)" autocomplete="off" />
+            <input type="text" id="parent-vocab-de" class="num-input parent-vocab-input" placeholder="Deutsch (z. B. Hund)" autocomplete="off" />
+            <button type="button" id="parent-vocab-add-btn" class="btn btn-primary btn-sm">＋</button>
+          </div>
+          <div id="parent-vocab-list" class="parent-vocab-list"></div>
+        </div>
       </div>
 
       <!-- Tab 2: Lernstand & Schwächen -->
@@ -380,7 +434,7 @@
       <div class="modal-actions" style="margin-top:1rem;">
         <button type="button" id="parent-cancel-btn" class="btn btn-quiet">Schließen</button>
       </div>
-      <div class="app-version" style="margin-top:0.65rem;" aria-label="App-Version">Version v51</div>
+      <div class="app-version" style="margin-top:0.65rem;" aria-label="App-Version">Version v52</div>
     </div>
   </div>
 

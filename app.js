@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v62';
+  const APP_VERSION = 'v63';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -5070,7 +5070,7 @@
         const fill = row === 0 ? '#b83b73' : '#0284c7';
         dots.push(`<circle cx="${cx}" cy="${cy}" r="3.6" fill="${fill}"/>`);
       }
-      return `<svg viewBox="0 0 116 74" width="116" height="74" style="width:100%!important;height:auto!important;max-width:116px;" aria-hidden="true">
+      return `<svg viewBox="0 0 116 74" width="165" height="105" style="width:100%!important;height:auto!important;max-width:170px;" aria-hidden="true">
         <rect x="33" y="2" width="50" height="34" rx="10" fill="#fcebf3" stroke="#b83b73" stroke-width="2.2"/>
         <text x="58" y="27" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-size="22" font-weight="800" fill="#962c5b">${n}</text>
         <rect x="3" y="42" width="110" height="28" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>

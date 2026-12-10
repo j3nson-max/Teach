@@ -1276,8 +1276,11 @@ input[type="number"],
 
 /* Buch-Vertraute V | Z | N / NZ | Z | NZ / NH | Z | NH Tabelle */
 .book-table {
-  display: inline-grid;
-  grid-template-columns: repeat(3, minmax(96px, 126px));
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  max-width: 390px;
+  margin: 0 auto;
   border: 1.5px solid var(--line-strong);
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -1289,11 +1292,12 @@ input[type="number"],
   color: #4c1d95;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 1.05rem;
+  font-size: clamp(0.9rem, 2.8vw, 1.05rem);
   text-align: center;
-  padding: 0.5rem 0.4rem;
+  padding: 0.5rem 0.35rem;
   border-bottom: 1.5px solid var(--line-strong);
   border-right: 1px solid #ddd6fe;
+  min-width: 0;
 }
 
 .book-table-head:last-of-type {
@@ -1303,8 +1307,10 @@ input[type="number"],
 .book-table-cell {
   display: grid;
   place-items: center;
-  padding: 0.7rem 0.45rem;
+  text-align: center;
+  padding: 0.7rem 0.35rem;
   border-right: 1px solid var(--line);
+  min-width: 0;
 }
 
 .book-table-cell:last-child {
@@ -1313,9 +1319,20 @@ input[type="number"],
 
 .book-table-center {
   font-family: var(--font-display);
-  font-size: 1.6rem;
+  font-size: clamp(1.05rem, 3.8vw, 1.55rem);
   font-weight: 600;
   color: var(--ink);
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.book-table-center.is-word {
+  font-size: clamp(0.92rem, 3.4vw, 1.25rem);
+}
+
+.book-table-center.is-missing {
+  color: var(--accent);
+  font-weight: 800;
 }
 
 /* Inline-Buchaufgabe (z. B. 254 ≈ [  ], 210 € + [  ] € = 300 €) */
@@ -2117,6 +2134,7 @@ body.car-mode .question-ref {
 
 .qa-visual {
   margin: 0.4rem 0 0.65rem;
+  text-align: center;
 }
 
 .qa-options {

@@ -16,6 +16,8 @@
   --accent: #b83b73;
   --accent-hover: #9e2f61;
   --accent-soft: #fcebf3;
+  --accent-ring: rgba(184, 59, 115, 0.15);
+  --accent-glow: rgba(184, 59, 115, 0.28);
 
   --ok: #15803d;
   --ok-bg: #ecfdf5;
@@ -746,7 +748,7 @@ input[type="number"],
 .num-input:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 4px rgba(184, 59, 115, 0.15);
+  box-shadow: 0 0 0 4px var(--accent-ring);
 }
 
 .num-input.is-correct {
@@ -2836,7 +2838,7 @@ body.parent-modal-open #parent-modal .modal-card-wide {
 .diff-btn.is-active {
   background: var(--accent);
   color: #ffffff;
-  box-shadow: 0 2px 8px rgba(184, 59, 115, 0.28);
+  box-shadow: 0 2px 8px var(--accent-glow);
 }
 
 .parent-stats-box {

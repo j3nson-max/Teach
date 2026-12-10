@@ -841,13 +841,18 @@
 
   /* ---------- Generatoren Unit 1 ---------- */
 
-  function genColours(forceTricky) {
+  function genColours(forceTricky, subFilter) {
     const isEasy = currentDifficulty === 'easy';
-    const mode = isEasy
-      ? pick(['swatch_mc', 'mix_mc', 'de_to_en'])
-      : forceTricky
-        ? pick(['mix_write', 'write_colour', 'mix_mc'])
-        : pick(['swatch_mc', 'mix_mc', 'write_colour', 'de_to_en']);
+    const mode =
+      subFilter === 'choice'
+        ? pick(['swatch_mc', 'mix_mc', 'de_to_en'])
+        : subFilter === 'write'
+          ? pick(['write_colour', 'write_colour', 'mix_write'])
+          : isEasy
+            ? pick(['swatch_mc', 'mix_mc', 'de_to_en'])
+            : forceTricky
+              ? pick(['mix_write', 'write_colour', 'mix_mc'])
+              : pick(['swatch_mc', 'mix_mc', 'write_colour', 'de_to_en']);
 
     if (mode === 'mix_mc' || mode === 'mix_write') {
       const m = pick(COLOUR_MIXES);
@@ -1613,9 +1618,9 @@
 
   /* ---------- Dispatcher ---------- */
 
-  function generateQuestion(topicId, forceTricky) {
+  function generateQuestion(topicId, forceTricky, subFilter) {
     switch (topicId) {
-      case 'en1_colours': return genColours(forceTricky);
+      case 'en1_colours': return genColours(forceTricky, subFilter);
       case 'en1_numbers': return genNumbers(forceTricky);
       case 'en1_neighbours': return genNeighbours(forceTricky);
       case 'en1_listen': return genListenNumbers(forceTricky);
@@ -1629,7 +1634,7 @@
       case 'en1_lollipop': return genLollipop(forceTricky);
       case 'en1_count': return genFindCount(forceTricky);
       case 'en2_count': return genSchoolCount(forceTricky);
-      default: return genColours(false);
+      default: return genColours(false, subFilter);
     }
   }
 
@@ -1637,10 +1642,10 @@
     return `${q.topicId}|${q.tag}|${q.prompt}|${q.expected}|${q.speechText || ''}`;
   }
 
-  function pickUniqueQuestion(topicId, forceTricky, blocked) {
+  function pickUniqueQuestion(topicId, forceTricky, blocked, subFilter) {
     let cand = null;
     for (let i = 0; i < 60; i++) {
-      cand = generateQuestion(topicId, i < 20 ? forceTricky : false);
+      cand = generateQuestion(topicId, i < 20 ? forceTricky : false, subFilter);
       const sig = questionSignature(cand);
       if (!blocked.has(sig)) {
         blocked.add(sig);
@@ -1672,8 +1677,9 @@
     return pickUniqueQuestion(orig.topicId, currentDifficulty !== 'easy', blocked);
   }
 
-  function generateSession(modeId, reviewItems, excludeSet) {
+  function generateSession(modeId, reviewItems, excludeSet, options) {
     const blocked = new Set(excludeSet || []);
+    const subFilter = options && options.subFilter ? options.subFilter : 'all';
     if (modeId === 'wiederholung' && Array.isArray(reviewItems) && reviewItems.length > 0) {
       return reviewItems.slice(0, 8).map((item) => {
         const q = pickUniqueQuestion(item.topicId, true, blocked);
@@ -1693,7 +1699,7 @@
     const list = [];
     for (let i = 0; i < count; i++) {
       const ft = currentDifficulty === 'easy' ? false : currentDifficulty === 'hard' ? i % 4 !== 0 : i % 3 === 2;
-      list.push(pickUniqueQuestion(modeId, ft, blocked));
+      list.push(pickUniqueQuestion(modeId, ft, blocked, subFilter));
     }
     return list;
   }

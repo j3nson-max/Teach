@@ -123,6 +123,16 @@
       badgeColor: '#0369a1'
     },
     {
+      id: 'en2_pack_pencilcase',
+      title: 'Pack your pencil case!',
+      shortTitle: 'Federmappe packen',
+      pages: 'Pencil case vs. School bag',
+      desc: 'Sortieren & Sätze bilden: Was gehört in die Federmappe (pencil case) und was in den Schulranzen?',
+      badge: '🖍️',
+      badgeBg: '#fce7f3',
+      badgeColor: '#9d174d'
+    },
+    {
       id: 'en2_schoolbag',
       title: 'In my school bag',
       shortTitle: 'School bag',
@@ -1628,6 +1638,106 @@
     };
   }
 
+  function genPackPencilCase(forceTricky, subFilter) {
+    const isEasy = currentDifficulty === 'easy';
+    // Dinge aus der Schultasche, die NICHT in die Federmappe gehören (ohne 'school bag' und 'pencil case' selbst)
+    const bagOnly = SCHOOL_BAG.filter((x) => x.en !== 'school bag' && x.en !== 'pencil case');
+    const mode =
+      subFilter === 'choice'
+        ? pick(['sort_where', 'pick_in_case', 'odd_one_out'])
+        : subFilter === 'write'
+          ? 'write_in_case'
+          : isEasy
+            ? pick(['sort_where', 'sort_where', 'pick_in_case'])
+            : forceTricky
+              ? pick(['odd_one_out', 'write_in_case', 'write_in_case', 'pick_in_case'])
+              : pick(['sort_where', 'pick_in_case', 'odd_one_out', 'write_in_case']);
+
+    if (mode === 'sort_where') {
+      const inCase = Math.random() < 0.55;
+      const item = inCase ? pick(PENCIL_CASE) : pick(bagOnly);
+      const expected = inCase ? 'In my pencil case' : 'In my school bag';
+      return {
+        topicId: 'en2_pack_pencilcase',
+        tag: 'Pack your pencil case! (Sort)',
+        prompt: 'Pack your pencil case! – Wohin gehört das?',
+        hint: `„${item.en}“ heißt „${item.de}“. Passt das in die Federmappe (pencil case) oder nur in den Schulranzen (school bag)?`,
+        visualHtml: `
+          <div style="text-align:center;margin:0.35rem 0;">
+            ${schoolSvg(item.svgKey, 108)}
+            <div style="margin-top:0.45rem;"><span class="book-chip" style="font-size:1.15rem;">${item.en}</span></div>
+            <div style="margin-top:0.45rem;">${audioButtonHtml(item.en, 'Anhören')}</div>
+          </div>`,
+        speechText: item.en,
+        speechLang: 'en-GB',
+        feedbackSpeech: item.en,
+        type: 'multiple_choice',
+        options: ['In my pencil case', 'In my school bag'],
+        expected,
+        explain: `„${item.en}“ (${item.de}) gehört: ${expected}.`
+      };
+    }
+
+    if (mode === 'pick_in_case') {
+      const target = pick(PENCIL_CASE);
+      const dist = shuffle(bagOnly).slice(0, 3).map((x) => x.en);
+      return {
+        topicId: 'en2_pack_pencilcase',
+        tag: 'In my pencil case? (Find)',
+        prompt: 'Which thing goes in my pencil case? – Was gehört in die Federmappe?',
+        hint: 'Drei Dinge gehören nur in den Schulranzen, genau eins gehört in die Federmappe.',
+        visualHtml: `<div style="text-align:center;margin:0.35rem 0;">${schoolSvg('pencilcase', 96)}</div>`,
+        feedbackSpeech: target.en,
+        type: 'multiple_choice',
+        options: shuffle([target.en, ...dist]),
+        expected: target.en,
+        explain: `„${target.en}“ (${target.de}) gehört in die Federmappe (pencil case).`
+      };
+    }
+
+    if (mode === 'odd_one_out') {
+      const intruder = pick(bagOnly);
+      const inside = shuffle(PENCIL_CASE).slice(0, 3).map((x) => x.en);
+      return {
+        topicId: 'en2_pack_pencilcase',
+        tag: 'Not in my pencil case!',
+        prompt: 'What does NOT belong in my pencil case? – Was passt nicht in die Federmappe?',
+        hint: 'Drei Dinge sind aus der Federmappe – suche das eine Ding aus dem Schulranzen!',
+        visualHtml: `<div style="text-align:center;margin:0.35rem 0;">${schoolSvg('pencilcase', 92)}</div>`,
+        feedbackSpeech: intruder.en,
+        type: 'multiple_choice',
+        options: shuffle([intruder.en, ...inside]),
+        expected: intruder.en,
+        explain: `„${intruder.en}“ (${intruder.de}) ist zu groß für die Federmappe und gehört in den Schulranzen (school bag).`
+      };
+    }
+
+    // write_in_case
+    const target = pick(PENCIL_CASE);
+    const isPlural = target.en === 'scissors';
+    const sentence = isPlural
+      ? 'In my pencil case, I have got ____.'
+      : 'In my pencil case, I have got a ____.';
+    return {
+      topicId: 'en2_pack_pencilcase',
+      tag: 'Pack your pencil case! (Write)',
+      prompt: 'Pack your pencil case! – Schreibe das fehlende englische Wort.',
+      hint: `Gesucht ist „${target.de}“. Hilfe: ${firstLetterMask(target.en)}`,
+      visualHtml: `
+        <div style="text-align:center;margin:0.35rem 0;">
+          ${schoolSvg(target.svgKey, 104)}
+          <div style="margin-top:0.5rem;"><span class="book-chip" style="font-size:1.05rem;">${sentence}</span></div>
+        </div>`,
+      feedbackSpeech: target.en,
+      type: 'text_input',
+      placeholder: `${target.en[0]}…`,
+      expected: target.en,
+      accept: target.accept || [target.en],
+      caseSensitive: false,
+      explain: `${isPlural ? 'In my pencil case, I have got' : 'In my pencil case, I have got a'} ${target.en}. (${target.de})`
+    };
+  }
+
   /* ---------- Dispatcher ---------- */
 
   function generateQuestion(topicId, forceTricky, subFilter, numRange) {
@@ -1639,6 +1749,7 @@
       case 'en1_aboutme': return genAboutMe(forceTricky, subFilter);
       case 'en1_anglicisms': return genAnglicisms(forceTricky, subFilter);
       case 'en2_pencilcase': return genSchoolVocab('en2_pencilcase', PENCIL_CASE, 'In my pencil case', forceTricky, subFilter);
+      case 'en2_pack_pencilcase': return genPackPencilCase(forceTricky, subFilter);
       case 'en2_schoolbag': return genSchoolVocab('en2_schoolbag', SCHOOL_BAG, 'In my school bag', forceTricky, subFilter);
       case 'en2_riddles': return genSchoolRiddles(forceTricky);
       case 'en2_scrambled': return genScrambled(forceTricky);

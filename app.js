@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v31';
+  const APP_VERSION = 'v32';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -406,7 +406,8 @@
     reviewList: document.getElementById('review-list'),
     retryBtn: document.getElementById('retry-btn'),
     summaryHomeBtn: document.getElementById('summary-home-btn'),
-    viewLive: document.getElementById('view-live')
+    viewLive: document.getElementById('view-live'),
+    viewQa: document.getElementById('view-qa')
   };
 
   /* ---------- Ansichts-Wechsel ---------- */
@@ -417,11 +418,12 @@
 
   function showView(name) {
     document.body.classList.toggle('live-view-active', name === 'live');
-    el.siteHeader.classList.toggle('hidden', name === 'practice' || name === 'live');
+    el.siteHeader.classList.toggle('hidden', name === 'practice' || name === 'live' || name === 'qa');
     el.viewHome.classList.toggle('hidden', name !== 'home');
     el.viewPractice.classList.toggle('hidden', name !== 'practice');
     el.viewSummary.classList.toggle('hidden', name !== 'summary');
     if (el.viewLive) el.viewLive.classList.toggle('hidden', name !== 'live');
+    if (el.viewQa) el.viewQa.classList.toggle('hidden', name !== 'qa');
     if (name === 'home') broadcastLiveHome();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -2716,6 +2718,219 @@
       window.scrollTo(0, savedScrollBeforeParent);
     }
   }
+
+  /* ---------- Eltern-Prüfansicht (Alle Aufgabentypen verifizieren) ---------- */
+
+  const parentQaOpenBtn = document.getElementById('parent-qa-open-btn');
+  const qaBackBtn = document.getElementById('qa-back-btn');
+  const qaRerollBtn = document.getElementById('qa-reroll-btn');
+  const qaTitleEl = document.getElementById('qa-title');
+  const qaSubtitleEl = document.getElementById('qa-subtitle');
+  const qaDiffBar = document.getElementById('qa-diff-bar');
+  const qaTopicBar = document.getElementById('qa-topic-bar');
+  const qaSummaryLine = document.getElementById('qa-summary-line');
+  const qaListEl = document.getElementById('qa-list');
+
+  const QA_TYPE_LABELS = {
+    multiple_choice: 'Auswahl',
+    compare: 'Vergleich',
+    text_input: 'Schreiben',
+    single_number: 'Zahl eintippen',
+    neighbors: 'Nachbarzahlen',
+    order: 'Reihenfolge',
+    hze_parts: 'Stellenwert (H/Z/E)',
+    hze_values: 'Stellenwerte (+)',
+    calc_and_qs: 'Rechnen & Quersumme',
+    div_rest: 'Teilen mit Rest'
+  };
+  const QA_DIFF_LABELS = { easy: 'Leicht', normal: 'Buch-Niveau', hard: 'Knifflig' };
+  const qaState = { diff: 'all', topic: 'all' };
+
+  function escapeHtmlQa(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function collectQaSamplesForTopic(topicId, diffMode) {
+    const diffs = diffMode === 'all' ? ['easy', 'normal', 'hard'] : [diffMode];
+    const subOpts = (TOPIC_SUBFILTERS[topicId] || [{ id: 'all' }]).map((o) => o.id);
+    const origDiff = MatheData.getDifficulty ? MatheData.getDifficulty() : 'normal';
+    const byKey = new Map();
+
+    try {
+      diffs.forEach((d) => {
+        if (MatheData.setDifficulty) MatheData.setDifficulty(d);
+        subOpts.forEach((sf) => {
+          const runs = diffMode === 'all' ? 2 : 3;
+          for (let r = 0; r < runs; r++) {
+            const batch = MatheData.generateSession(topicId, [], new Set(), { subFilter: sf }) || [];
+            batch.forEach((q) => {
+              if (!q) return;
+              const key = `${q.tag || q.topicId}|${q.type}`;
+              if (!byKey.has(key)) {
+                byKey.set(key, { q, diffs: new Set([d]) });
+              } else {
+                byKey.get(key).diffs.add(d);
+              }
+            });
+          }
+        });
+      });
+    } finally {
+      if (MatheData.setDifficulty) MatheData.setDifficulty(origDiff);
+    }
+
+    return [...byKey.values()];
+  }
+
+  function renderQaView() {
+    if (!qaListEl) return;
+    const activeSubj = MatheData.getActiveSubject ? MatheData.getActiveSubject() : { name: 'Mathe' };
+    const activeUnit = MatheData.getActiveUnit ? MatheData.getActiveUnit() : null;
+    const topics = Array.isArray(MatheData.TOPICS) ? MatheData.TOPICS : [];
+    if (qaState.topic !== 'all' && !topics.some((t) => t.id === qaState.topic)) {
+      qaState.topic = 'all';
+    }
+
+    if (qaTitleEl) {
+      qaTitleEl.textContent = `🔎 Prüfansicht · ${activeSubj.name}`;
+    }
+    if (qaSubtitleEl) {
+      qaSubtitleEl.textContent =
+        (activeUnit && (activeUnit.title || activeUnit.subtitle)) || activeSubj.subtitle || '';
+    }
+
+    if (qaDiffBar) {
+      const diffOpts = [
+        { id: 'all', label: 'Alle Stufen' },
+        { id: 'easy', label: 'Leicht' },
+        { id: 'normal', label: 'Buch-Niveau' },
+        { id: 'hard', label: 'Knifflig' }
+      ];
+      qaDiffBar.innerHTML = diffOpts
+        .map(
+          (o) =>
+            `<button type="button" class="qa-chip ${qaState.diff === o.id ? 'is-active' : ''}" data-qa-diff="${o.id}" aria-pressed="${qaState.diff === o.id}">${o.label}</button>`
+        )
+        .join('');
+      qaDiffBar.querySelectorAll('[data-qa-diff]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          qaState.diff = btn.dataset.qaDiff;
+          renderQaView();
+        });
+      });
+    }
+
+    if (qaTopicBar) {
+      const topicOpts = [{ id: 'all', label: 'Alle Themen' }].concat(
+        topics.map((t) => ({ id: t.id, label: t.shortTitle || t.title }))
+      );
+      qaTopicBar.innerHTML = topicOpts
+        .map(
+          (o) =>
+            `<button type="button" class="qa-chip ${qaState.topic === o.id ? 'is-active' : ''}" data-qa-topic="${o.id}" aria-pressed="${qaState.topic === o.id}">${escapeHtmlQa(o.label)}</button>`
+        )
+        .join('');
+      qaTopicBar.querySelectorAll('[data-qa-topic]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          qaState.topic = btn.dataset.qaTopic;
+          renderQaView();
+        });
+      });
+    }
+
+    const visibleTopics = qaState.topic === 'all' ? topics : topics.filter((t) => t.id === qaState.topic);
+    let totalTypes = 0;
+
+    const groupsHtml = visibleTopics
+      .map((t) => {
+        const samples = collectQaSamplesForTopic(t.id, qaState.diff);
+        totalTypes += samples.length;
+        const cardsHtml = samples
+          .map(({ q, diffs }) => {
+            const typeLabel = QA_TYPE_LABELS[q.type] || q.type;
+            const diffBadges = [...diffs]
+              .map((d) => `<span class="qa-badge neutral">${QA_DIFF_LABELS[d] || d}</span>`)
+              .join('');
+
+            let optionsHtml = '';
+            if ((q.type === 'multiple_choice' || q.type === 'compare') && Array.isArray(q.options)) {
+              optionsHtml = `<div class="qa-options">${q.options
+                .map(
+                  (opt) =>
+                    `<span class="qa-opt ${String(opt) === String(q.expected) ? 'is-expected' : ''}">${escapeHtmlQa(opt)}</span>`
+                )
+                .join('')}</div>`;
+            } else if (q.type === 'order' && Array.isArray(q.tiles)) {
+              optionsHtml = `<div class="qa-options">${q.tiles
+                .map((tile) => `<span class="qa-opt num">${escapeHtmlQa(tile)}</span>`)
+                .join('')}</div>`;
+            }
+
+            const expectedText = formatExpected(q);
+            const acceptExtra =
+              Array.isArray(q.accept) && q.accept.length > 1
+                ? ` <span style="color:var(--ink-soft);">(auch akzeptiert: ${escapeHtmlQa(q.accept.join(', '))})</span>`
+                : '';
+
+            return `
+              <article class="qa-card">
+                <div class="qa-card-meta">
+                  <span class="qa-badge">${escapeHtmlQa(q.tag || t.shortTitle)}</span>
+                  <span class="qa-badge neutral">${escapeHtmlQa(typeLabel)}</span>
+                  ${diffBadges}
+                </div>
+                <p class="qa-prompt">${escapeHtmlQa(q.prompt)}</p>
+                ${q.visualHtml ? `<div class="qa-visual">${q.visualHtml}</div>` : ''}
+                ${optionsHtml}
+                <div class="qa-answer-box">
+                  <div><strong>Lösung:</strong> ${escapeHtmlQa(expectedText)}${acceptExtra}</div>
+                  ${q.explain ? `<div style="margin-top:0.2rem;"><strong>Erklärung:</strong> ${escapeHtmlQa(q.explain)}</div>` : ''}
+                </div>
+                ${q.hint ? `<div class="qa-hint-line"><strong>? Hilfe:</strong> ${escapeHtmlQa(q.hint)}</div>` : ''}
+              </article>
+            `;
+          })
+          .join('');
+
+        return `
+          <div class="qa-topic-group">
+            <h3 class="qa-topic-heading">
+              <span>${escapeHtmlQa(t.title || t.shortTitle)}</span>
+              <span class="qa-topic-count">${samples.length} ${samples.length === 1 ? 'Aufgabentyp' : 'Aufgabentypen'}</span>
+            </h3>
+            ${cardsHtml}
+          </div>
+        `;
+      })
+      .join('');
+
+    if (qaSummaryLine) {
+      qaSummaryLine.textContent = `${visibleTopics.length} ${visibleTopics.length === 1 ? 'Thema' : 'Themen'} · ${totalTypes} verschiedene Aufgabentypen gefunden (Lernstand & Smileys werden nicht verändert)`;
+    }
+    qaListEl.innerHTML = groupsHtml || '<p class="modal-sub">Keine Aufgaben im aktiven Lernpaket gefunden.</p>';
+  }
+
+  function openQaView() {
+    qaState.diff = 'all';
+    qaState.topic = 'all';
+    closeParentModal();
+    renderQaView();
+    showView('qa');
+  }
+
+  if (qaListEl) qaListEl.addEventListener('click', handleAudioBtnClick);
+  if (parentQaOpenBtn) parentQaOpenBtn.addEventListener('click', openQaView);
+  if (qaBackBtn) {
+    qaBackBtn.addEventListener('click', () => {
+      renderHome();
+      showView('home');
+    });
+  }
+  if (qaRerollBtn) qaRerollBtn.addEventListener('click', renderQaView);
 
   function resetActiveSubjectProgress() {
     sessionSolved.clear();

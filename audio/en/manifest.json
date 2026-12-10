@@ -1,0 +1,1307 @@
+{
+  "a bag that you carry on your back.": {
+    "id": "0eb1686bba",
+    "text": "A bag that you carry on your back.",
+    "file": "audio/en/0eb1686bba.mp3"
+  },
+  "good morning!": {
+    "id": "bfba329feb",
+    "text": "Good morning!",
+    "file": "audio/en/bfba329feb.mp3"
+  },
+  "hello!": {
+    "id": "8f7d88e901",
+    "text": "Hello!",
+    "file": "audio/en/8f7d88e901.mp3"
+  },
+  "hello! number twelve is purple.": {
+    "id": "7ddae0a0c0",
+    "text": "Hello! Number twelve is purple.",
+    "file": "audio/en/7ddae0a0c0.mp3"
+  },
+  "hello! number twelve is purple. pencil sharpener.": {
+    "id": "75fc8cee47",
+    "text": "Hello! Number twelve is purple. Pencil sharpener.",
+    "file": "audio/en/75fc8cee47.mp3"
+  },
+  "how old are you?": {
+    "id": "f666f82a7b",
+    "text": "How old are you?",
+    "file": "audio/en/f666f82a7b.mp3"
+  },
+  "i am eight years old.": {
+    "id": "3cf37e9f04",
+    "text": "I am eight years old.",
+    "file": "audio/en/3cf37e9f04.mp3"
+  },
+  "i don't like ketchup.": {
+    "id": "2da4713800",
+    "text": "I don't like ketchup.",
+    "file": "audio/en/2da4713800.mp3"
+  },
+  "i don't like spiders.": {
+    "id": "36fd272b9e",
+    "text": "I don't like spiders.",
+    "file": "audio/en/36fd272b9e.mp3"
+  },
+  "i like cupcakes and swimming.": {
+    "id": "b8075924c3",
+    "text": "I like cupcakes and swimming.",
+    "file": "audio/en/b8075924c3.mp3"
+  },
+  "i like football and music.": {
+    "id": "edd04b2b37",
+    "text": "I like football and music.",
+    "file": "audio/en/edd04b2b37.mp3"
+  },
+  "i'm nine years old.": {
+    "id": "ecd2308a1f",
+    "text": "I'm nine years old.",
+    "file": "audio/en/ecd2308a1f.mp3"
+  },
+  "in the blue pencil case, there is a black pencil sharpener and a white rubber.": {
+    "id": "43b8501859",
+    "text": "In the blue pencil case, there is a black pencil sharpener and a white rubber.",
+    "file": "audio/en/43b8501859.mp3"
+  },
+  "in the blue pencil case, there is a black pencil sharpener and a white rubber. the felt tips are purple, yellow and green.": {
+    "id": "2055545375",
+    "text": "In the blue pencil case, there is a black pencil sharpener and a white rubber. The felt tips are purple, yellow and green.",
+    "file": "audio/en/2055545375.mp3"
+  },
+  "in the blue school bag, there are orange scissors and red, yellow, blue and green pencils.": {
+    "id": "dfd9ec70c9",
+    "text": "In the blue school bag, there are orange scissors and red, yellow, blue and green pencils.",
+    "file": "audio/en/dfd9ec70c9.mp3"
+  },
+  "it's sticky. you can join things together with it.": {
+    "id": "e4fd46f696",
+    "text": "It's sticky. You can join things together with it.",
+    "file": "audio/en/e4fd46f696.mp3"
+  },
+  "my favourite colour is blue.": {
+    "id": "3db0c2d378",
+    "text": "My favourite colour is blue.",
+    "file": "audio/en/3db0c2d378.mp3"
+  },
+  "my favourite colours are pink and purple.": {
+    "id": "a10cfb3e0d",
+    "text": "My favourite colours are pink and purple.",
+    "file": "audio/en/a10cfb3e0d.mp3"
+  },
+  "my name is emma.": {
+    "id": "c1d3e7c846",
+    "text": "My name is Emma.",
+    "file": "audio/en/c1d3e7c846.mp3"
+  },
+  "my name is sarah.": {
+    "id": "6f6bf8bbb6",
+    "text": "My name is Sarah.",
+    "file": "audio/en/6f6bf8bbb6.mp3"
+  },
+  "my name is tom.": {
+    "id": "b4b8616d43",
+    "text": "My name is Tom.",
+    "file": "audio/en/b4b8616d43.mp3"
+  },
+  "number eight is black.": {
+    "id": "4a0d31522a",
+    "text": "Number eight is black.",
+    "file": "audio/en/4a0d31522a.mp3"
+  },
+  "number eight is blue.": {
+    "id": "85b752d51c",
+    "text": "Number eight is blue.",
+    "file": "audio/en/85b752d51c.mp3"
+  },
+  "number eight is brown.": {
+    "id": "ee844a5357",
+    "text": "Number eight is brown.",
+    "file": "audio/en/ee844a5357.mp3"
+  },
+  "number eight is green.": {
+    "id": "0de691fbd7",
+    "text": "Number eight is green.",
+    "file": "audio/en/0de691fbd7.mp3"
+  },
+  "number eight is grey.": {
+    "id": "3c6c04f69f",
+    "text": "Number eight is grey.",
+    "file": "audio/en/3c6c04f69f.mp3"
+  },
+  "number eight is orange.": {
+    "id": "6702f1ee42",
+    "text": "Number eight is orange.",
+    "file": "audio/en/6702f1ee42.mp3"
+  },
+  "number eight is pink.": {
+    "id": "d0cbee1d75",
+    "text": "Number eight is pink.",
+    "file": "audio/en/d0cbee1d75.mp3"
+  },
+  "number eight is purple.": {
+    "id": "46811a7f7e",
+    "text": "Number eight is purple.",
+    "file": "audio/en/46811a7f7e.mp3"
+  },
+  "number eight is red.": {
+    "id": "5e6a843efb",
+    "text": "Number eight is red.",
+    "file": "audio/en/5e6a843efb.mp3"
+  },
+  "number eight is yellow.": {
+    "id": "b45331f38e",
+    "text": "Number eight is yellow.",
+    "file": "audio/en/b45331f38e.mp3"
+  },
+  "number eleven is black.": {
+    "id": "19ab234aa8",
+    "text": "Number eleven is black.",
+    "file": "audio/en/19ab234aa8.mp3"
+  },
+  "number eleven is blue.": {
+    "id": "6e4f4eece1",
+    "text": "Number eleven is blue.",
+    "file": "audio/en/6e4f4eece1.mp3"
+  },
+  "number eleven is brown.": {
+    "id": "fb458315b2",
+    "text": "Number eleven is brown.",
+    "file": "audio/en/fb458315b2.mp3"
+  },
+  "number eleven is green.": {
+    "id": "9cde5e5009",
+    "text": "Number eleven is green.",
+    "file": "audio/en/9cde5e5009.mp3"
+  },
+  "number eleven is grey.": {
+    "id": "b08cb3d642",
+    "text": "Number eleven is grey.",
+    "file": "audio/en/b08cb3d642.mp3"
+  },
+  "number eleven is orange.": {
+    "id": "9f704c5659",
+    "text": "Number eleven is orange.",
+    "file": "audio/en/9f704c5659.mp3"
+  },
+  "number eleven is pink.": {
+    "id": "2ca7feb72e",
+    "text": "Number eleven is pink.",
+    "file": "audio/en/2ca7feb72e.mp3"
+  },
+  "number eleven is purple.": {
+    "id": "07316150aa",
+    "text": "Number eleven is purple.",
+    "file": "audio/en/07316150aa.mp3"
+  },
+  "number eleven is red.": {
+    "id": "ddb79c1bbb",
+    "text": "Number eleven is red.",
+    "file": "audio/en/ddb79c1bbb.mp3"
+  },
+  "number eleven is yellow.": {
+    "id": "e4141faa48",
+    "text": "Number eleven is yellow.",
+    "file": "audio/en/e4141faa48.mp3"
+  },
+  "number five is black.": {
+    "id": "ccde9ee9ca",
+    "text": "Number five is black.",
+    "file": "audio/en/ccde9ee9ca.mp3"
+  },
+  "number five is blue.": {
+    "id": "afc3e2d220",
+    "text": "Number five is blue.",
+    "file": "audio/en/afc3e2d220.mp3"
+  },
+  "number five is brown.": {
+    "id": "aa81c00419",
+    "text": "Number five is brown.",
+    "file": "audio/en/aa81c00419.mp3"
+  },
+  "number five is green.": {
+    "id": "bb3845965f",
+    "text": "Number five is green.",
+    "file": "audio/en/bb3845965f.mp3"
+  },
+  "number five is grey.": {
+    "id": "121a029ee3",
+    "text": "Number five is grey.",
+    "file": "audio/en/121a029ee3.mp3"
+  },
+  "number five is orange.": {
+    "id": "eb75cb4379",
+    "text": "Number five is orange.",
+    "file": "audio/en/eb75cb4379.mp3"
+  },
+  "number five is pink.": {
+    "id": "5cf7f25a2a",
+    "text": "Number five is pink.",
+    "file": "audio/en/5cf7f25a2a.mp3"
+  },
+  "number five is purple.": {
+    "id": "150dd9b03f",
+    "text": "Number five is purple.",
+    "file": "audio/en/150dd9b03f.mp3"
+  },
+  "number five is red.": {
+    "id": "f1f35d0878",
+    "text": "Number five is red.",
+    "file": "audio/en/f1f35d0878.mp3"
+  },
+  "number five is yellow.": {
+    "id": "5024fd3e67",
+    "text": "Number five is yellow.",
+    "file": "audio/en/5024fd3e67.mp3"
+  },
+  "number four is black.": {
+    "id": "8af386a5a1",
+    "text": "Number four is black.",
+    "file": "audio/en/8af386a5a1.mp3"
+  },
+  "number four is blue.": {
+    "id": "e6b83f7631",
+    "text": "Number four is blue.",
+    "file": "audio/en/e6b83f7631.mp3"
+  },
+  "number four is brown.": {
+    "id": "58ba987e6b",
+    "text": "Number four is brown.",
+    "file": "audio/en/58ba987e6b.mp3"
+  },
+  "number four is green.": {
+    "id": "030fc59a32",
+    "text": "Number four is green.",
+    "file": "audio/en/030fc59a32.mp3"
+  },
+  "number four is grey.": {
+    "id": "1cc6477d62",
+    "text": "Number four is grey.",
+    "file": "audio/en/1cc6477d62.mp3"
+  },
+  "number four is orange.": {
+    "id": "5d07eed8dc",
+    "text": "Number four is orange.",
+    "file": "audio/en/5d07eed8dc.mp3"
+  },
+  "number four is pink.": {
+    "id": "33e79952fb",
+    "text": "Number four is pink.",
+    "file": "audio/en/33e79952fb.mp3"
+  },
+  "number four is purple.": {
+    "id": "4a291770e8",
+    "text": "Number four is purple.",
+    "file": "audio/en/4a291770e8.mp3"
+  },
+  "number four is red.": {
+    "id": "02698b1ca7",
+    "text": "Number four is red.",
+    "file": "audio/en/02698b1ca7.mp3"
+  },
+  "number four is yellow.": {
+    "id": "77e5e880e7",
+    "text": "Number four is yellow.",
+    "file": "audio/en/77e5e880e7.mp3"
+  },
+  "number nine is black.": {
+    "id": "2f15bdc51a",
+    "text": "Number nine is black.",
+    "file": "audio/en/2f15bdc51a.mp3"
+  },
+  "number nine is blue.": {
+    "id": "b82ede4741",
+    "text": "Number nine is blue.",
+    "file": "audio/en/b82ede4741.mp3"
+  },
+  "number nine is brown.": {
+    "id": "4150f8a578",
+    "text": "Number nine is brown.",
+    "file": "audio/en/4150f8a578.mp3"
+  },
+  "number nine is green.": {
+    "id": "2a5276566c",
+    "text": "Number nine is green.",
+    "file": "audio/en/2a5276566c.mp3"
+  },
+  "number nine is grey.": {
+    "id": "8580eaab3f",
+    "text": "Number nine is grey.",
+    "file": "audio/en/8580eaab3f.mp3"
+  },
+  "number nine is orange.": {
+    "id": "7e646fdf6e",
+    "text": "Number nine is orange.",
+    "file": "audio/en/7e646fdf6e.mp3"
+  },
+  "number nine is pink.": {
+    "id": "c9e0d555af",
+    "text": "Number nine is pink.",
+    "file": "audio/en/c9e0d555af.mp3"
+  },
+  "number nine is purple.": {
+    "id": "bb3a0bf082",
+    "text": "Number nine is purple.",
+    "file": "audio/en/bb3a0bf082.mp3"
+  },
+  "number nine is red.": {
+    "id": "908ac53374",
+    "text": "Number nine is red.",
+    "file": "audio/en/908ac53374.mp3"
+  },
+  "number nine is yellow.": {
+    "id": "8a9c8df1ab",
+    "text": "Number nine is yellow.",
+    "file": "audio/en/8a9c8df1ab.mp3"
+  },
+  "number one is black.": {
+    "id": "705f233dc4",
+    "text": "Number one is black.",
+    "file": "audio/en/705f233dc4.mp3"
+  },
+  "number one is blue.": {
+    "id": "3d1427b080",
+    "text": "Number one is blue.",
+    "file": "audio/en/3d1427b080.mp3"
+  },
+  "number one is brown.": {
+    "id": "a92d3f8bdd",
+    "text": "Number one is brown.",
+    "file": "audio/en/a92d3f8bdd.mp3"
+  },
+  "number one is green.": {
+    "id": "734c14e0c9",
+    "text": "Number one is green.",
+    "file": "audio/en/734c14e0c9.mp3"
+  },
+  "number one is grey.": {
+    "id": "adf281d5a4",
+    "text": "Number one is grey.",
+    "file": "audio/en/adf281d5a4.mp3"
+  },
+  "number one is orange.": {
+    "id": "7ffa0f6449",
+    "text": "Number one is orange.",
+    "file": "audio/en/7ffa0f6449.mp3"
+  },
+  "number one is pink.": {
+    "id": "4e70aad738",
+    "text": "Number one is pink.",
+    "file": "audio/en/4e70aad738.mp3"
+  },
+  "number one is purple.": {
+    "id": "0a5818ae90",
+    "text": "Number one is purple.",
+    "file": "audio/en/0a5818ae90.mp3"
+  },
+  "number one is red.": {
+    "id": "ce3aed1166",
+    "text": "Number one is red.",
+    "file": "audio/en/ce3aed1166.mp3"
+  },
+  "number one is yellow.": {
+    "id": "21aeb40c68",
+    "text": "Number one is yellow.",
+    "file": "audio/en/21aeb40c68.mp3"
+  },
+  "number seven is black.": {
+    "id": "929b35d65e",
+    "text": "Number seven is black.",
+    "file": "audio/en/929b35d65e.mp3"
+  },
+  "number seven is blue.": {
+    "id": "9067f3c8a5",
+    "text": "Number seven is blue.",
+    "file": "audio/en/9067f3c8a5.mp3"
+  },
+  "number seven is brown.": {
+    "id": "048e91f5f3",
+    "text": "Number seven is brown.",
+    "file": "audio/en/048e91f5f3.mp3"
+  },
+  "number seven is green.": {
+    "id": "f4d7765d56",
+    "text": "Number seven is green.",
+    "file": "audio/en/f4d7765d56.mp3"
+  },
+  "number seven is grey.": {
+    "id": "eeb851c271",
+    "text": "Number seven is grey.",
+    "file": "audio/en/eeb851c271.mp3"
+  },
+  "number seven is orange.": {
+    "id": "1343b98eac",
+    "text": "Number seven is orange.",
+    "file": "audio/en/1343b98eac.mp3"
+  },
+  "number seven is pink.": {
+    "id": "384063775d",
+    "text": "Number seven is pink.",
+    "file": "audio/en/384063775d.mp3"
+  },
+  "number seven is purple.": {
+    "id": "cbe9c17a46",
+    "text": "Number seven is purple.",
+    "file": "audio/en/cbe9c17a46.mp3"
+  },
+  "number seven is red.": {
+    "id": "600394f9b2",
+    "text": "Number seven is red.",
+    "file": "audio/en/600394f9b2.mp3"
+  },
+  "number seven is yellow.": {
+    "id": "32f2f88dd9",
+    "text": "Number seven is yellow.",
+    "file": "audio/en/32f2f88dd9.mp3"
+  },
+  "number six is black.": {
+    "id": "7b0e35b857",
+    "text": "Number six is black.",
+    "file": "audio/en/7b0e35b857.mp3"
+  },
+  "number six is blue.": {
+    "id": "9d9042c62e",
+    "text": "Number six is blue.",
+    "file": "audio/en/9d9042c62e.mp3"
+  },
+  "number six is brown.": {
+    "id": "a3c19673be",
+    "text": "Number six is brown.",
+    "file": "audio/en/a3c19673be.mp3"
+  },
+  "number six is green.": {
+    "id": "82f08b0381",
+    "text": "Number six is green.",
+    "file": "audio/en/82f08b0381.mp3"
+  },
+  "number six is grey.": {
+    "id": "60043715d1",
+    "text": "Number six is grey.",
+    "file": "audio/en/60043715d1.mp3"
+  },
+  "number six is orange.": {
+    "id": "8767e8edbe",
+    "text": "Number six is orange.",
+    "file": "audio/en/8767e8edbe.mp3"
+  },
+  "number six is pink.": {
+    "id": "49050f4e40",
+    "text": "Number six is pink.",
+    "file": "audio/en/49050f4e40.mp3"
+  },
+  "number six is purple.": {
+    "id": "676c08b4f0",
+    "text": "Number six is purple.",
+    "file": "audio/en/676c08b4f0.mp3"
+  },
+  "number six is red.": {
+    "id": "164c07c1d7",
+    "text": "Number six is red.",
+    "file": "audio/en/164c07c1d7.mp3"
+  },
+  "number six is yellow.": {
+    "id": "18e370bb8c",
+    "text": "Number six is yellow.",
+    "file": "audio/en/18e370bb8c.mp3"
+  },
+  "number ten is black.": {
+    "id": "3db14025c3",
+    "text": "Number ten is black.",
+    "file": "audio/en/3db14025c3.mp3"
+  },
+  "number ten is blue.": {
+    "id": "9861d0d144",
+    "text": "Number ten is blue.",
+    "file": "audio/en/9861d0d144.mp3"
+  },
+  "number ten is brown.": {
+    "id": "3bc162c41c",
+    "text": "Number ten is brown.",
+    "file": "audio/en/3bc162c41c.mp3"
+  },
+  "number ten is green.": {
+    "id": "50d3d330e0",
+    "text": "Number ten is green.",
+    "file": "audio/en/50d3d330e0.mp3"
+  },
+  "number ten is grey.": {
+    "id": "f9a89a3961",
+    "text": "Number ten is grey.",
+    "file": "audio/en/f9a89a3961.mp3"
+  },
+  "number ten is orange.": {
+    "id": "eb0d4b8753",
+    "text": "Number ten is orange.",
+    "file": "audio/en/eb0d4b8753.mp3"
+  },
+  "number ten is pink.": {
+    "id": "33c68f9188",
+    "text": "Number ten is pink.",
+    "file": "audio/en/33c68f9188.mp3"
+  },
+  "number ten is purple.": {
+    "id": "dbcea7b475",
+    "text": "Number ten is purple.",
+    "file": "audio/en/dbcea7b475.mp3"
+  },
+  "number ten is red.": {
+    "id": "c4a9715f36",
+    "text": "Number ten is red.",
+    "file": "audio/en/c4a9715f36.mp3"
+  },
+  "number ten is yellow.": {
+    "id": "f9dc84b4c0",
+    "text": "Number ten is yellow.",
+    "file": "audio/en/f9dc84b4c0.mp3"
+  },
+  "number three is black.": {
+    "id": "391b69e138",
+    "text": "Number three is black.",
+    "file": "audio/en/391b69e138.mp3"
+  },
+  "number three is blue.": {
+    "id": "f82e5dc979",
+    "text": "Number three is blue.",
+    "file": "audio/en/f82e5dc979.mp3"
+  },
+  "number three is brown.": {
+    "id": "a7e4e4e89c",
+    "text": "Number three is brown.",
+    "file": "audio/en/a7e4e4e89c.mp3"
+  },
+  "number three is green.": {
+    "id": "48873ff47d",
+    "text": "Number three is green.",
+    "file": "audio/en/48873ff47d.mp3"
+  },
+  "number three is grey.": {
+    "id": "c027f2c631",
+    "text": "Number three is grey.",
+    "file": "audio/en/c027f2c631.mp3"
+  },
+  "number three is orange.": {
+    "id": "035ae1b814",
+    "text": "Number three is orange.",
+    "file": "audio/en/035ae1b814.mp3"
+  },
+  "number three is pink.": {
+    "id": "6d825fb971",
+    "text": "Number three is pink.",
+    "file": "audio/en/6d825fb971.mp3"
+  },
+  "number three is purple.": {
+    "id": "ddbb369264",
+    "text": "Number three is purple.",
+    "file": "audio/en/ddbb369264.mp3"
+  },
+  "number three is red.": {
+    "id": "9bd08812ef",
+    "text": "Number three is red.",
+    "file": "audio/en/9bd08812ef.mp3"
+  },
+  "number three is yellow.": {
+    "id": "ece4e8de81",
+    "text": "Number three is yellow.",
+    "file": "audio/en/ece4e8de81.mp3"
+  },
+  "number twelve is black.": {
+    "id": "05b339dba9",
+    "text": "Number twelve is black.",
+    "file": "audio/en/05b339dba9.mp3"
+  },
+  "number twelve is blue.": {
+    "id": "f8dba50149",
+    "text": "Number twelve is blue.",
+    "file": "audio/en/f8dba50149.mp3"
+  },
+  "number twelve is brown.": {
+    "id": "bc7c57adad",
+    "text": "Number twelve is brown.",
+    "file": "audio/en/bc7c57adad.mp3"
+  },
+  "number twelve is green.": {
+    "id": "0ae672558e",
+    "text": "Number twelve is green.",
+    "file": "audio/en/0ae672558e.mp3"
+  },
+  "number twelve is grey.": {
+    "id": "1248232070",
+    "text": "Number twelve is grey.",
+    "file": "audio/en/1248232070.mp3"
+  },
+  "number twelve is orange.": {
+    "id": "25ad7c35a8",
+    "text": "Number twelve is orange.",
+    "file": "audio/en/25ad7c35a8.mp3"
+  },
+  "number twelve is pink.": {
+    "id": "fffd1863c2",
+    "text": "Number twelve is pink.",
+    "file": "audio/en/fffd1863c2.mp3"
+  },
+  "number twelve is purple.": {
+    "id": "cd9c1f5133",
+    "text": "Number twelve is purple.",
+    "file": "audio/en/cd9c1f5133.mp3"
+  },
+  "number twelve is red.": {
+    "id": "7acaac288a",
+    "text": "Number twelve is red.",
+    "file": "audio/en/7acaac288a.mp3"
+  },
+  "number twelve is yellow.": {
+    "id": "42f54d7b3f",
+    "text": "Number twelve is yellow.",
+    "file": "audio/en/42f54d7b3f.mp3"
+  },
+  "number two is black.": {
+    "id": "0a3127087f",
+    "text": "Number two is black.",
+    "file": "audio/en/0a3127087f.mp3"
+  },
+  "number two is blue.": {
+    "id": "b4c591a126",
+    "text": "Number two is blue.",
+    "file": "audio/en/b4c591a126.mp3"
+  },
+  "number two is brown.": {
+    "id": "e84b206908",
+    "text": "Number two is brown.",
+    "file": "audio/en/e84b206908.mp3"
+  },
+  "number two is green.": {
+    "id": "a9e203343b",
+    "text": "Number two is green.",
+    "file": "audio/en/a9e203343b.mp3"
+  },
+  "number two is grey.": {
+    "id": "1c1189905f",
+    "text": "Number two is grey.",
+    "file": "audio/en/1c1189905f.mp3"
+  },
+  "number two is orange.": {
+    "id": "fcff0d5297",
+    "text": "Number two is orange.",
+    "file": "audio/en/fcff0d5297.mp3"
+  },
+  "number two is pink.": {
+    "id": "900826bae1",
+    "text": "Number two is pink.",
+    "file": "audio/en/900826bae1.mp3"
+  },
+  "number two is purple.": {
+    "id": "f2f23c9c9e",
+    "text": "Number two is purple.",
+    "file": "audio/en/f2f23c9c9e.mp3"
+  },
+  "number two is red.": {
+    "id": "c2ec3baccb",
+    "text": "Number two is red.",
+    "file": "audio/en/c2ec3baccb.mp3"
+  },
+  "number two is yellow.": {
+    "id": "80fa27ea8a",
+    "text": "Number two is yellow.",
+    "file": "audio/en/80fa27ea8a.mp3"
+  },
+  "number zero is black.": {
+    "id": "22484a321a",
+    "text": "Number zero is black.",
+    "file": "audio/en/22484a321a.mp3"
+  },
+  "number zero is blue.": {
+    "id": "564f68f92a",
+    "text": "Number zero is blue.",
+    "file": "audio/en/564f68f92a.mp3"
+  },
+  "number zero is brown.": {
+    "id": "835b905388",
+    "text": "Number zero is brown.",
+    "file": "audio/en/835b905388.mp3"
+  },
+  "number zero is green.": {
+    "id": "1098f282cb",
+    "text": "Number zero is green.",
+    "file": "audio/en/1098f282cb.mp3"
+  },
+  "number zero is grey.": {
+    "id": "079128fe1f",
+    "text": "Number zero is grey.",
+    "file": "audio/en/079128fe1f.mp3"
+  },
+  "number zero is orange.": {
+    "id": "95283f7dea",
+    "text": "Number zero is orange.",
+    "file": "audio/en/95283f7dea.mp3"
+  },
+  "number zero is pink.": {
+    "id": "888a0f890f",
+    "text": "Number zero is pink.",
+    "file": "audio/en/888a0f890f.mp3"
+  },
+  "number zero is purple.": {
+    "id": "a3ab4dd0cc",
+    "text": "Number zero is purple.",
+    "file": "audio/en/a3ab4dd0cc.mp3"
+  },
+  "number zero is red.": {
+    "id": "cb261470ab",
+    "text": "Number zero is red.",
+    "file": "audio/en/cb261470ab.mp3"
+  },
+  "number zero is yellow.": {
+    "id": "55ab9b41a4",
+    "text": "Number zero is yellow.",
+    "file": "audio/en/55ab9b41a4.mp3"
+  },
+  "t-shirt": {
+    "id": "7a436acca7",
+    "text": "T-shirt",
+    "file": "audio/en/7a436acca7.mp3"
+  },
+  "the school bag is red. the water bottle is green. the folder is orange. the lunch box is purple.": {
+    "id": "f544ce7c8c",
+    "text": "The school bag is red. The water bottle is green. The folder is orange. The lunch box is purple.",
+    "file": "audio/en/f544ce7c8c.mp3"
+  },
+  "the scissors are green. one book is red, one book is yellow. the school bag is purple.": {
+    "id": "9d7bb7b5c9",
+    "text": "The scissors are green. One book is red, one book is yellow. The school bag is purple.",
+    "file": "audio/en/9d7bb7b5c9.mp3"
+  },
+  "there are nine scissors, eight pencil cases, ten books and eleven glue sticks.": {
+    "id": "77b47abbb8",
+    "text": "There are nine scissors, eight pencil cases, ten books and eleven glue sticks.",
+    "file": "audio/en/77b47abbb8.mp3"
+  },
+  "there is a brown ruler and two yellow pencils in the red school bag.": {
+    "id": "64e1e67d3f",
+    "text": "There is a brown ruler and two yellow pencils in the red school bag.",
+    "file": "audio/en/64e1e67d3f.mp3"
+  },
+  "there is a pink ruler in the yellow pencil case. the scissors are red. the pencils are blue and orange.": {
+    "id": "51b2d2c823",
+    "text": "There is a pink ruler in the yellow pencil case. The scissors are red. The pencils are blue and orange.",
+    "file": "audio/en/51b2d2c823.mp3"
+  },
+  "this child goes to school and learns there.": {
+    "id": "b0b5cb721b",
+    "text": "This child goes to school and learns there.",
+    "file": "audio/en/b0b5cb721b.mp3"
+  },
+  "this person teaches the class at school.": {
+    "id": "1892dda92b",
+    "text": "This person teaches the class at school.",
+    "file": "audio/en/1892dda92b.mp3"
+  },
+  "what do you like?": {
+    "id": "8bbd224567",
+    "text": "What do you like?",
+    "file": "audio/en/8bbd224567.mp3"
+  },
+  "what don't you like?": {
+    "id": "2c714f9b76",
+    "text": "What don't you like?",
+    "file": "audio/en/2c714f9b76.mp3"
+  },
+  "what's your favourite colour?": {
+    "id": "d1aa42014b",
+    "text": "What's your favourite colour?",
+    "file": "audio/en/d1aa42014b.mp3"
+  },
+  "what's your name?": {
+    "id": "b420c3086c",
+    "text": "What's your name?",
+    "file": "audio/en/b420c3086c.mp3"
+  },
+  "you can cut paper with them.": {
+    "id": "7a92e5c20b",
+    "text": "You can cut paper with them.",
+    "file": "audio/en/7a92e5c20b.mp3"
+  },
+  "you can rub out a mistake with it.": {
+    "id": "4eb7c8794c",
+    "text": "You can rub out a mistake with it.",
+    "file": "audio/en/4eb7c8794c.mp3"
+  },
+  "you can use it for drawing straight lines.": {
+    "id": "bd20674572",
+    "text": "You can use it for drawing straight lines.",
+    "file": "audio/en/bd20674572.mp3"
+  },
+  "you can write with it. (made of wood)": {
+    "id": "b83f8c91a0",
+    "text": "You can write with it. (Made of wood)",
+    "file": "audio/en/b83f8c91a0.mp3"
+  },
+  "you carry your sandwich and apple in it.": {
+    "id": "d6995d3da0",
+    "text": "You carry your sandwich and apple in it.",
+    "file": "audio/en/d6995d3da0.mp3"
+  },
+  "you drink water from it at school.": {
+    "id": "eb597d3f9b",
+    "text": "You drink water from it at school.",
+    "file": "audio/en/eb597d3f9b.mp3"
+  },
+  "you put your pencils, ruler and rubber inside it.": {
+    "id": "be91648e9b",
+    "text": "You put your pencils, ruler and rubber inside it.",
+    "file": "audio/en/be91648e9b.mp3"
+  },
+  "you put your worksheets neatly inside it.": {
+    "id": "a60fbcb94c",
+    "text": "You put your worksheets neatly inside it.",
+    "file": "audio/en/a60fbcb94c.mp3"
+  },
+  "you read stories or learn from it.": {
+    "id": "501dbd613e",
+    "text": "You read stories or learn from it.",
+    "file": "audio/en/501dbd613e.mp3"
+  },
+  "you use it when your pencil is blunt.": {
+    "id": "a10bf4d2ed",
+    "text": "You use it when your pencil is blunt.",
+    "file": "audio/en/a10bf4d2ed.mp3"
+  },
+  "ball": {
+    "id": "8bec040649",
+    "text": "ball",
+    "file": "audio/en/8bec040649.mp3"
+  },
+  "basketball": {
+    "id": "468ee5cbd5",
+    "text": "basketball",
+    "file": "audio/en/468ee5cbd5.mp3"
+  },
+  "black": {
+    "id": "466bc8cef3",
+    "text": "black",
+    "file": "audio/en/466bc8cef3.mp3"
+  },
+  "blue": {
+    "id": "4c9a82ce72",
+    "text": "blue",
+    "file": "audio/en/4c9a82ce72.mp3"
+  },
+  "book": {
+    "id": "e7e694c58c",
+    "text": "book",
+    "file": "audio/en/e7e694c58c.mp3"
+  },
+  "brown": {
+    "id": "9166eeff1e",
+    "text": "brown",
+    "file": "audio/en/9166eeff1e.mp3"
+  },
+  "burger": {
+    "id": "7a86b15480",
+    "text": "burger",
+    "file": "audio/en/7a86b15480.mp3"
+  },
+  "clown": {
+    "id": "6725c9e20e",
+    "text": "clown",
+    "file": "audio/en/6725c9e20e.mp3"
+  },
+  "coloured pencil": {
+    "id": "4c827144dc",
+    "text": "coloured pencil",
+    "file": "audio/en/4c827144dc.mp3"
+  },
+  "colours": {
+    "id": "16096b4321",
+    "text": "colours",
+    "file": "audio/en/16096b4321.mp3"
+  },
+  "computer": {
+    "id": "c60266a8ad",
+    "text": "computer",
+    "file": "audio/en/c60266a8ad.mp3"
+  },
+  "cowboy": {
+    "id": "2485101364",
+    "text": "cowboy",
+    "file": "audio/en/2485101364.mp3"
+  },
+  "cupcake": {
+    "id": "1e4ade52b3",
+    "text": "cupcake",
+    "file": "audio/en/1e4ade52b3.mp3"
+  },
+  "donut": {
+    "id": "d14abf1705",
+    "text": "donut",
+    "file": "audio/en/d14abf1705.mp3"
+  },
+  "eight": {
+    "id": "d479fa0ef9",
+    "text": "eight",
+    "file": "audio/en/d479fa0ef9.mp3"
+  },
+  "eighteen": {
+    "id": "70c6adb615",
+    "text": "eighteen",
+    "file": "audio/en/70c6adb615.mp3"
+  },
+  "eleven": {
+    "id": "cc5a0c5067",
+    "text": "eleven",
+    "file": "audio/en/cc5a0c5067.mp3"
+  },
+  "exercise book": {
+    "id": "db0854d97c",
+    "text": "exercise book",
+    "file": "audio/en/db0854d97c.mp3"
+  },
+  "felt tip": {
+    "id": "5ca5395217",
+    "text": "felt tip",
+    "file": "audio/en/5ca5395217.mp3"
+  },
+  "fifteen": {
+    "id": "5cf896e678",
+    "text": "fifteen",
+    "file": "audio/en/5cf896e678.mp3"
+  },
+  "film": {
+    "id": "ad363a9384",
+    "text": "film",
+    "file": "audio/en/ad363a9384.mp3"
+  },
+  "five": {
+    "id": "4db2c1df46",
+    "text": "five",
+    "file": "audio/en/4db2c1df46.mp3"
+  },
+  "folder": {
+    "id": "afffdd08d8",
+    "text": "folder",
+    "file": "audio/en/afffdd08d8.mp3"
+  },
+  "four": {
+    "id": "9f8f7eec5d",
+    "text": "four",
+    "file": "audio/en/9f8f7eec5d.mp3"
+  },
+  "fourteen": {
+    "id": "8a13a01d70",
+    "text": "fourteen",
+    "file": "audio/en/8a13a01d70.mp3"
+  },
+  "glue": {
+    "id": "bf135d1f23",
+    "text": "glue",
+    "file": "audio/en/bf135d1f23.mp3"
+  },
+  "glue stick": {
+    "id": "62b6f07405",
+    "text": "glue stick",
+    "file": "audio/en/62b6f07405.mp3"
+  },
+  "green": {
+    "id": "bc74f4f071",
+    "text": "green",
+    "file": "audio/en/bc74f4f071.mp3"
+  },
+  "grey": {
+    "id": "7d1f8f911d",
+    "text": "grey",
+    "file": "audio/en/7d1f8f911d.mp3"
+  },
+  "hamburger": {
+    "id": "0428d021a9",
+    "text": "hamburger",
+    "file": "audio/en/0428d021a9.mp3"
+  },
+  "hot dog": {
+    "id": "fe123c3796",
+    "text": "hot dog",
+    "file": "audio/en/fe123c3796.mp3"
+  },
+  "inline-skates": {
+    "id": "8ed9c7f36c",
+    "text": "inline-skates",
+    "file": "audio/en/8ed9c7f36c.mp3"
+  },
+  "inliner": {
+    "id": "323618d40d",
+    "text": "inliner",
+    "file": "audio/en/323618d40d.mp3"
+  },
+  "internet": {
+    "id": "4d0fb475b2",
+    "text": "internet",
+    "file": "audio/en/4d0fb475b2.mp3"
+  },
+  "ketchup": {
+    "id": "1c5f737b3f",
+    "text": "ketchup",
+    "file": "audio/en/1c5f737b3f.mp3"
+  },
+  "kiwi": {
+    "id": "0c58da9d57",
+    "text": "kiwi",
+    "file": "audio/en/0c58da9d57.mp3"
+  },
+  "lunch box": {
+    "id": "ca0a91bea3",
+    "text": "lunch box",
+    "file": "audio/en/ca0a91bea3.mp3"
+  },
+  "mountain bike": {
+    "id": "3f27a750d6",
+    "text": "mountain bike",
+    "file": "audio/en/3f27a750d6.mp3"
+  },
+  "muffin": {
+    "id": "6e0012c588",
+    "text": "muffin",
+    "file": "audio/en/6e0012c588.mp3"
+  },
+  "nine": {
+    "id": "b4ddce182e",
+    "text": "nine",
+    "file": "audio/en/b4ddce182e.mp3"
+  },
+  "nineteen": {
+    "id": "885c39aca0",
+    "text": "nineteen",
+    "file": "audio/en/885c39aca0.mp3"
+  },
+  "one": {
+    "id": "fe05bcdcdc",
+    "text": "one",
+    "file": "audio/en/fe05bcdcdc.mp3"
+  },
+  "orange": {
+    "id": "ef0ebbb772",
+    "text": "orange",
+    "file": "audio/en/ef0ebbb772.mp3"
+  },
+  "park": {
+    "id": "ce4151ff85",
+    "text": "park",
+    "file": "audio/en/ce4151ff85.mp3"
+  },
+  "party": {
+    "id": "84beb18831",
+    "text": "party",
+    "file": "audio/en/84beb18831.mp3"
+  },
+  "pen": {
+    "id": "31a841af7b",
+    "text": "pen",
+    "file": "audio/en/31a841af7b.mp3"
+  },
+  "pencil": {
+    "id": "d2fc512490",
+    "text": "pencil",
+    "file": "audio/en/d2fc512490.mp3"
+  },
+  "pencil case": {
+    "id": "5ee7ce920f",
+    "text": "pencil case",
+    "file": "audio/en/5ee7ce920f.mp3"
+  },
+  "pencil sharpener": {
+    "id": "7e64abd55f",
+    "text": "pencil sharpener",
+    "file": "audio/en/7e64abd55f.mp3"
+  },
+  "pink": {
+    "id": "b0f7f12833",
+    "text": "pink",
+    "file": "audio/en/b0f7f12833.mp3"
+  },
+  "popcorn": {
+    "id": "9299b2a61b",
+    "text": "popcorn",
+    "file": "audio/en/9299b2a61b.mp3"
+  },
+  "poster": {
+    "id": "b6d4f63bc7",
+    "text": "poster",
+    "file": "audio/en/b6d4f63bc7.mp3"
+  },
+  "pullover": {
+    "id": "62c51bcd9c",
+    "text": "pullover",
+    "file": "audio/en/62c51bcd9c.mp3"
+  },
+  "pupil": {
+    "id": "1fefe45d76",
+    "text": "pupil",
+    "file": "audio/en/1fefe45d76.mp3"
+  },
+  "purple": {
+    "id": "afaed75406",
+    "text": "purple",
+    "file": "audio/en/afaed75406.mp3"
+  },
+  "purple, yellow and green": {
+    "id": "c3e197de55",
+    "text": "purple, yellow and green",
+    "file": "audio/en/c3e197de55.mp3"
+  },
+  "red": {
+    "id": "78988010b8",
+    "text": "red",
+    "file": "audio/en/78988010b8.mp3"
+  },
+  "rubber": {
+    "id": "386a231f3d",
+    "text": "rubber",
+    "file": "audio/en/386a231f3d.mp3"
+  },
+  "ruler": {
+    "id": "5f55d09a51",
+    "text": "ruler",
+    "file": "audio/en/5f55d09a51.mp3"
+  },
+  "sandwich": {
+    "id": "579db7d667",
+    "text": "sandwich",
+    "file": "audio/en/579db7d667.mp3"
+  },
+  "school bag": {
+    "id": "15ce463228",
+    "text": "school bag",
+    "file": "audio/en/15ce463228.mp3"
+  },
+  "scissors": {
+    "id": "fb8e7c9203",
+    "text": "scissors",
+    "file": "audio/en/fb8e7c9203.mp3"
+  },
+  "seven": {
+    "id": "a00bbe560e",
+    "text": "seven",
+    "file": "audio/en/a00bbe560e.mp3"
+  },
+  "seventeen": {
+    "id": "c1777d8e84",
+    "text": "seventeen",
+    "file": "audio/en/c1777d8e84.mp3"
+  },
+  "shampoo": {
+    "id": "3906b34397",
+    "text": "shampoo",
+    "file": "audio/en/3906b34397.mp3"
+  },
+  "sharpener": {
+    "id": "58c8074b5c",
+    "text": "sharpener",
+    "file": "audio/en/58c8074b5c.mp3"
+  },
+  "six": {
+    "id": "bec9703f7a",
+    "text": "six",
+    "file": "audio/en/bec9703f7a.mp3"
+  },
+  "sixteen": {
+    "id": "c0d94d09a9",
+    "text": "sixteen",
+    "file": "audio/en/c0d94d09a9.mp3"
+  },
+  "skateboard": {
+    "id": "452d59957a",
+    "text": "skateboard",
+    "file": "audio/en/452d59957a.mp3"
+  },
+  "sticky tape": {
+    "id": "908a29819f",
+    "text": "sticky tape",
+    "file": "audio/en/908a29819f.mp3"
+  },
+  "tablet": {
+    "id": "6f4d3f36ea",
+    "text": "tablet",
+    "file": "audio/en/6f4d3f36ea.mp3"
+  },
+  "teacher": {
+    "id": "4a82cb6db5",
+    "text": "teacher",
+    "file": "audio/en/4a82cb6db5.mp3"
+  },
+  "teddy bear": {
+    "id": "da9f522041",
+    "text": "teddy bear",
+    "file": "audio/en/da9f522041.mp3"
+  },
+  "ten": {
+    "id": "dd35624491",
+    "text": "ten",
+    "file": "audio/en/dd35624491.mp3"
+  },
+  "tennis": {
+    "id": "9c881bdb6b",
+    "text": "tennis",
+    "file": "audio/en/9c881bdb6b.mp3"
+  },
+  "test": {
+    "id": "a94a8fe5cc",
+    "text": "test",
+    "file": "audio/en/a94a8fe5cc.mp3"
+  },
+  "thirteen": {
+    "id": "c24f5cff02",
+    "text": "thirteen",
+    "file": "audio/en/c24f5cff02.mp3"
+  },
+  "three": {
+    "id": "b802f38430",
+    "text": "three",
+    "file": "audio/en/b802f38430.mp3"
+  },
+  "toaster": {
+    "id": "7a55a88c6a",
+    "text": "toaster",
+    "file": "audio/en/7a55a88c6a.mp3"
+  },
+  "twelve": {
+    "id": "b521f9394f",
+    "text": "twelve",
+    "file": "audio/en/b521f9394f.mp3"
+  },
+  "twenty": {
+    "id": "fc955a19ae",
+    "text": "twenty",
+    "file": "audio/en/fc955a19ae.mp3"
+  },
+  "two": {
+    "id": "ad782ecdac",
+    "text": "two",
+    "file": "audio/en/ad782ecdac.mp3"
+  },
+  "water bottle": {
+    "id": "fcaf74cf64",
+    "text": "water bottle",
+    "file": "audio/en/fcaf74cf64.mp3"
+  },
+  "white": {
+    "id": "528cef87d0",
+    "text": "white",
+    "file": "audio/en/528cef87d0.mp3"
+  },
+  "winter": {
+    "id": "1ef41af417",
+    "text": "winter",
+    "file": "audio/en/1ef41af417.mp3"
+  },
+  "yellow": {
+    "id": "96de5543d1",
+    "text": "yellow",
+    "file": "audio/en/96de5543d1.mp3"
+  },
+  "yoga": {
+    "id": "6b3bebb6d4",
+    "text": "yoga",
+    "file": "audio/en/6b3bebb6d4.mp3"
+  },
+  "zero": {
+    "id": "aa8c413305",
+    "text": "zero",
+    "file": "audio/en/aa8c413305.mp3"
+  }
+}

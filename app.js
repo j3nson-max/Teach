@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v58';
+  const APP_VERSION = 'v59';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -4965,90 +4965,95 @@
       nextVocabCard();
     });
   }
-  function openVocabPrintExport() {
+  function openVocabPrintExport(initialMode) {
     if (!printSheet) return;
     const all = getCombinedVocabList();
     if (!all.length) return;
     const today = new Date().toLocaleDateString('de-DE');
 
-    const groupOrder = ['Farben', 'Zahlen', 'Anglizismen', 'Federmäppchen', 'Schultasche', 'Eigene'];
-    const groupMap = new Map();
-    all.forEach((item) => {
-      const label = item.categoryLabel || 'Sonstige';
-      if (!groupMap.has(label)) groupMap.set(label, []);
-      groupMap.get(label).push(item);
-    });
+    let printMode =
+      initialMode ||
+      (vocabState.cat === 'u2' || vocabState.cat === 'school' ? 'u2_cards' : 'all_table');
 
-    const orderedLabels = [
-      ...groupOrder.filter((l) => groupMap.has(l)),
-      ...[...groupMap.keys()].filter((l) => !groupOrder.includes(l))
-    ];
+    function buildAllTableBody() {
+      const groupOrder = ['Farben', 'Zahlen', 'Anglizismen', 'Federmäppchen', 'Schultasche', 'Eigene'];
+      const groupMap = new Map();
+      all.forEach((item) => {
+        const label = item.categoryLabel || 'Sonstige';
+        if (!groupMap.has(label)) groupMap.set(label, []);
+        groupMap.get(label).push(item);
+      });
+      const orderedLabels = [
+        ...groupOrder.filter((l) => groupMap.has(l)),
+        ...[...groupMap.keys()].filter((l) => !groupOrder.includes(l))
+      ];
+      const renderHalfTable = (rows) => `
+        <table class="print-vocab-table">
+          <thead>
+            <tr><th>Englisch</th><th>Deutsch</th><th class="print-vocab-chk">✓</th></tr>
+          </thead>
+          <tbody>
+            ${rows
+              .map(
+                (r) => `<tr>
+                  <td class="print-vocab-en">${escapeHtmlQa(r.en)}</td>
+                  <td class="print-vocab-de">${escapeHtmlQa(r.de)}</td>
+                  <td class="print-vocab-chk">☐</td>
+                </tr>`
+              )
+              .join('')}
+          </tbody>
+        </table>`;
+      return orderedLabels
+        .map((label) => {
+          const rows = groupMap.get(label) || [];
+          const unitTag = rows[0] && rows[0].unit === 'u1' ? 'Unit 1 · ' : rows[0] && rows[0].unit === 'u2' ? 'Unit 2 · ' : '';
+          const mid = Math.ceil(rows.length / 2);
+          const leftRows = rows.slice(0, mid);
+          const rightRows = rows.slice(mid);
+          const bodyHtml =
+            rightRows.length > 0
+              ? `<div class="print-vocab-grid">${renderHalfTable(leftRows)}${renderHalfTable(rightRows)}</div>`
+              : renderHalfTable(leftRows);
+          return `
+            <section class="print-vocab-section">
+              <h2 class="print-vocab-heading">${escapeHtmlQa(unitTag + label)} (${rows.length})</h2>
+              ${bodyHtml}
+            </section>`;
+        })
+        .join('');
+    }
 
-    const renderHalfTable = (rows) => `
-      <table class="print-vocab-table">
-        <thead>
-          <tr><th>Englisch</th><th>Deutsch</th><th class="print-vocab-chk">✓</th></tr>
-        </thead>
-        <tbody>
-          ${rows
-            .map(
-              (r) => `<tr>
-                <td class="print-vocab-en">${escapeHtmlQa(r.en)}</td>
-                <td class="print-vocab-de">${escapeHtmlQa(r.de)}</td>
-                <td class="print-vocab-chk">☐</td>
-              </tr>`
-            )
-            .join('')}
-        </tbody>
-      </table>`;
-
-    const sectionsHtml = orderedLabels
-      .map((label) => {
-        const rows = groupMap.get(label) || [];
-        const unitTag = rows[0] && rows[0].unit === 'u1' ? 'Unit 1 · ' : rows[0] && rows[0].unit === 'u2' ? 'Unit 2 · ' : '';
-        const mid = Math.ceil(rows.length / 2);
-        const leftRows = rows.slice(0, mid);
-        const rightRows = rows.slice(mid);
-        const bodyHtml =
-          rightRows.length > 0
-            ? `<div class="print-vocab-grid">${renderHalfTable(leftRows)}${renderHalfTable(rightRows)}</div>`
-            : renderHalfTable(leftRows);
-        return `
-          <section class="print-vocab-section">
-            <h2 class="print-vocab-heading">${escapeHtmlQa(unitTag + label)} (${rows.length})</h2>
-            ${bodyHtml}
-          </section>`;
-      })
-      .join('');
-
-    const isIosStandalone = Boolean(window.navigator && window.navigator.standalone);
-    const previewHint = isIosStandalone
-      ? 'Hinweis (iPhone Home-Bildschirm): Tippe auf „Teilen / Speichern“ → Drucken oder „In Dateien sichern“.'
-      : 'A4-Druckansicht: Alle englischen Vokabeln (EN → DE) nach Kategorien gruppiert – mit Abhak-Kästchen zum Lernen.';
-
-    printSheet.innerHTML = `
-      <div class="print-preview-bar" role="region" aria-label="Druckansicht Vokabelliste">
-        <div class="print-preview-actions">
-          <button type="button" id="print-vocab-back-btn" class="btn btn-quiet">← Zurück</button>
-          <button type="button" id="print-vocab-now-btn" class="btn btn-primary">🖨️ Drucken / PDF</button>
-          <button type="button" id="print-vocab-share-btn" class="btn btn-secondary">📤 Teilen / Speichern</button>
-        </div>
-        <div class="print-preview-hint">${previewHint}</div>
-      </div>
-      <div class="print-page">
-        <div class="print-header">
-          <div>
-            <h1>Englisch Klasse 3 — Vokabelliste (EN → DE)</h1>
-            <div class="print-subtitle">Flex &amp; Flory 3 · ${all.length} Vokabeln · Stand: ${today}</div>
-          </div>
-          <div class="print-meta">
-            <div>Name: _______________________</div>
-            <div>Datum: ${today}</div>
-          </div>
-        </div>
-        ${sectionsHtml}
-      </div>
-    `;
+    function buildUnit2CardsBody() {
+      const u2Items = all.filter((item) => item.unit === 'u2');
+      const groups = [
+        { label: 'Federmäppchen', title: '✏️ In my pencil case (Federmäppchen)' },
+        { label: 'Schultasche', title: '🎒 In my school bag (Schultasche)' }
+      ];
+      return groups
+        .map((g) => {
+          const rows = u2Items.filter((x) => x.categoryLabel === g.label);
+          if (!rows.length) return '';
+          return `
+            <section class="print-vocab-section">
+              <h2 class="print-vocab-heading">${g.title} (${rows.length})</h2>
+              <div class="print-vocab-card-grid">
+                ${rows
+                  .map(
+                    (r) => `
+                    <div class="print-vocab-card">
+                      <span class="print-vocab-card-chk" aria-hidden="true">☐</span>
+                      <div class="print-vocab-card-img">${r.visualHtml || ''}</div>
+                      <div class="print-vocab-card-en">${escapeHtmlQa(r.en)}</div>
+                      <div class="print-vocab-card-de">${escapeHtmlQa(r.de)}</div>
+                    </div>`
+                  )
+                  .join('')}
+              </div>
+            </section>`;
+        })
+        .join('');
+    }
 
     function exitVocabPrint() {
       document.body.classList.remove('print-preview-mode');
@@ -5059,12 +5064,18 @@
       const bar = clone.querySelector('.print-preview-bar');
       if (bar) bar.remove();
       const cssHref = new URL('styles.css', window.location.href).href;
-      const docHtml = `<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Englisch Vokabelliste EN-DE (${today})</title><link rel="stylesheet" href="${cssHref}"><style>body{background:#fff;margin:0;padding:12px;}.print-sheet{display:block!important;}</style></head><body><div class="print-sheet">${clone.innerHTML}</div></body></html>`;
-      const fileName = `Englisch-Vokabelliste-${today.replace(/\./g, '-')}.html`;
+      const isU2 = printMode === 'u2_cards';
+      const titleStr = isU2
+        ? `Englisch Unit 2 Bild-Vokabeln (${today})`
+        : `Englisch Vokabelliste EN-DE (${today})`;
+      const fileName = isU2
+        ? `Englisch-Unit2-Bildvokabeln-${today.replace(/\./g, '-')}.html`
+        : `Englisch-Vokabelliste-${today.replace(/\./g, '-')}.html`;
+      const docHtml = `<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${titleStr}</title><link rel="stylesheet" href="${cssHref}"><style>body{background:#fff;margin:0;padding:12px;}.print-sheet{display:block!important;}</style></head><body><div class="print-sheet">${clone.innerHTML}</div></body></html>`;
       try {
         const file = new File([docHtml], fileName, { type: 'text/html' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          navigator.share({ title: `Englisch Vokabelliste (${today})`, files: [file] }).catch(() => {});
+          navigator.share({ title: titleStr, files: [file] }).catch(() => {});
           return;
         }
       } catch (_) {}
@@ -5081,20 +5092,69 @@
       }, 1500);
     }
 
+    function renderPrintSheet() {
+      const isU2 = printMode === 'u2_cards';
+      const u2Count = all.filter((x) => x.unit === 'u2').length;
+      const isIosStandalone = Boolean(window.navigator && window.navigator.standalone);
+      const previewHint = isIosStandalone
+        ? 'Hinweis (iPhone Home-Bildschirm): Tippe auf „Teilen / Speichern“ → Drucken oder „In Dateien sichern“.'
+        : isU2
+          ? 'Kindgerechte A4-Bildkarten für Unit 2 (School things): Bild + Englisch → Deutsch mit Abhak-Kästchen.'
+          : 'A4-Druckansicht: Alle englischen Vokabeln (EN → DE) nach Kategorien gruppiert – mit Abhak-Kästchen.';
+
+      printSheet.innerHTML = `
+        <div class="print-preview-bar" role="region" aria-label="Druckansicht Vokabelliste">
+          <div class="print-preview-actions">
+            <button type="button" id="print-vocab-back-btn" class="btn btn-quiet">← Zurück</button>
+            <button type="button" id="print-vocab-now-btn" class="btn btn-primary">🖨️ Drucken / PDF</button>
+            <button type="button" id="print-vocab-share-btn" class="btn btn-secondary">📤 Teilen / Speichern</button>
+          </div>
+          <div class="print-vocab-mode-switch" role="radiogroup" aria-label="Druckvorlage wählen">
+            <button type="button" class="subfilter-btn${!isU2 ? ' is-active' : ''}" data-vprint-mode="all_table">Alle Vokabeln (${all.length})</button>
+            <button type="button" class="subfilter-btn${isU2 ? ' is-active' : ''}" data-vprint-mode="u2_cards">🖼️ Unit 2 Bild-Vokabeln (${u2Count})</button>
+          </div>
+          <div class="print-preview-hint">${previewHint}</div>
+        </div>
+        <div class="print-page">
+          <div class="print-header">
+            <div>
+              <h1>${isU2 ? 'Englisch Klasse 3 — Unit 2: Bild-Vokabeln (EN → DE)' : 'Englisch Klasse 3 — Vokabelliste (EN → DE)'}</h1>
+              <div class="print-subtitle">${isU2 ? `Flex & Flory 3 · School things · ${u2Count} Bild-Vokabeln` : `Flex & Flory 3 · ${all.length} Vokabeln`} · Stand: ${today}</div>
+            </div>
+            <div class="print-meta">
+              <div>Name: _______________________</div>
+              <div>Datum: ${today}</div>
+            </div>
+          </div>
+          ${isU2 ? buildUnit2CardsBody() : buildAllTableBody()}
+        </div>
+      `;
+
+      const backBtn = document.getElementById('print-vocab-back-btn');
+      const nowBtn = document.getElementById('print-vocab-now-btn');
+      const shareBtn = document.getElementById('print-vocab-share-btn');
+      if (backBtn) backBtn.addEventListener('click', exitVocabPrint);
+      if (nowBtn) nowBtn.addEventListener('click', () => window.print());
+      if (shareBtn) shareBtn.addEventListener('click', shareVocabPrintHtml);
+      printSheet.querySelectorAll('[data-vprint-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.vprintMode;
+          if (next && next !== printMode) {
+            printMode = next;
+            renderPrintSheet();
+          }
+        });
+      });
+    }
+
+    renderPrintSheet();
     document.body.classList.add('print-preview-mode');
     window.scrollTo({ top: 0, behavior: 'instant' });
-
-    const backBtn = document.getElementById('print-vocab-back-btn');
-    const nowBtn = document.getElementById('print-vocab-now-btn');
-    const shareBtn = document.getElementById('print-vocab-share-btn');
-    if (backBtn) backBtn.addEventListener('click', exitVocabPrint);
-    if (nowBtn) nowBtn.addEventListener('click', () => window.print());
-    if (shareBtn) shareBtn.addEventListener('click', shareVocabPrintHtml);
   }
 
   const vocabPrintBtn = document.getElementById('vocab-print-btn');
   if (vocabPrintBtn) {
-    vocabPrintBtn.addEventListener('click', openVocabPrintExport);
+    vocabPrintBtn.addEventListener('click', () => openVocabPrintExport());
   }
 
   const vocabNextBtn = document.getElementById('vocab-next-btn');

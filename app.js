@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v51';
+  const APP_VERSION = 'v52';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -297,6 +297,23 @@
     return unlockedMedal;
   }
 
+  function creditVocabSmileyPoint() {
+    if (!state.gamificationOn) return;
+    state.progress.cycleExam = (Number(state.progress.cycleExam) || 0) + 1;
+    if (getCycleTotal() >= SMILEY_GOAL) {
+      const nextEmoji = SMILEY_POOL[state.progress.smileys.length % SMILEY_POOL.length];
+      state.progress.smileys.push(nextEmoji);
+      state.progress.cycleTopics = {};
+      state.progress.cycleExam = 0;
+      saveProgress();
+      updateSmileyHeader();
+      showSmileyReward(nextEmoji, state.progress.smileys.length);
+      return;
+    }
+    saveProgress();
+    updateSmileyHeader();
+  }
+
   function addToReviewQueue(q) {
     const sid = getSubjectIdForTopic(q.topicId);
     const queue = getReviewQueueForSubject(sid);
@@ -386,6 +403,7 @@
     homeBtn: document.getElementById('home-btn'),
     topicGrid: document.getElementById('topic-grid'),
     startExamBtn: document.getElementById('start-exam-btn'),
+    startVocabBtn: document.getElementById('start-vocab-btn'),
     startWeakBtn: document.getElementById('start-weak-btn'),
     startReviewBtn: document.getElementById('start-review-btn'),
     backHomeBtn: document.getElementById('back-home-btn'),
@@ -408,7 +426,8 @@
     retryBtn: document.getElementById('retry-btn'),
     summaryHomeBtn: document.getElementById('summary-home-btn'),
     viewLive: document.getElementById('view-live'),
-    viewQa: document.getElementById('view-qa')
+    viewQa: document.getElementById('view-qa'),
+    viewVocab: document.getElementById('view-vocab')
   };
 
   /* ---------- Ansichts-Wechsel ---------- */
@@ -419,12 +438,13 @@
 
   function showView(name) {
     document.body.classList.toggle('live-view-active', name === 'live');
-    el.siteHeader.classList.toggle('hidden', name === 'practice' || name === 'live' || name === 'qa');
+    el.siteHeader.classList.toggle('hidden', name === 'practice' || name === 'live' || name === 'qa' || name === 'vocab');
     el.viewHome.classList.toggle('hidden', name !== 'home');
     el.viewPractice.classList.toggle('hidden', name !== 'practice');
     el.viewSummary.classList.toggle('hidden', name !== 'summary');
     if (el.viewLive) el.viewLive.classList.toggle('hidden', name !== 'live');
     if (el.viewQa) el.viewQa.classList.toggle('hidden', name !== 'qa');
+    if (el.viewVocab) el.viewVocab.classList.toggle('hidden', name !== 'vocab');
     if (name === 'home') broadcastLiveHome();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -890,6 +910,15 @@
         savedExam && savedExam.index > 0
           ? `Probearbeit fortsetzen (${savedExam.index + 1}/${savedExam.questions.length})`
           : `Probearbeit (${MatheData.TOPICS.length * 2} Aufgaben)`;
+    }
+    if (el.startVocabBtn) {
+      const isEn = activeSubj && activeSubj.id === 'englisch';
+      el.startVocabBtn.classList.toggle('hidden', !isEn);
+      if (isEn && typeof getVocabMasterySummary === 'function') {
+        const ms = getVocabMasterySummary();
+        el.startVocabBtn.textContent =
+          ms.total > 0 ? `🗂️ Vokabeltrainer (${ms.secure}/${ms.total} sicher)` : '🗂️ Vokabeltrainer';
+      }
     }
 
     // Smiley-Fortschritt & gesammelte Smileys
@@ -2998,6 +3027,7 @@
     renderParentStats();
     renderSubjectPicker();
     renderParentSmileys();
+    if (typeof renderParentCustomVocab === 'function') renderParentCustomVocab();
     populateEnglishVoicePicker();
     setActiveParentTab('settings');
     if (parentModal) {
@@ -4373,6 +4403,554 @@
           });
         })
         .catch(() => {});
+    });
+  }
+
+  /* ---------- Englisch Vokabeltrainer (Karteikarten · Auswählen · Schreiben · Lernboxen) ---------- */
+  const VOCAB_BOXES_KEY = 'teach_en_vocab_boxes_v1';
+  const CUSTOM_VOCAB_KEY = 'teach_en_custom_vocab_v1';
+
+  const vocabState = {
+    mode: 'flash',      // 'flash' | 'choice' | 'write'
+    dir: 'de_en',       // 'de_en' | 'en_de' | 'mix'
+    cat: 'all',         // 'all' | 'u1' | 'u2' | 'colours' | 'numbers' | 'anglicisms' | 'school' | 'custom'
+    onlyWeak: false,
+    currentItem: null,
+    currentDir: 'de_en',
+    lastId: null,
+    revealed: false,
+    answered: false
+  };
+
+  function loadVocabBoxes() {
+    try {
+      const raw = localStorage.getItem(VOCAB_BOXES_KEY);
+      if (raw) {
+        const obj = JSON.parse(raw);
+        if (obj && typeof obj === 'object') return obj;
+      }
+    } catch (_) {}
+    return {};
+  }
+
+  function saveVocabBoxes(boxes) {
+    try {
+      localStorage.setItem(VOCAB_BOXES_KEY, JSON.stringify(boxes || {}));
+    } catch (_) {}
+  }
+
+  function loadCustomVocab() {
+    try {
+      const raw = localStorage.getItem(CUSTOM_VOCAB_KEY);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr.filter((x) => x && x.en && x.de);
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  function saveCustomVocab(list) {
+    try {
+      localStorage.setItem(CUSTOM_VOCAB_KEY, JSON.stringify(list || []));
+    } catch (_) {}
+  }
+
+  function getCombinedVocabList() {
+    const enSubj = window.TeachSubjects && window.TeachSubjects.englisch;
+    const base = enSubj && typeof enSubj.getVocabList === 'function' ? enSubj.getVocabList() : [];
+    const custom = loadCustomVocab().map((c, idx) => ({
+      id: c.id || `cust_${idx}_${c.en.toLowerCase().replace(/\W+/g, '_')}`,
+      en: c.en,
+      de: c.de,
+      accept: [c.en],
+      deAccept: String(c.de).split('/').map((s) => s.trim()).filter(Boolean),
+      category: 'custom',
+      categoryLabel: 'Eigene',
+      unit: 'custom',
+      visualHtml: ''
+    }));
+    return base.concat(custom);
+  }
+
+  function getVocabMasterySummary() {
+    const all = getCombinedVocabList();
+    const boxes = loadVocabBoxes();
+    let secure = 0;
+    all.forEach((item) => {
+      if ((Number(boxes[item.id]) || 0) >= 3) secure += 1;
+    });
+    return { secure, total: all.length };
+  }
+
+  function getFilteredVocabPool() {
+    const all = getCombinedVocabList();
+    const boxes = loadVocabBoxes();
+    let pool = all.filter((item) => {
+      if (vocabState.cat === 'all') return true;
+      if (vocabState.cat === 'u1' || vocabState.cat === 'u2') return item.unit === vocabState.cat;
+      return item.category === vocabState.cat;
+    });
+    if (vocabState.onlyWeak) {
+      const weak = pool.filter((item) => (Number(boxes[item.id]) || 0) < 3);
+      if (weak.length > 0) pool = weak;
+    }
+    return pool;
+  }
+
+  function pickNextVocabItem(pool) {
+    if (!pool || pool.length === 0) return null;
+    if (pool.length === 1) return pool[0];
+    const boxes = loadVocabBoxes();
+    const candidates = pool.filter((x) => x.id !== vocabState.lastId);
+    const list = candidates.length > 0 ? candidates : pool;
+    // Leitner-Gewichtung: Box 1 (unsicher) > Box 0 (neu) > Box 2 (fast sicher) > Box 3 (sicher)
+    const weights = list.map((item) => {
+      const b = Number(boxes[item.id]) || 0;
+      if (b === 1) return 6;
+      if (b === 0) return 4;
+      if (b === 2) return 2;
+      return 1;
+    });
+    const totalW = weights.reduce((a, b) => a + b, 0);
+    let r = Math.random() * totalW;
+    for (let i = 0; i < list.length; i += 1) {
+      r -= weights[i];
+      if (r <= 0) return list[i];
+    }
+    return list[list.length - 1];
+  }
+
+  function updateVocabBox(id, ok) {
+    const boxes = loadVocabBoxes();
+    const cur = Number(boxes[id]) || 0;
+    boxes[id] = ok ? Math.min(3, cur + 1) : 1;
+    saveVocabBoxes(boxes);
+    renderVocabBoxBar();
+  }
+
+  function renderVocabBoxBar() {
+    const bar = document.getElementById('vocab-box-bar');
+    if (!bar) return;
+    const all = getCombinedVocabList().filter((item) => {
+      if (vocabState.cat === 'all') return true;
+      if (vocabState.cat === 'u1' || vocabState.cat === 'u2') return item.unit === vocabState.cat;
+      return item.category === vocabState.cat;
+    });
+    const boxes = loadVocabBoxes();
+    let nNew = 0;
+    let nLearn = 0;
+    let nSecure = 0;
+    all.forEach((item) => {
+      const b = Number(boxes[item.id]) || 0;
+      if (b === 0) nNew += 1;
+      else if (b >= 3) nSecure += 1;
+      else nLearn += 1;
+    });
+    bar.innerHTML = `
+      <div class="vocab-box-pill"><strong>${nNew}</strong><span>Neu</span></div>
+      <div class="vocab-box-pill is-practice"><strong>${nLearn}</strong><span>Üben (Box 1–2)</span></div>
+      <div class="vocab-box-pill is-secure"><strong>${nSecure}</strong><span>Sicher (Box 3)</span></div>
+    `;
+  }
+
+  function renderVocabFilterBars() {
+    const modeBar = document.getElementById('vocab-mode-bar');
+    const dirBar = document.getElementById('vocab-dir-bar');
+    const catBar = document.getElementById('vocab-cat-bar');
+    const weakBtn = document.getElementById('vocab-only-weak-btn');
+
+    if (weakBtn) {
+      weakBtn.classList.toggle('is-active', vocabState.onlyWeak);
+      weakBtn.textContent = vocabState.onlyWeak ? 'Nur unsichere ✓' : 'Alle Wörter';
+    }
+
+    if (modeBar) {
+      const modes = [
+        { id: 'flash', label: '🃏 Karteikarten' },
+        { id: 'choice', label: '☑️ Auswählen' },
+        { id: 'write', label: '⌨️ Schreiben' }
+      ];
+      modeBar.innerHTML = modes
+        .map((m) => `<button type="button" class="subfilter-chip${vocabState.mode === m.id ? ' is-active' : ''}" data-vmode="${m.id}">${m.label}</button>`)
+        .join('');
+    }
+
+    if (dirBar) {
+      const dirs = [
+        { id: 'de_en', label: 'DE → EN' },
+        { id: 'en_de', label: 'EN → DE' },
+        { id: 'mix', label: 'Gemischt' }
+      ];
+      dirBar.innerHTML = dirs
+        .map((d) => `<button type="button" class="subfilter-chip${vocabState.dir === d.id ? ' is-active' : ''}" data-vdir="${d.id}">${d.label}</button>`)
+        .join('');
+    }
+
+    if (catBar) {
+      const hasCustom = loadCustomVocab().length > 0;
+      if (!hasCustom && vocabState.cat === 'custom') vocabState.cat = 'all';
+      const cats = [
+        { id: 'all', label: 'Alle' },
+        { id: 'u1', label: 'Unit 1' },
+        { id: 'u2', label: 'Unit 2' },
+        { id: 'colours', label: 'Farben' },
+        { id: 'numbers', label: 'Zahlen' },
+        { id: 'anglicisms', label: 'Anglizismen' },
+        { id: 'school', label: 'Schulsachen' }
+      ];
+      if (hasCustom) cats.push({ id: 'custom', label: 'Eigene' });
+      catBar.innerHTML = cats
+        .map((c) => `<button type="button" class="subfilter-chip${vocabState.cat === c.id ? ' is-active' : ''}" data-vcat="${c.id}">${c.label}</button>`)
+        .join('');
+    }
+  }
+
+  function normVocabText(str) {
+    return String(str || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[’‘`´]/g, "'")
+      .replace(/\s*[.!?]+$/, '')
+      .replace(/\s+/g, ' ');
+  }
+
+  function renderVocabAudioBtn(enText) {
+    const safe = String(enText || '').replace(/"/g, '&quot;');
+    return `<button type="button" class="audio-play-btn" data-speech="${safe}" data-lang="en-GB" data-rate="0.60">🔊 Anhören</button>`;
+  }
+
+  function nextVocabCard() {
+    const pool = getFilteredVocabPool();
+    const item = pickNextVocabItem(pool);
+    vocabState.currentItem = item;
+    vocabState.lastId = item ? item.id : null;
+    vocabState.revealed = false;
+    vocabState.answered = false;
+    vocabState.currentDir =
+      vocabState.dir === 'mix'
+        ? (Math.random() < 0.5 ? 'de_en' : 'en_de')
+        : vocabState.dir;
+    renderVocabBoxBar();
+    renderVocabCard();
+  }
+
+  function renderVocabCard() {
+    const item = vocabState.currentItem;
+    const tagEl = document.getElementById('vocab-cat-tag');
+    const boxBadge = document.getElementById('vocab-box-badge');
+    const visEl = document.getElementById('vocab-visual');
+    const wordEl = document.getElementById('vocab-prompt-word');
+    const frontAudioEl = document.getElementById('vocab-front-audio');
+    const interactEl = document.getElementById('vocab-interact-area');
+    const fbEl = document.getElementById('vocab-feedback');
+    const actionRow = document.getElementById('vocab-action-row');
+    if (!interactEl || !wordEl) return;
+
+    if (fbEl) {
+      fbEl.className = 'feedback-banner hidden';
+      fbEl.innerHTML = '';
+    }
+    if (actionRow) actionRow.classList.add('hidden');
+
+    if (!item) {
+      if (tagEl) tagEl.textContent = 'Vokabeltrainer';
+      if (boxBadge) boxBadge.textContent = '';
+      if (visEl) visEl.innerHTML = '';
+      wordEl.textContent = 'Keine Vokabeln in dieser Auswahl.';
+      if (frontAudioEl) frontAudioEl.classList.add('hidden');
+      interactEl.innerHTML = '';
+      return;
+    }
+
+    const boxes = loadVocabBoxes();
+    const boxNum = Number(boxes[item.id]) || 0;
+    const isDeToEn = vocabState.currentDir === 'de_en';
+    const promptText = isDeToEn ? item.de : item.en;
+    const targetText = isDeToEn ? item.en : item.de;
+
+    if (tagEl) tagEl.textContent = `${item.categoryLabel} · ${isDeToEn ? 'DE → EN' : 'EN → DE'}`;
+    if (boxBadge) {
+      boxBadge.className = `vocab-box-badge box-${boxNum}`;
+      boxBadge.textContent = boxNum === 0 ? 'Neu' : boxNum >= 3 ? 'Box 3 · Sicher' : `Box ${boxNum}`;
+    }
+
+    // Bei DE -> EN zeigen wir das Bild/Farbe/Zahl direkt mit; bei EN -> DE erst nach dem Aufdecken/Prüfen, damit das Bild nicht spoilert!
+    if (visEl) {
+      visEl.innerHTML = isDeToEn ? (item.visualHtml || '') : '';
+    }
+    wordEl.textContent = promptText;
+
+    if (frontAudioEl) {
+      if (!isDeToEn) {
+        frontAudioEl.innerHTML = renderVocabAudioBtn(item.en);
+        frontAudioEl.classList.remove('hidden');
+      } else {
+        frontAudioEl.innerHTML = '';
+        frontAudioEl.classList.add('hidden');
+      }
+    }
+
+    if (vocabState.mode === 'flash') {
+      if (!vocabState.revealed) {
+        interactEl.innerHTML = `
+          <button type="button" id="vocab-flip-btn" class="btn btn-primary vocab-flash-flip-btn">
+            Antwort aufdecken
+          </button>
+        `;
+      } else {
+        if (visEl && !isDeToEn && item.visualHtml) visEl.innerHTML = item.visualHtml;
+        interactEl.innerHTML = `
+          <div class="vocab-reveal-box">
+            <span class="vocab-reveal-label">${isDeToEn ? 'Englisch' : 'Deutsch'}</span>
+            <div class="vocab-reveal-word">${escapeHtmlQa(targetText)}</div>
+            <div>${renderVocabAudioBtn(item.en)}</div>
+          </div>
+          <div class="vocab-flash-actions">
+            <button type="button" class="btn btn-secondary" data-vflash="again">🔁 Nochmal üben</button>
+            <button type="button" class="btn btn-primary" data-vflash="know">✓ Gewusst</button>
+          </div>
+        `;
+      }
+      return;
+    }
+
+    if (vocabState.mode === 'choice') {
+      const all = getCombinedVocabList();
+      const sameCat = all.filter((x) => x.id !== item.id && x.category === item.category);
+      const otherCat = all.filter((x) => x.id !== item.id && x.category !== item.category);
+      const pickDistractors = (src, need, used) => {
+        const out = [];
+        const copy = src.slice().sort(() => Math.random() - 0.5);
+        for (let i = 0; i < copy.length && out.length < need; i += 1) {
+          const val = isDeToEn ? copy[i].en : copy[i].de;
+          if (!used.has(val.toLowerCase())) {
+            used.add(val.toLowerCase());
+            out.push(val);
+          }
+        }
+        return out;
+      };
+      const used = new Set([targetText.toLowerCase()]);
+      const dist = pickDistractors(sameCat, 3, used);
+      if (dist.length < 3) {
+        dist.push(...pickDistractors(otherCat, 3 - dist.length, used));
+      }
+      const choices = [targetText, ...dist].sort(() => Math.random() - 0.5);
+      interactEl.innerHTML = `
+        <div class="choice-grid">
+          ${choices.map((c) => `<button type="button" class="choice-btn" data-vchoice="${escapeHtmlQa(c)}">${escapeHtmlQa(c)}</button>`).join('')}
+        </div>
+      `;
+      return;
+    }
+
+    // Write mode
+    interactEl.innerHTML = `
+      <div class="vocab-write-row">
+        <input type="text" id="vocab-write-input" class="num-input vocab-write-input" placeholder="${isDeToEn ? 'Englisches Wort eingeben …' : 'Deutsches Wort eingeben …'}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        <button type="button" id="vocab-write-check-btn" class="btn btn-primary">Prüfen</button>
+      </div>
+    `;
+    const inp = document.getElementById('vocab-write-input');
+    if (inp && !isTouchViewport()) inp.focus();
+  }
+
+  function finishVocabQuizAnswer(isCorrect, targetText, item) {
+    vocabState.answered = true;
+    const visEl = document.getElementById('vocab-visual');
+    const fbEl = document.getElementById('vocab-feedback');
+    const actionRow = document.getElementById('vocab-action-row');
+    if (visEl && vocabState.currentDir === 'en_de' && item.visualHtml) {
+      visEl.innerHTML = item.visualHtml;
+    }
+    updateVocabBox(item.id, isCorrect);
+    playTone(isCorrect);
+    if (isCorrect) creditVocabSmileyPoint();
+
+    const audioHtml = `<div class="feedback-audio-row">${renderVocabAudioBtn(item.en)}</div>`;
+    if (fbEl) {
+      fbEl.className = `feedback-banner ${isCorrect ? 'success' : 'error'}`;
+      if (isCorrect) {
+        fbEl.innerHTML = `<strong>★ Super gewusst!</strong> ${escapeHtmlQa(item.en)} = ${escapeHtmlQa(item.de)}${audioHtml}`;
+      } else {
+        fbEl.innerHTML = `<div class="feedback-solution-box"><span class="feedback-solution-label">✓ Richtige Antwort</span><div class="feedback-solution-value">${escapeHtmlQa(targetText)}</div></div><div class="feedback-explain">${escapeHtmlQa(item.en)} = ${escapeHtmlQa(item.de)}</div>${audioHtml}`;
+      }
+    }
+    if (actionRow) actionRow.classList.remove('hidden');
+  }
+
+  function checkVocabWrite() {
+    if (vocabState.answered || !vocabState.currentItem) return;
+    const inp = document.getElementById('vocab-write-input');
+    const btn = document.getElementById('vocab-write-check-btn');
+    if (!inp) return;
+    const raw = normVocabText(inp.value);
+    if (!raw) {
+      inp.focus();
+      return;
+    }
+    const item = vocabState.currentItem;
+    const isDeToEn = vocabState.currentDir === 'de_en';
+    const targetText = isDeToEn ? item.en : item.de;
+    const accepted = isDeToEn
+      ? (item.accept && item.accept.length > 0 ? item.accept : [item.en])
+      : (item.deAccept && item.deAccept.length > 0 ? item.deAccept : [item.de]);
+    const isCorrect = accepted.some((a) => normVocabText(a) === raw);
+    inp.disabled = true;
+    inp.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
+    if (btn) btn.disabled = true;
+    finishVocabQuizAnswer(isCorrect, targetText, item);
+  }
+
+  function openVocabTrainer() {
+    renderVocabFilterBars();
+    nextVocabCard();
+    showView('vocab');
+  }
+
+  function renderParentCustomVocab() {
+    const listEl = document.getElementById('parent-vocab-list');
+    if (!listEl) return;
+    const list = loadCustomVocab();
+    if (list.length === 0) {
+      listEl.innerHTML = '<div style="font-size:0.82rem;color:var(--ink-faint);">Noch keine eigenen Vokabeln eingetragen.</div>';
+      return;
+    }
+    listEl.innerHTML = list
+      .map((item, idx) => `
+        <div class="parent-vocab-item">
+          <div><strong>${escapeHtmlQa(item.en)}</strong> <span>– ${escapeHtmlQa(item.de)}</span></div>
+          <button type="button" class="quick-sync-chip-del" data-del-cvocab="${idx}" aria-label="Entfernen" title="Entfernen">×</button>
+        </div>
+      `)
+      .join('');
+  }
+
+  if (el.startVocabBtn) {
+    el.startVocabBtn.addEventListener('click', openVocabTrainer);
+  }
+  const vocabBackBtn = document.getElementById('vocab-back-btn');
+  if (vocabBackBtn) {
+    vocabBackBtn.addEventListener('click', () => {
+      renderHome();
+      showView('home');
+    });
+  }
+  const vocabOnlyWeakBtn = document.getElementById('vocab-only-weak-btn');
+  if (vocabOnlyWeakBtn) {
+    vocabOnlyWeakBtn.addEventListener('click', () => {
+      vocabState.onlyWeak = !vocabState.onlyWeak;
+      renderVocabFilterBars();
+      nextVocabCard();
+    });
+  }
+  const vocabNextBtn = document.getElementById('vocab-next-btn');
+  if (vocabNextBtn) vocabNextBtn.addEventListener('click', nextVocabCard);
+
+  const vocabViewEl = document.getElementById('view-vocab');
+  if (vocabViewEl) {
+    vocabViewEl.addEventListener('click', (e) => {
+      const mBtn = e.target.closest('[data-vmode]');
+      if (mBtn) {
+        vocabState.mode = mBtn.dataset.vmode;
+        renderVocabFilterBars();
+        nextVocabCard();
+        return;
+      }
+      const dBtn = e.target.closest('[data-vdir]');
+      if (dBtn) {
+        vocabState.dir = dBtn.dataset.vdir;
+        renderVocabFilterBars();
+        nextVocabCard();
+        return;
+      }
+      const cBtn = e.target.closest('[data-vcat]');
+      if (cBtn) {
+        vocabState.cat = cBtn.dataset.vcat;
+        renderVocabFilterBars();
+        nextVocabCard();
+        return;
+      }
+      if (e.target.closest('#vocab-flip-btn')) {
+        vocabState.revealed = true;
+        renderVocabCard();
+        return;
+      }
+      const flBtn = e.target.closest('[data-vflash]');
+      if (flBtn && vocabState.currentItem) {
+        const ok = flBtn.dataset.vflash === 'know';
+        playTone(ok);
+        updateVocabBox(vocabState.currentItem.id, ok);
+        nextVocabCard();
+        return;
+      }
+      const chBtn = e.target.closest('[data-vchoice]');
+      if (chBtn && !vocabState.answered && vocabState.currentItem) {
+        const item = vocabState.currentItem;
+        const targetText = vocabState.currentDir === 'de_en' ? item.en : item.de;
+        const picked = chBtn.dataset.vchoice;
+        const isCorrect = picked === targetText;
+        vocabViewEl.querySelectorAll('[data-vchoice]').forEach((b) => {
+          b.disabled = true;
+          if (b.dataset.vchoice === targetText) b.classList.add('is-correct');
+          else if (b === chBtn && !isCorrect) b.classList.add('is-wrong');
+        });
+        finishVocabQuizAnswer(isCorrect, targetText, item);
+        return;
+      }
+      if (e.target.closest('#vocab-write-check-btn')) {
+        checkVocabWrite();
+      }
+    });
+    vocabViewEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target && e.target.id === 'vocab-write-input') {
+        e.preventDefault();
+        checkVocabWrite();
+      }
+    });
+  }
+
+  const parentVocabAddBtn = document.getElementById('parent-vocab-add-btn');
+  const parentVocabEn = document.getElementById('parent-vocab-en');
+  const parentVocabDe = document.getElementById('parent-vocab-de');
+  const parentVocabList = document.getElementById('parent-vocab-list');
+
+  function addParentCustomVocab() {
+    if (!parentVocabEn || !parentVocabDe) return;
+    const enVal = parentVocabEn.value.trim();
+    const deVal = parentVocabDe.value.trim();
+    if (!enVal || !deVal) return;
+    const list = loadCustomVocab();
+    list.unshift({ id: `cust_${Date.now()}`, en: enVal, de: deVal });
+    saveCustomVocab(list);
+    parentVocabEn.value = '';
+    parentVocabDe.value = '';
+    renderParentCustomVocab();
+    renderHome();
+  }
+
+  if (parentVocabAddBtn) parentVocabAddBtn.addEventListener('click', addParentCustomVocab);
+  if (parentVocabDe) {
+    parentVocabDe.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addParentCustomVocab();
+      }
+    });
+  }
+  if (parentVocabList) {
+    parentVocabList.addEventListener('click', (e) => {
+      const del = e.target.closest('[data-del-cvocab]');
+      if (!del) return;
+      const idx = Number(del.dataset.delCvocab);
+      const list = loadCustomVocab();
+      if (idx >= 0 && idx < list.length) {
+        list.splice(idx, 1);
+        saveCustomVocab(list);
+        renderParentCustomVocab();
+        renderHome();
+      }
     });
   }
 

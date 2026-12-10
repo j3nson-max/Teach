@@ -1822,6 +1822,110 @@ body.car-mode .question-ref {
   word-break: break-all;
 }
 
+.quick-sync-history {
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.quick-sync-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+  margin-bottom: 0.4rem;
+}
+
+.quick-sync-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.quick-sync-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: var(--bg-soft);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  padding: 0.2rem 0.3rem 0.2rem 0.7rem;
+  transition: border-color var(--ease), background var(--ease);
+}
+
+.quick-sync-chip:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.quick-sync-chip-go {
+  background: none;
+  border: none;
+  padding: 0.15rem 0.2rem 0.15rem 0;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.quick-sync-chip:hover .quick-sync-chip-go {
+  color: var(--accent);
+}
+
+.quick-sync-chip-del {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--ink-faint);
+  font-size: 0.95rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.quick-sync-chip-del:hover {
+  background: var(--err-bg);
+  color: var(--err);
+}
+
+.quick-sync-manual {
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.quick-sync-manual-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.quick-sync-code-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 1rem !important;
+  padding: 0.55rem 0.75rem !important;
+  text-align: center;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.quick-sync-err {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--err);
+}
+
+.quick-sync-new-btn {
+  width: 100%;
+  margin-top: 0.65rem;
+}
+
 .sync-join-row {
   display: flex;
   gap: 0.55rem;

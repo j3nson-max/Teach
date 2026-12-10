@@ -78,7 +78,7 @@
 
       <p id="section-label" class="section-label">Themen · max. 5 Punkte pro Thema</p>
       <div id="topic-grid" class="topic-grid"></div>
-      <div class="app-version" aria-label="App-Version">Version v50</div>
+      <div class="app-version" aria-label="App-Version">Version v51</div>
     </section>
 
     <!-- ================= FOKUS-MODUS (ÜBUNG / PROBEARBEIT) ================= -->
@@ -192,7 +192,7 @@
         </div>
       </article>
       <p id="live-ref" class="question-ref"></p>
-      <div class="app-version" aria-label="App-Version">Version v50</div>
+      <div class="app-version" aria-label="App-Version">Version v51</div>
     </section>
 
     <!-- ================= ELTERN-PRÜFANSICHT (ALLE AUFGABENTYPEN) ================= -->
@@ -380,7 +380,7 @@
       <div class="modal-actions" style="margin-top:1rem;">
         <button type="button" id="parent-cancel-btn" class="btn btn-quiet">Schließen</button>
       </div>
-      <div class="app-version" style="margin-top:0.65rem;" aria-label="App-Version">Version v50</div>
+      <div class="app-version" style="margin-top:0.65rem;" aria-label="App-Version">Version v51</div>
     </div>
   </div>
 
@@ -395,6 +395,24 @@
       <div id="quick-sync-off">
         <button type="button" id="quick-sync-start-btn" class="btn btn-primary" style="width:100%;">
           Live-Teilen starten
+        </button>
+
+        <div id="quick-sync-history-wrap" class="quick-sync-history hidden">
+          <div class="quick-sync-label">Letzte Sessions (1-Klick)</div>
+          <div id="quick-sync-history-list" class="quick-sync-chips"></div>
+        </div>
+
+        <div class="quick-sync-manual">
+          <label for="quick-sync-code-input" class="quick-sync-label">Bestehenden Code nutzen</label>
+          <div class="quick-sync-manual-row">
+            <input type="text" id="quick-sync-code-input" class="num-input quick-sync-code-input" placeholder="z. B. 482-915" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" />
+            <button type="button" id="quick-sync-use-btn" class="btn btn-secondary">Starten</button>
+          </div>
+          <p id="quick-sync-code-err" class="quick-sync-err hidden" role="alert"></p>
+        </div>
+
+        <button type="button" id="quick-sync-new-btn" class="btn btn-quiet quick-sync-new-btn hidden">
+          Mit neuem Code starten
         </button>
       </div>
 

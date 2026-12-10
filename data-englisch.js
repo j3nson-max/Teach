@@ -824,7 +824,7 @@
 
   function audioButtonHtml(text, label) {
     const safe = String(text).replace(/"/g, '&quot;');
-    return `<span class="audio-btn-group"><button type="button" class="audio-play-btn" data-speech="${safe}" data-lang="en-GB" data-rate="0.78">🔊 ${label || 'Anhören'}</button><button type="button" class="audio-play-btn audio-slow-btn" data-speech="${safe}" data-lang="en-GB" data-rate="0.60" title="Extra langsam anhören">🐢 Langsam</button></span>`;
+    return `<button type="button" class="audio-play-btn" data-speech="${safe}" data-lang="en-GB" data-rate="0.60">🔊 ${label || 'Anhören'}</button>`;
   }
 
   function swatchHtml(hex, border) {
@@ -1072,7 +1072,7 @@
       topicId: 'en1_listen',
       tag: 'Listen and write the number',
       prompt: 'Listen and write the number! – Höre zu und tippe die Zahl (0–20) ein.',
-      hint: `Tippe noch einmal auf „Zahl anhören“ oder „Langsam“. Achte genau auf den Unterschied z. B. bei twelve (12) / thirteen (13) oder two (2) / three (3).`,
+      hint: `Tippe noch einmal auf „Zahl anhören“. Achte genau auf den Unterschied z. B. bei twelve (12) / thirteen (13) oder two (2) / three (3).`,
       visualHtml: `<div style="text-align:center;margin:0.5rem 0;">${audioButtonHtml(item.en, 'Zahl anhören')}</div>`,
       speechText: item.en,
       speechLang: 'en-GB',

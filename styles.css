@@ -3972,7 +3972,8 @@ body.no-gamification #practice-streak {
   margin-bottom: 0.85rem;
 }
 
-.vocab-filters .subfilter-bar {
+.vocab-filters .topic-subfilter-bar {
+  margin-top: 0;
   margin-bottom: 0;
 }
 

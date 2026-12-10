@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v37';
+  const APP_VERSION = 'v38';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -741,39 +741,102 @@
     });
   }
 
+  let enAudioManifest = null;
+  let activeAudioEl = null;
+
+  function loadEnAudioManifest() {
+    if (typeof fetch !== 'function') return;
+    fetch('./audio/en/manifest.json', { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && typeof data === 'object') enAudioManifest = data;
+      })
+      .catch(() => {});
+  }
+  loadEnAudioManifest();
+
+  function stopActiveAudio() {
+    if (activeAudioEl) {
+      try {
+        activeAudioEl.pause();
+        activeAudioEl.currentTime = 0;
+      } catch (_) {}
+      activeAudioEl = null;
+    }
+  }
+
   function speakText(text, lang, rate, triggerBtn) {
-    if (!text || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    if (!text || typeof window === 'undefined') return;
     try {
       if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
-      window.speechSynthesis.cancel();
+      stopActiveAudio();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       document.querySelectorAll('.audio-play-btn.is-speaking').forEach((b) => b.classList.remove('is-speaking'));
+
       const targetLang = lang || 'de-DE';
       const isEn = String(targetLang).toLowerCase().startsWith('en');
       const finalRate = typeof rate === 'number' && !Number.isNaN(rate) ? rate : (isEn ? 0.78 : 0.9);
-      speakTimer = setTimeout(() => {
-        speakTimer = null;
-        try {
-          const u = new SpeechSynthesisUtterance(String(text));
-          const voice = pickBestVoice(targetLang);
-          if (voice) {
-            u.voice = voice;
-            u.lang = voice.lang || targetLang;
-          } else {
-            u.lang = targetLang;
+
+      // Für Englisch zuerst echte menschliche Neural-MP3-Datei abspielen (klingt auch im Amazon Silk Browser natürlich!)
+      if (isEn && enAudioManifest) {
+        const key = String(text).toLowerCase().trim().replace(/\s+/g, ' ');
+        const entry = enAudioManifest[key];
+        if (entry && entry.file) {
+          const audio = new Audio(`./${entry.file}`);
+          audio.playbackRate = finalRate < 0.7 ? 0.78 : 1.0;
+          if ('preservesPitch' in audio) audio.preservesPitch = true;
+          if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = true;
+          activeAudioEl = audio;
+          if (triggerBtn) triggerBtn.classList.add('is-speaking');
+          const cleanup = () => {
+            if (activeAudioEl === audio) activeAudioEl = null;
+            if (triggerBtn) triggerBtn.classList.remove('is-speaking');
+          };
+          audio.onended = cleanup;
+          audio.onerror = () => {
+            cleanup();
+            speakViaSpeechSynthesis(text, targetLang, finalRate, triggerBtn);
+          };
+          const p = audio.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+              cleanup();
+              speakViaSpeechSynthesis(text, targetLang, finalRate, triggerBtn);
+            });
           }
-          u.rate = finalRate;
-          u.pitch = 1.0;
-          u.volume = 1.0;
-          if (triggerBtn) {
-            triggerBtn.classList.add('is-speaking');
-            const clearCls = () => triggerBtn.classList.remove('is-speaking');
-            u.onend = clearCls;
-            u.onerror = clearCls;
-          }
-          window.speechSynthesis.speak(u);
-        } catch (_) {}
-      }, 45);
+          return;
+        }
+      }
+
+      speakViaSpeechSynthesis(text, targetLang, finalRate, triggerBtn);
     } catch (_) {}
+  }
+
+  function speakViaSpeechSynthesis(text, targetLang, finalRate, triggerBtn) {
+    if (!('speechSynthesis' in window)) return;
+    speakTimer = setTimeout(() => {
+      speakTimer = null;
+      try {
+        const u = new SpeechSynthesisUtterance(String(text));
+        const voice = pickBestVoice(targetLang);
+        if (voice) {
+          u.voice = voice;
+          u.lang = voice.lang || targetLang;
+        } else {
+          u.lang = targetLang;
+        }
+        u.rate = finalRate;
+        u.pitch = 1.0;
+        u.volume = 1.0;
+        if (triggerBtn) {
+          triggerBtn.classList.add('is-speaking');
+          const clearCls = () => triggerBtn.classList.remove('is-speaking');
+          u.onend = clearCls;
+          u.onerror = clearCls;
+        }
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }, 45);
   }
 
   function handleAudioBtnClick(e) {

@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v28';
+  const APP_VERSION = 'v29';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -2445,11 +2445,84 @@
     }
   }
 
+  const parentSmileyDesc = document.getElementById('parent-smiley-desc');
+  const parentSmileyShelf = document.getElementById('parent-smiley-shelf');
+  const parentSmileyActions = document.getElementById('parent-smiley-actions');
+  const parentRedeemOneBtn = document.getElementById('parent-redeem-one-btn');
+  const parentRedeemAllBtn = document.getElementById('parent-redeem-all-btn');
+
+  function renderParentSmileys() {
+    if (!parentSmileyShelf) return;
+    const list = Array.isArray(state.progress.smileys) ? state.progress.smileys : [];
+    const count = list.length;
+    if (parentSmileyDesc) {
+      parentSmileyDesc.textContent =
+        count === 0
+          ? 'Aktuell sind keine Smileys zum Einlösen vorhanden. Lernstand & der 20er-Zähler bleiben beim Einlösen immer unberührt.'
+          : `Aktuell ${count} ${count === 1 ? 'Smiley' : 'Smileys'} gesammelt – tippe einen Smiley an oder nutze die Buttons zum Einlösen (Lernstand & 20er-Zähler bleiben unberührt).`;
+    }
+    if (parentSmileyActions) {
+      parentSmileyActions.classList.toggle('hidden', count === 0);
+    }
+    if (parentRedeemAllBtn) {
+      parentRedeemAllBtn.textContent = count > 1 ? `Alle einlösen (${count})` : 'Alle einlösen';
+    }
+    if (count === 0) {
+      parentSmileyShelf.innerHTML = '';
+      parentSmileyShelf.classList.add('hidden');
+      return;
+    }
+    parentSmileyShelf.classList.remove('hidden');
+    parentSmileyShelf.innerHTML = list
+      .map(
+        (emoji, idx) =>
+          `<button type="button" class="parent-smiley-chip" data-smiley-idx="${idx}" title="Smiley einlösen / entfernen" aria-label="Smiley ${idx + 1} einlösen">${emoji}<span class="parent-smiley-x" aria-hidden="true">×</span></button>`
+      )
+      .join('');
+    parentSmileyShelf.querySelectorAll('.parent-smiley-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.smileyIdx);
+        if (!Array.isArray(state.progress.smileys) || idx < 0 || idx >= state.progress.smileys.length) return;
+        state.progress.smileys.splice(idx, 1);
+        saveProgress();
+        updateSmileyHeader();
+        renderHome();
+        renderParentStats();
+        renderParentSmileys();
+      });
+    });
+  }
+
+  if (parentRedeemOneBtn) {
+    parentRedeemOneBtn.addEventListener('click', () => {
+      if (!Array.isArray(state.progress.smileys) || state.progress.smileys.length === 0) return;
+      state.progress.smileys.pop();
+      saveProgress();
+      updateSmileyHeader();
+      renderHome();
+      renderParentStats();
+      renderParentSmileys();
+    });
+  }
+
+  if (parentRedeemAllBtn) {
+    parentRedeemAllBtn.addEventListener('click', () => {
+      if (!Array.isArray(state.progress.smileys) || state.progress.smileys.length === 0) return;
+      state.progress.smileys = [];
+      saveProgress();
+      updateSmileyHeader();
+      renderHome();
+      renderParentStats();
+      renderParentSmileys();
+    });
+  }
+
   let savedScrollBeforeParent = 0;
 
   function openParentModal() {
     renderParentStats();
     renderSubjectPicker();
+    renderParentSmileys();
     setActiveParentTab('settings');
     if (parentModal) {
       savedScrollBeforeParent = window.scrollY || 0;

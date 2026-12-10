@@ -3895,3 +3895,260 @@ body.no-gamification #practice-streak {
 .audio-play-btn:active {
   transform: scale(0.97);
 }
+
+/* ==========================================================================
+   Englisch Vokabeltrainer (Karteikarten + Auswählen + Schreiben + Lernboxen)
+   ========================================================================== */
+
+.btn-vocab {
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.btn-vocab:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.vocab-topbar-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: center;
+  flex: 1;
+}
+
+.vocab-weak-toggle.is-active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.vocab-box-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-bottom: 0.7rem;
+}
+
+.vocab-box-pill {
+  background: var(--bg-card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.55rem;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+
+.vocab-box-pill strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.vocab-box-pill span {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.vocab-box-pill.is-secure strong {
+  color: var(--ok);
+}
+
+.vocab-box-pill.is-practice strong {
+  color: var(--accent);
+}
+
+.vocab-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+}
+
+.vocab-filters .subfilter-bar {
+  margin-bottom: 0;
+}
+
+.vocab-card {
+  text-align: center;
+}
+
+.vocab-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.vocab-box-badge {
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-soft);
+  color: var(--ink-soft);
+}
+
+.vocab-box-badge.box-3 {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.vocab-box-badge.box-1 {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+
+.vocab-box-badge.box-2 {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.vocab-visual {
+  min-height: 10px;
+  margin: 0.35rem 0 0.55rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.vocab-word {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 5vw, 2.05rem);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+  margin: 0.25rem 0 0.45rem;
+  word-break: break-word;
+}
+
+.vocab-audio-row {
+  margin-bottom: 0.75rem;
+}
+
+.vocab-interact-area {
+  margin-top: 0.85rem;
+}
+
+.vocab-reveal-box {
+  background: var(--ok-bg);
+  border: 2px solid var(--ok-border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.85rem;
+  animation: fadeUp 160ms ease;
+}
+
+.vocab-reveal-label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ok);
+  margin-bottom: 0.2rem;
+}
+
+.vocab-reveal-word {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 5vw, 2rem);
+  font-weight: 700;
+  color: #0f5132;
+  margin-bottom: 0.45rem;
+  word-break: break-word;
+}
+
+.vocab-flash-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.vocab-flash-flip-btn {
+  width: 100%;
+  padding: 0.9rem 1.2rem;
+  font-size: 1.05rem;
+}
+
+.vocab-write-row {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+  justify-content: center;
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+.vocab-write-input {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: 1.15rem !important;
+  padding: 0.7rem 0.9rem !important;
+}
+
+.vocab-action-row {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.parent-vocab-row {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  margin-bottom: 0.55rem;
+}
+
+.parent-vocab-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem !important;
+  padding: 0.48rem 0.65rem !important;
+  text-align: left !important;
+}
+
+.parent-vocab-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-height: 170px;
+  overflow-y: auto;
+}
+
+.parent-vocab-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: var(--bg-soft);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.6rem;
+  font-size: 0.88rem;
+}
+
+.parent-vocab-item strong {
+  color: var(--ink);
+}
+
+.parent-vocab-item span {
+  color: var(--ink-soft);
+}
+
+@media (max-width: 520px) {
+  .vocab-write-row,
+  .parent-vocab-row {
+    flex-wrap: wrap;
+  }
+  .vocab-write-row .btn {
+    width: 100%;
+  }
+}

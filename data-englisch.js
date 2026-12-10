@@ -940,9 +940,17 @@
     };
   }
 
-  function genNumbers(forceTricky, subFilter) {
+  function filterNumbersByRange(list, numRange) {
+    if (numRange === '1-10') return list.filter((x) => x.n >= 1 && x.n <= 10);
+    if (numRange === '10-20') return list.filter((x) => x.n >= 10 && x.n <= 20);
+    return list;
+  }
+
+  function genNumbers(forceTricky, subFilter, numRange) {
     const isEasy = currentDifficulty === 'easy';
-    const pool = forceTricky ? NUMBERS.filter((x) => TRICKY_NUMBERS.includes(x.n)) : NUMBERS;
+    const basePool = filterNumbersByRange(NUMBERS, numRange);
+    const trickyPool = basePool.filter((x) => TRICKY_NUMBERS.includes(x.n));
+    const pool = forceTricky && trickyPool.length > 0 ? trickyPool : basePool;
     const item = pick(pool);
     const mode =
       subFilter === 'choice'
@@ -955,15 +963,18 @@
               ? pick(['digit_to_word_write', 'word_to_digit_input'])
               : pick(['word_to_digit_input', 'digit_to_word_mc', 'digit_to_word_write']);
 
+    const rangeLabel = numRange === '1-10' ? '1 bis 10' : numRange === '10-20' ? '10 bis 20' : '0 bis 20';
+
     if (mode === 'word_to_digit_input') {
       return {
         topicId: 'en1_numbers',
         tag: 'Read and write the number',
         prompt: 'Read and write the number. – Schreibe die passende Ziffer.',
-        hint: `Höre dir „${item.en}“ an und tippe die Zahl von 0 bis 20 ein.`,
+        hint: `Höre dir „${item.en}“ an und tippe die Zahl von ${rangeLabel} ein.`,
         visualHtml: `<div style="display:flex;align-items:center;justify-content:center;gap:0.8rem;flex-wrap:wrap;"><span class="book-chip" style="font-size:1.35rem;">${item.en}</span> ${audioButtonHtml(item.en, 'Anhören')}</div>`,
         speechText: item.en,
         speechLang: 'en-GB',
+        numRange: numRange || 'all',
         type: 'single_number',
         expected: item.n,
         explain: `${item.en} = ${item.n}.`
@@ -971,7 +982,7 @@
     }
 
     if (mode === 'word_to_digit') {
-      const dist = shuffle(NUMBERS.filter((x) => x.n !== item.n)).slice(0, 3).map((x) => String(x.n));
+      const dist = shuffle(basePool.filter((x) => x.n !== item.n)).slice(0, 3).map((x) => String(x.n));
       return {
         topicId: 'en1_numbers',
         tag: 'Match the number',
@@ -1003,7 +1014,7 @@
       };
     }
 
-    const dist = shuffle(NUMBERS.filter((x) => x.n !== item.n)).slice(0, 3).map((x) => x.en);
+    const dist = shuffle(basePool.filter((x) => x.n !== item.n)).slice(0, 3).map((x) => x.en);
     return {
       topicId: 'en1_numbers',
       tag: 'Match the number word',
@@ -1017,9 +1028,11 @@
     };
   }
 
-  function genNeighbours(forceTricky) {
+  function genNeighbours(forceTricky, numRange) {
     const isEasy = currentDifficulty === 'easy';
-    const mid = randInt(1, 19);
+    const minMid = numRange === '1-10' ? 2 : numRange === '10-20' ? 11 : 1;
+    const maxMid = numRange === '1-10' ? 9 : 19;
+    const mid = randInt(minMid, maxMid);
     const missingPos = pick(['left', 'center', 'right']);
     const leftWord = NUMBERS[mid - 1].en;
     const midWord = NUMBERS[mid].en;
@@ -1060,8 +1073,9 @@
       };
     }
 
-    const near = NUMBERS.filter((x) => x.n !== answerObj.n && Math.abs(x.n - answerObj.n) <= 4);
-    const dist = shuffle(near).slice(0, 3).map((x) => x.en);
+    const basePool = filterNumbersByRange(NUMBERS, numRange);
+    const near = basePool.filter((x) => x.n !== answerObj.n && Math.abs(x.n - answerObj.n) <= 4);
+    const dist = shuffle(near.length >= 3 ? near : basePool.filter((x) => x.n !== answerObj.n)).slice(0, 3).map((x) => x.en);
     return {
       topicId: 'en1_neighbours',
       tag: 'Number Neighbours',
@@ -1075,19 +1089,22 @@
     };
   }
 
-  function genListenNumbers(forceTricky) {
-    const pool = forceTricky
-      ? NUMBERS.filter((x) => [0, 2, 3, 6, 7, 12, 13, 14, 15, 16, 17, 18, 19, 20].includes(x.n))
-      : NUMBERS;
+  function genListenNumbers(forceTricky, numRange) {
+    const basePool = filterNumbersByRange(NUMBERS, numRange);
+    const trickySet = [0, 2, 3, 6, 7, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+    const trickyPool = basePool.filter((x) => trickySet.includes(x.n));
+    const pool = forceTricky && trickyPool.length > 0 ? trickyPool : basePool;
     const item = pick(pool);
+    const rangeTag = numRange === '1-10' ? '1–10' : numRange === '10-20' ? '10–20' : '0–20';
     return {
       topicId: 'en1_listen',
       tag: 'Listen and write the number',
-      prompt: 'Listen and write the number! – Höre zu und tippe die Zahl (0–20) ein.',
+      prompt: `Listen and write the number! – Höre zu und tippe die Zahl (${rangeTag}) ein.`,
       hint: `Tippe noch einmal auf „Zahl anhören“. Achte genau auf den Unterschied z. B. bei twelve (12) / thirteen (13) oder two (2) / three (3).`,
       visualHtml: `<div style="text-align:center;margin:0.5rem 0;">${audioButtonHtml(item.en, 'Zahl anhören')}</div>`,
       speechText: item.en,
       speechLang: 'en-GB',
+      numRange: numRange || 'all',
       autoSpeak: true,
       type: 'single_number',
       expected: item.n,
@@ -1646,12 +1663,12 @@
 
   /* ---------- Dispatcher ---------- */
 
-  function generateQuestion(topicId, forceTricky, subFilter) {
+  function generateQuestion(topicId, forceTricky, subFilter, numRange) {
     switch (topicId) {
       case 'en1_colours': return genColours(forceTricky, subFilter);
-      case 'en1_numbers': return genNumbers(forceTricky, subFilter);
-      case 'en1_neighbours': return genNeighbours(forceTricky);
-      case 'en1_listen': return genListenNumbers(forceTricky);
+      case 'en1_numbers': return genNumbers(forceTricky, subFilter, numRange);
+      case 'en1_neighbours': return genNeighbours(forceTricky, numRange);
+      case 'en1_listen': return genListenNumbers(forceTricky, numRange);
       case 'en1_aboutme': return genAboutMe(forceTricky);
       case 'en1_anglicisms': return genAnglicisms(forceTricky, subFilter);
       case 'en2_pencilcase': return genSchoolVocab('en2_pencilcase', PENCIL_CASE, 'In my pencil case', forceTricky, subFilter);
@@ -1670,10 +1687,10 @@
     return `${q.topicId}|${q.tag}|${q.prompt}|${q.expected}|${q.speechText || ''}`;
   }
 
-  function pickUniqueQuestion(topicId, forceTricky, blocked, subFilter) {
+  function pickUniqueQuestion(topicId, forceTricky, blocked, subFilter, numRange) {
     let cand = null;
     for (let i = 0; i < 60; i++) {
-      cand = generateQuestion(topicId, i < 20 ? forceTricky : false, subFilter);
+      cand = generateQuestion(topicId, i < 20 ? forceTricky : false, subFilter, numRange);
       const sig = questionSignature(cand);
       if (!blocked.has(sig)) {
         blocked.add(sig);
@@ -1708,6 +1725,7 @@
   function generateSession(modeId, reviewItems, excludeSet, options) {
     const blocked = new Set(excludeSet || []);
     const subFilter = options && options.subFilter ? options.subFilter : 'all';
+    const numRange = options && options.numRange ? options.numRange : 'all';
     if (modeId === 'wiederholung' && Array.isArray(reviewItems) && reviewItems.length > 0) {
       return reviewItems.slice(0, 8).map((item) => {
         const q = pickUniqueQuestion(item.topicId, true, blocked);
@@ -1727,7 +1745,7 @@
     const list = [];
     for (let i = 0; i < count; i++) {
       const ft = currentDifficulty === 'easy' ? false : currentDifficulty === 'hard' ? i % 4 !== 0 : i % 3 === 2;
-      list.push(pickUniqueQuestion(modeId, ft, blocked, subFilter));
+      list.push(pickUniqueQuestion(modeId, ft, blocked, subFilter, numRange));
     }
     return list;
   }

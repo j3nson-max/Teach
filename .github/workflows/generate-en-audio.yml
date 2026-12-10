@@ -1,0 +1,57 @@
+name: Generate English Neural Audio (en-GB-LibbyNeural)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'audio/en/manifest.json'
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet edge-tts
+      - name: Generate missing MP3 files
+        run: |
+          python3 - <<'PY'
+          import asyncio, json, os, edge_tts
+
+          VOICE, RATE = "en-GB-LibbyNeural", "-12%"
+          manifest = json.load(open("audio/en/manifest.json", encoding="utf-8"))
+          os.makedirs("audio/en", exist_ok=True)
+          todo = [(k, v) for k, v in manifest.items() if not os.path.exists(v["file"])]
+          sem = asyncio.Semaphore(5)
+
+          async def gen_one(item):
+              _, v = item
+              async with sem:
+                  for attempt in range(3):
+                      try:
+                          await edge_tts.Communicate(v["text"], VOICE, rate=RATE).save(v["file"])
+                          if os.path.getsize(v["file"]) > 200:
+                              return True
+                      except Exception:
+                          await asyncio.sleep(1.5 * (attempt + 1))
+                  return False
+
+          async def main():
+              ok = sum(await asyncio.gather(*(gen_one(it) for it in todo)))
+              print(f"Generated {ok}/{len(todo)} MP3 files.")
+              if ok < len(todo):
+                  raise SystemExit("Some audio clips failed.")
+
+          asyncio.run(main())
+          PY
+      - name: Commit & push MP3s
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add audio/en/*.mp3
+          git diff --cached --quiet || (git commit -m "audio: Generate UK English MP3 clips (en-GB-LibbyNeural)" && git push)

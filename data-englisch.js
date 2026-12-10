@@ -199,7 +199,7 @@
 
   const COLOURS = [
     { en: 'red', de: 'rot', hex: '#ef4444', accept: ['red'] },
-    { en: 'yellow', de: 'gelb', hex: '#eab308', accept: ['yellow'] },
+    { en: 'yellow', de: 'gelb', hex: '#ffe600', accept: ['yellow'] },
     { en: 'blue', de: 'blau', hex: '#3b82f6', accept: ['blue'] },
     { en: 'green', de: 'grün', hex: '#22c55e', accept: ['green'] },
     { en: 'orange', de: 'orange', hex: '#f97316', accept: ['orange'] },
@@ -212,8 +212,8 @@
   ];
 
   const COLOUR_MIXES = [
-    { a: 'blue', aHex: '#3b82f6', b: 'yellow', bHex: '#eab308', res: 'green', resHex: '#22c55e', de: 'grün', accept: ['green'] },
-    { a: 'yellow', aHex: '#eab308', b: 'red', bHex: '#ef4444', res: 'orange', resHex: '#f97316', de: 'orange', accept: ['orange'] },
+    { a: 'blue', aHex: '#3b82f6', b: 'yellow', bHex: '#ffe600', res: 'green', resHex: '#22c55e', de: 'grün', accept: ['green'] },
+    { a: 'yellow', aHex: '#ffe600', b: 'red', bHex: '#ef4444', res: 'orange', resHex: '#f97316', de: 'orange', accept: ['orange'] },
     { a: 'black', aHex: '#1e293b', b: 'white', bHex: '#ffffff', res: 'grey', resHex: '#64748b', de: 'grau', accept: ['grey', 'gray'] },
     { a: 'blue', aHex: '#3b82f6', b: 'red', bHex: '#ef4444', res: 'purple', resHex: '#9333ea', de: 'lila', accept: ['purple'] },
     { a: 'red', aHex: '#ef4444', b: 'white', bHex: '#ffffff', res: 'pink', resHex: '#ec4899', de: 'rosa', accept: ['pink'] }

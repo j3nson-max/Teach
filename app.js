@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v30';
+  const APP_VERSION = 'v31';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -611,31 +611,180 @@
     });
   })();
 
-  function speakText(text, lang, rate) {
+  const EN_VOICE_KEY = 'teach_en_voice_v1';
+  let cachedVoices = [];
+  let speakTimer = null;
+
+  function refreshVoices() {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
+    try {
+      const list = window.speechSynthesis.getVoices() || [];
+      if (list.length > 0) cachedVoices = list;
+    } catch (_) {}
+    return cachedVoices;
+  }
+
+  function loadSavedEnVoice() {
+    try { return localStorage.getItem(EN_VOICE_KEY) || ''; } catch (_) { return ''; }
+  }
+
+  function scoreVoice(v, targetLang) {
+    const lang = String(v.lang || '').replace('_', '-').toLowerCase();
+    const target = String(targetLang || 'de-DE').replace('_', '-').toLowerCase();
+    const prefix = target.slice(0, 2);
+    if (!lang.startsWith(prefix)) return -999;
+
+    let score = 0;
+    const name = String(v.name || '');
+    const lower = name.toLowerCase();
+
+    if (lang === target) score += 60;
+    else if (prefix === 'en' && lang.startsWith('en-gb')) score += 55;
+    else if (prefix === 'en' && lang.startsWith('en-us')) score += 25;
+    else score += 10;
+
+    if (prefix === 'en') {
+      if (lower.includes('google uk english female')) score += 55;
+      else if (lower.includes('google uk english male')) score += 50;
+      else if (lower.includes('google uk english')) score += 48;
+      else if (lower.includes('google')) score += 28;
+      if (/(natural|neural|online|enhanced|premium)/i.test(name)) score += 42;
+      if (/(serena|daniel|martha|kate|libby|sonia|ryan|samantha|ava|allison)/i.test(name)) score += 34;
+    } else if (prefix === 'de') {
+      if (lower.includes('google deutsch')) score += 50;
+      if (/(natural|neural|online|enhanced|premium)/i.test(name)) score += 40;
+      if (/(anna|helena|katja|conrad|amala|vicki)/i.test(name)) score += 30;
+    }
+
+    if (v.localService === false) score += 12;
+    if (/(espeak|compact|novelty|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|pipe organ|trinoids|whisper|zarvox)/i.test(name)) {
+      score -= 80;
+    }
+    return score;
+  }
+
+  function pickBestVoice(lang) {
+    const voices = refreshVoices();
+    if (!voices.length) return null;
+    const isEn = String(lang || '').toLowerCase().startsWith('en');
+    if (isEn) {
+      const saved = loadSavedEnVoice();
+      if (saved) {
+        const exact = voices.find((v) => v.voiceURI === saved || v.name === saved);
+        if (exact) return exact;
+      }
+    }
+    let best = null;
+    let bestScore = -999;
+    voices.forEach((v) => {
+      const s = scoreVoice(v, lang);
+      if (s > bestScore) {
+        bestScore = s;
+        best = v;
+      }
+    });
+    return bestScore > -900 ? best : null;
+  }
+
+  const enVoiceSelect = document.getElementById('en-voice-select');
+  const enVoiceTestBtn = document.getElementById('en-voice-test-btn');
+
+  function populateEnglishVoicePicker() {
+    if (!enVoiceSelect) return;
+    const voices = refreshVoices();
+    const enVoices = voices
+      .filter((v) => v.lang && v.lang.toLowerCase().startsWith('en'))
+      .sort((a, b) => scoreVoice(b, 'en-GB') - scoreVoice(a, 'en-GB'));
+    const saved = loadSavedEnVoice();
+    enVoiceSelect.innerHTML =
+      '<option value="">Automatisch (beste UK-Stimme)</option>' +
+      enVoices
+        .map((v) => {
+          const val = String(v.voiceURI || v.name).replace(/"/g, '&quot;');
+          const label = `${v.name} (${v.lang})`;
+          const sel = saved && (v.voiceURI === saved || v.name === saved) ? ' selected' : '';
+          return `<option value="${val}"${sel}>${label}</option>`;
+        })
+        .join('');
+  }
+
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    refreshVoices();
+    if (typeof window.speechSynthesis.addEventListener === 'function') {
+      window.speechSynthesis.addEventListener('voiceschanged', () => {
+        refreshVoices();
+        populateEnglishVoicePicker();
+      });
+    } else {
+      window.speechSynthesis.onvoiceschanged = () => {
+        refreshVoices();
+        populateEnglishVoicePicker();
+      };
+    }
+  }
+
+  if (enVoiceSelect) {
+    enVoiceSelect.addEventListener('change', () => {
+      try {
+        if (enVoiceSelect.value) localStorage.setItem(EN_VOICE_KEY, enVoiceSelect.value);
+        else localStorage.removeItem(EN_VOICE_KEY);
+      } catch (_) {}
+      speakText('Hello! Number twelve is purple.', 'en-GB', 0.78);
+    });
+  }
+
+  if (enVoiceTestBtn) {
+    enVoiceTestBtn.addEventListener('click', () => {
+      speakText('Hello! Number twelve is purple. Pencil sharpener.', 'en-GB', 0.78, enVoiceTestBtn);
+    });
+  }
+
+  function speakText(text, lang, rate, triggerBtn) {
     if (!text || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     try {
+      if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = lang || 'de-DE';
-      u.rate = typeof rate === 'number' ? rate : 0.9;
-      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const prefix = String(u.lang).slice(0, 2).toLowerCase();
-      const match = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix));
-      if (match) u.voice = match;
-      window.speechSynthesis.speak(u);
+      document.querySelectorAll('.audio-play-btn.is-speaking').forEach((b) => b.classList.remove('is-speaking'));
+      const targetLang = lang || 'de-DE';
+      const isEn = String(targetLang).toLowerCase().startsWith('en');
+      const finalRate = typeof rate === 'number' && !Number.isNaN(rate) ? rate : (isEn ? 0.78 : 0.9);
+      speakTimer = setTimeout(() => {
+        speakTimer = null;
+        try {
+          const u = new SpeechSynthesisUtterance(String(text));
+          const voice = pickBestVoice(targetLang);
+          if (voice) {
+            u.voice = voice;
+            u.lang = voice.lang || targetLang;
+          } else {
+            u.lang = targetLang;
+          }
+          u.rate = finalRate;
+          u.pitch = 1.0;
+          u.volume = 1.0;
+          if (triggerBtn) {
+            triggerBtn.classList.add('is-speaking');
+            const clearCls = () => triggerBtn.classList.remove('is-speaking');
+            u.onend = clearCls;
+            u.onerror = clearCls;
+          }
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
+      }, 45);
     } catch (_) {}
   }
 
-  if (el.questionVisual) {
-    el.questionVisual.addEventListener('click', (e) => {
-      const btn = e.target.closest('.audio-play-btn');
-      if (!btn) return;
-      const txt = btn.dataset.speech || '';
-      const lang = btn.dataset.lang || 'de-DE';
-      const rate = parseFloat(btn.dataset.rate) || 0.9;
-      speakText(txt, lang, rate);
-    });
+  function handleAudioBtnClick(e) {
+    const btn = e.target.closest('.audio-play-btn');
+    if (!btn) return;
+    const txt = btn.dataset.speech || '';
+    const lang = btn.dataset.lang || 'de-DE';
+    const rate = parseFloat(btn.dataset.rate);
+    speakText(txt, lang, Number.isNaN(rate) ? undefined : rate, btn);
   }
+
+  if (el.questionVisual) el.questionVisual.addEventListener('click', handleAudioBtnClick);
+  if (el.feedbackBanner) el.feedbackBanner.addEventListener('click', handleAudioBtnClick);
 
   /* ---------- Startseite rendern ---------- */
 
@@ -1485,7 +1634,9 @@
 
   function renderAnswerUI(q) {
     if (q.speechText && state.soundOn && (q.autoSpeak || q.topicId === 'de_diktat' || q.topicId === 'en1_listen')) {
-      setTimeout(() => speakText(q.speechText, q.speechLang || 'de-DE', 0.88), 260);
+      const autoLang = q.speechLang || 'de-DE';
+      const autoRate = String(autoLang).toLowerCase().startsWith('en') ? 0.78 : 0.88;
+      setTimeout(() => speakText(q.speechText, autoLang, autoRate), 260);
     }
 
     if (q.type === 'text_input') {
@@ -2038,6 +2189,26 @@
 
     broadcastLiveQuestion(isCorrect ? 'ok' : 'fail', userSummary);
 
+    let enFeedbackAudioHtml = '';
+    if (q.topicId && (q.topicId.startsWith('en1_') || q.topicId.startsWith('en2_'))) {
+      let enSpeech = q.feedbackSpeech || '';
+      if (!enSpeech) {
+        if (q.speechText && q.speechLang && q.speechLang.toLowerCase().startsWith('en') && /^\d+$/.test(String(q.expected))) {
+          enSpeech = q.speechText;
+        } else if (typeof q.expected === 'string' && !/^\d+$/.test(q.expected) && q.tag !== 'In my pencil case' && q.tag !== 'In my school bag') {
+          enSpeech = q.expected;
+        } else if (q.speechText && q.speechLang && q.speechLang.toLowerCase().startsWith('en')) {
+          enSpeech = q.speechText;
+        } else if (typeof q.expected === 'string' && /^[a-zA-Z0-9\s'.,!?-]+$/.test(q.expected)) {
+          enSpeech = q.expected;
+        }
+      }
+      if (enSpeech) {
+        const safeEn = String(enSpeech).replace(/"/g, '&quot;');
+        enFeedbackAudioHtml = `<div class="feedback-audio-row"><button type="button" class="audio-play-btn" data-speech="${safeEn}" data-lang="en-GB" data-rate="0.78">🔊 Anhören</button><button type="button" class="audio-play-btn audio-slow-btn" data-speech="${safeEn}" data-lang="en-GB" data-rate="0.60" title="Extra langsam anhören">🐢 Langsam</button></div>`;
+      }
+    }
+
     el.feedbackBanner.className = `feedback-banner ${isCorrect ? 'success' : 'error'}`;
     if (isCorrect) {
       const cheers =
@@ -2051,9 +2222,9 @@
         const tName = tObj ? tObj.shortTitle : 'diesem Thema';
         medalBannerHtml = `<div class="medal-unlock">${unlockedMedal.icon} Stark! <strong>${unlockedMedal.name}</strong> in „${tName}“ freigeschaltet!</div>`;
       }
-      el.feedbackBanner.innerHTML = `<strong>★ ${cheer}</strong> ${q.explain}${medalBannerHtml}`;
+      el.feedbackBanner.innerHTML = `<strong>★ ${cheer}</strong> ${q.explain}${medalBannerHtml}${enFeedbackAudioHtml}`;
     } else {
-      el.feedbackBanner.innerHTML = `<strong>Hier ist die Lösung:</strong> ${q.explain}`;
+      el.feedbackBanner.innerHTML = `<strong>Hier ist die Lösung:</strong> ${q.explain}${enFeedbackAudioHtml}`;
     }
 
     el.nextBtn.textContent =
@@ -2528,6 +2699,7 @@
     renderParentStats();
     renderSubjectPicker();
     renderParentSmileys();
+    populateEnglishVoicePicker();
     setActiveParentTab('settings');
     if (parentModal) {
       savedScrollBeforeParent = window.scrollY || 0;

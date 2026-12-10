@@ -93,9 +93,8 @@
 
   /* ---------- Helfer ---------- */
 
-  function audioButtonHtml(text) {
-    const safe = String(text).replace(/"/g, '&quot;');
-    return `<div style="text-align:center;margin-bottom:0.5rem;"><button type="button" class="audio-play-btn" data-speech="${safe}" data-lang="de-DE" data-rate="0.88">🔊 Vorlesen</button></div>`;
+  function audioButtonHtml() {
+    return '';
   }
 
   function numberChoices(ans, minVal, maxVal) {

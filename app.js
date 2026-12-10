@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v40';
+  const APP_VERSION = 'v41';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -393,6 +393,7 @@
     progressFill: document.getElementById('practice-progress-fill'),
     repeatNote: document.getElementById('repeat-note'),
     questionPrompt: document.getElementById('question-prompt'),
+    promptAudioBtn: document.getElementById('prompt-audio-btn'),
     hintToggleBtn: document.getElementById('hint-toggle-btn'),
     hintBox: document.getElementById('hint-box'),
     questionVisual: document.getElementById('question-visual'),
@@ -850,6 +851,14 @@
 
   if (el.questionVisual) el.questionVisual.addEventListener('click', handleAudioBtnClick);
   if (el.feedbackBanner) el.feedbackBanner.addEventListener('click', handleAudioBtnClick);
+  if (el.promptAudioBtn) {
+    el.promptAudioBtn.addEventListener('click', () => {
+      const txt = el.promptAudioBtn.dataset.speech || '';
+      const lang = el.promptAudioBtn.dataset.lang || 'de-DE';
+      const rate = parseFloat(el.promptAudioBtn.dataset.rate);
+      if (txt) speakText(txt, lang, Number.isNaN(rate) ? undefined : rate, el.promptAudioBtn);
+    });
+  }
 
   /* ---------- Startseite rendern ---------- */
 
@@ -1502,6 +1511,27 @@
     }
 
     el.questionPrompt.textContent = q.prompt;
+    if (el.promptAudioBtn) {
+      let pSpeech = null;
+      if (q.topicId && q.topicId.startsWith('mv_')) {
+        pSpeech = { text: q.speechText || q.prompt, lang: 'de-DE', rate: 0.88 };
+      } else if (q.topicId && (q.topicId.startsWith('en1_') || q.topicId.startsWith('en2_'))) {
+        const rawP = String(q.prompt || '').trim();
+        const enPart = rawP.includes(' – ') ? rawP.split(' – ')[0].trim() : rawP;
+        if (enPart && !/[„“äöüÄÖÜß]/.test(enPart)) {
+          pSpeech = { text: enPart, lang: 'en-GB', rate: 0.60 };
+        }
+      }
+      if (pSpeech && pSpeech.text) {
+        el.promptAudioBtn.classList.remove('hidden');
+        el.promptAudioBtn.dataset.speech = pSpeech.text;
+        el.promptAudioBtn.dataset.lang = pSpeech.lang;
+        el.promptAudioBtn.dataset.rate = String(pSpeech.rate);
+      } else {
+        el.promptAudioBtn.classList.add('hidden');
+        delete el.promptAudioBtn.dataset.speech;
+      }
+    }
     el.questionVisual.innerHTML = q.visualHtml || '';
 
     const refEl = document.getElementById('question-ref');

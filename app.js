@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v47';
+  const APP_VERSION = 'v48';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -461,12 +461,19 @@
 
   function applySubjectTheme(subj) {
     if (!subj) return;
-    const accent = subj.accent || '#b83b73';
+    const activeUnit = MatheData.getActiveUnit ? MatheData.getActiveUnit(subj.id) : null;
+    const accent = (activeUnit && activeUnit.accent) || subj.accent || '#b83b73';
+    const accentDark = (activeUnit && activeUnit.accentDark) || subj.accentDark || '#962c5b';
+    const accentSoft = (activeUnit && activeUnit.accentSoft) || subj.accentSoft || '#fbe9f1';
+    const accentRing = (activeUnit && activeUnit.accentRing) || 'rgba(184, 59, 115, 0.15)';
+    const accentGlow = (activeUnit && activeUnit.accentGlow) || 'rgba(184, 59, 115, 0.28)';
     const root = document.documentElement.style;
     root.setProperty('--accent', accent);
-    root.setProperty('--accent-dark', subj.accentDark || '#962c5b');
-    root.setProperty('--accent-hover', subj.accentDark || '#9e2f61');
-    root.setProperty('--accent-soft', subj.accentSoft || '#fbe9f1');
+    root.setProperty('--accent-dark', accentDark);
+    root.setProperty('--accent-hover', accentDark);
+    root.setProperty('--accent-soft', accentSoft);
+    root.setProperty('--accent-ring', accentRing);
+    root.setProperty('--accent-glow', accentGlow);
     root.setProperty('--bg-page', '#fdf9fb');
     root.setProperty('--bg-soft', '#f5eef3');
     root.setProperty('--bg-soft-hover', '#ece1ea');
@@ -495,6 +502,7 @@
     const sid = (activeSubj && activeSubj.id) || 'mathe';
     if (MatheData.setActiveUnit) MatheData.setActiveUnit(sid, unitId);
     if (persist) saveActiveUnit(sid, unitId);
+    applySubjectTheme(activeSubj);
     renderHome();
     renderSubjectPicker();
     renderParentStats();

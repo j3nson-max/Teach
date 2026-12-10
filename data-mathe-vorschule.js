@@ -61,10 +61,10 @@
     },
     {
       id: 'mv_plusminus',
-      title: 'Erstes Plus & Minus',
-      shortTitle: 'Plus & Minus',
-      pages: 'Kita · Vorschule · Rechnen mit Bildern',
-      desc: 'Zusammenzählen und Wegnehmen mit bunten Bildern bis 10 (knifflig bis 15).',
+      title: 'Erstes Plus bis 10',
+      shortTitle: 'Plus bis 10',
+      pages: 'Kita · Vorschule · Addition bis 10',
+      desc: 'Zusammenzählen bis 10 mit bunten Bildern, Würfeln und Ergänzen (ohne Minus).',
       badge: '🍎',
       badgeBg: '#dcfce7',
       badgeColor: '#15803d'
@@ -398,66 +398,91 @@
     };
   }
 
-  /* ---------- 4. Erstes Plus & Minus mit Bildern (mv_plusminus) ---------- */
+  /* ---------- 4. Erstes Plus bis 10 (mv_plusminus) ---------- */
 
   function genPlusMinus() {
     const isEasy = currentDifficulty === 'easy';
     const isHard = currentDifficulty === 'hard';
-    const maxSum = isEasy ? 6 : isHard ? 15 : 10;
+    const maxSum = isEasy ? 6 : 10;
     const obj = pick(COUNT_OBJS);
-    const isMinus = Math.random() < 0.45;
 
-    if (!isMinus) {
-      const a = randInt(1, Math.min(maxSum - 1, isHard ? 9 : 6));
-      const b = randInt(1, maxSum - a);
+    const mode = isEasy
+      ? 'pictures'
+      : isHard
+        ? pick(['pictures', 'dice', 'fillup', 'fillup'])
+        : pick(['pictures', 'pictures', 'dice']);
+
+    if (mode === 'dice') {
+      const a = randInt(1, 6);
+      const b = randInt(1, Math.min(6, 10 - a));
       const ans = a + b;
-      const speech = `${a} ${obj.name} plus ${b} ${obj.name}. Wie viele sind es zusammen?`;
-      const group = (count) => `
-        <div style="background:var(--bg-soft);border:2px solid var(--line);border-radius:14px;padding:0.45rem 0.65rem;text-align:center;">
-          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.2rem;max-width:165px;font-size:1.75rem;line-height:1.15;">
-            ${Array(count).fill(`<span>${obj.icon}</span>`).join('')}
-          </div>
-          <div style="font-weight:900;font-size:1rem;color:var(--ink-soft);margin-top:0.2rem;">${count}</div>
-        </div>`;
+      const speech = `${a} plus ${b}. Wie viele Würfelpunkte sind es zusammen?`;
       return {
         topicId: 'mv_plusminus',
-        tag: 'Erstes Plus',
-        prompt: `${a} + ${b} = ?  Wie viele ${obj.name} sind es zusammen?`,
+        tag: 'Würfel-Plus',
+        prompt: `${a} + ${b} = ?  Wie viele Punkte sind es zusammen?`,
         speechText: speech,
         speechLang: 'de-DE',
-        hint: `Zähle alle ${obj.name} aus beiden Kästchen zusammen.`,
-        visualHtml: `${audioButtonHtml(speech)}<div style="display:flex;justify-content:center;align-items:center;gap:0.55rem;flex-wrap:wrap;">${group(a)}<span style="font-size:1.8rem;font-weight:900;color:var(--accent);">+</span>${group(b)}<span style="font-size:1.8rem;font-weight:900;color:var(--ink-soft);">= ?</span></div>`,
+        hint: `Zähle erst die ${a} Punkte auf dem linken Würfel und zähle dann rechts weiter!`,
+        visualHtml: `${audioButtonHtml(speech)}<div style="display:flex;justify-content:center;align-items:center;gap:0.65rem;flex-wrap:wrap;margin:0.35rem 0;">${dieSvg(a)}<span style="font-size:1.85rem;font-weight:900;color:var(--accent);">+</span>${dieSvg(b)}<span style="font-size:1.85rem;font-weight:900;color:var(--ink-soft);">= ?</span></div>`,
         type: 'multiple_choice',
-        options: numberChoices(ans, 2, maxSum),
+        options: numberChoices(ans, 2, 10),
         expected: String(ans),
-        explain: `${a} + ${b} = ${ans} ${obj.name}.`
+        explain: `${a} + ${b} = ${ans} Punkte.`
       };
     }
 
-    const total = randInt(isEasy ? 3 : 4, maxSum);
-    const take = randInt(1, total - 1);
-    const ans = total - take;
-    const speech = `Es sind ${total} ${obj.name}. ${take} werden weggenommen. Wie viele bleiben übrig?`;
-    const itemsHtml = Array.from({ length: total }, (_, idx) => {
-      const crossed = idx >= ans;
-      return `<span style="position:relative;display:inline-flex;align-items:center;justify-content:center;font-size:1.95rem;line-height:1.15;">
-        <span style="${crossed ? 'opacity:0.35;' : ''}">${obj.icon}</span>
-        ${crossed ? '<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#dc2626;font-size:1.9rem;font-weight:900;text-shadow:0 0 3px #fff;">✕</span>' : ''}
-      </span>`;
-    }).join('');
+    if (mode === 'fillup') {
+      const target = Math.random() < 0.65 ? 10 : randInt(6, 9);
+      const a = randInt(1, target - 1);
+      const ans = target - a;
+      const speech = `${a} plus wie viel ist ${target}? Wie viele ${obj.name} fehlen?`;
+      const slots = Array.from({ length: target }, (_, i) => {
+        if (i < a) {
+          return `<span style="width:42px;height:42px;border-radius:10px;background:#ffffff;border:2px solid var(--line-strong);display:inline-flex;align-items:center;justify-content:center;font-size:1.6rem;">${obj.icon}</span>`;
+        }
+        return `<span style="width:42px;height:42px;border-radius:10px;background:var(--accent-soft);border:2px dashed var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:1.15rem;font-weight:900;color:var(--accent);">?</span>`;
+      });
+      const row1 = slots.slice(0, 5).join('');
+      const row2 = slots.slice(5).join('');
+      return {
+        topicId: 'mv_plusminus',
+        tag: 'Wie viel fehlt? (bis 10)',
+        prompt: `${a} + ? = ${target}  Wie viele ${obj.name} fehlen?`,
+        speechText: speech,
+        speechLang: 'de-DE',
+        hint: `Zähle einfach alle leeren Kästchen mit dem Fragezeichen (?)!`,
+        visualHtml: `${audioButtonHtml(speech)}<div style="text-align:center;"><div style="display:inline-flex;flex-direction:column;gap:0.4rem;background:var(--bg-soft);border:2px solid var(--line);border-radius:16px;padding:0.65rem 0.8rem;"><div style="display:flex;justify-content:center;gap:0.35rem;">${row1}</div>${row2 ? `<div style="display:flex;justify-content:center;gap:0.35rem;">${row2}</div>` : ''}</div></div>`,
+        type: 'multiple_choice',
+        options: numberChoices(ans, 1, 9),
+        expected: String(ans),
+        explain: `${a} + ${ans} = ${target}. Es fehlen genau ${ans} ${obj.name}.`
+      };
+    }
 
+    const a = randInt(1, Math.min(maxSum - 1, 6));
+    const b = randInt(1, maxSum - a);
+    const ans = a + b;
+    const speech = `${a} ${obj.name} plus ${b} ${obj.name}. Wie viele sind es zusammen?`;
+    const group = (count) => `
+      <div style="background:var(--bg-soft);border:2px solid var(--line);border-radius:14px;padding:0.45rem 0.65rem;text-align:center;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.2rem;max-width:165px;font-size:1.75rem;line-height:1.15;">
+          ${Array(count).fill(`<span>${obj.icon}</span>`).join('')}
+        </div>
+        <div style="font-weight:900;font-size:1rem;color:var(--ink-soft);margin-top:0.2rem;">${count}</div>
+      </div>`;
     return {
       topicId: 'mv_plusminus',
-      tag: 'Erstes Minus',
-      prompt: `${total} − ${take} = ?  Wie viele ${obj.name} bleiben übrig?`,
+      tag: 'Erstes Plus',
+      prompt: `${a} + ${b} = ?  Wie viele ${obj.name} sind es zusammen?`,
       speechText: speech,
       speechLang: 'de-DE',
-      hint: `Zähle nur die ${obj.name}, die NICHT durchgestrichen sind.`,
-      visualHtml: `${audioButtonHtml(speech)}<div style="text-align:center;"><div style="display:inline-flex;flex-wrap:wrap;justify-content:center;gap:0.4rem;max-width:340px;background:var(--bg-soft);border:2px solid var(--line);border-radius:16px;padding:0.65rem 0.9rem;">${itemsHtml}</div></div>`,
+      hint: `Zähle alle ${obj.name} aus beiden Kästchen zusammen.`,
+      visualHtml: `${audioButtonHtml(speech)}<div style="display:flex;justify-content:center;align-items:center;gap:0.55rem;flex-wrap:wrap;">${group(a)}<span style="font-size:1.8rem;font-weight:900;color:var(--accent);">+</span>${group(b)}<span style="font-size:1.8rem;font-weight:900;color:var(--ink-soft);">= ?</span></div>`,
       type: 'multiple_choice',
-      options: numberChoices(ans, 0, maxSum),
+      options: numberChoices(ans, 2, maxSum),
       expected: String(ans),
-      explain: `${total} − ${take} = ${ans}. Es bleiben ${ans} ${obj.name} übrig.`
+      explain: `${a} + ${b} = ${ans} ${obj.name}.`
     };
   }
 

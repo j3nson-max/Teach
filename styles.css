@@ -4152,3 +4152,25 @@ body.no-gamification #practice-streak {
     width: 100%;
   }
 }
+
+.live-vocab-word {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4.8vw, 2.5rem);
+  font-weight: 700;
+  color: var(--ink);
+  text-align: center;
+  line-height: 1.2;
+  margin: 0.25rem 0 0.85rem;
+  word-break: break-word;
+}
+
+.live-vocab-reveal {
+  display: inline-block;
+  margin-top: 0.35rem;
+  padding: 0.3rem 0.95rem;
+  border-radius: var(--radius-pill);
+  background: var(--ok-bg);
+  border: 2px solid var(--ok-border);
+  color: #0f5132;
+  font-size: 0.88em;
+}

@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v38';
+  const APP_VERSION = 'v39';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -775,15 +775,15 @@
 
       const targetLang = lang || 'de-DE';
       const isEn = String(targetLang).toLowerCase().startsWith('en');
-      const finalRate = typeof rate === 'number' && !Number.isNaN(rate) ? rate : (isEn ? 0.78 : 0.9);
+      const finalRate = typeof rate === 'number' && !Number.isNaN(rate) ? rate : (isEn ? 0.62 : 0.9);
 
-      // Für Englisch zuerst echte menschliche Neural-MP3-Datei abspielen (klingt auch im Amazon Silk Browser natürlich!)
+      // Für Englisch zuerst echte menschliche Neural-MP3-Datei in langsamer, klarer Variante abspielen
       if (isEn && enAudioManifest) {
         const key = String(text).toLowerCase().trim().replace(/\s+/g, ' ');
         const entry = enAudioManifest[key];
         if (entry && entry.file) {
           const audio = new Audio(`./${entry.file}`);
-          audio.playbackRate = finalRate < 0.7 ? 0.78 : 1.0;
+          audio.playbackRate = 0.78;
           if ('preservesPitch' in audio) audio.preservesPitch = true;
           if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = true;
           activeAudioEl = audio;
@@ -2290,7 +2290,7 @@
       }
       if (enSpeech) {
         const safeEn = String(enSpeech).replace(/"/g, '&quot;');
-        enFeedbackAudioHtml = `<div class="feedback-audio-row"><button type="button" class="audio-play-btn" data-speech="${safeEn}" data-lang="en-GB" data-rate="0.78">🔊 Anhören</button><button type="button" class="audio-play-btn audio-slow-btn" data-speech="${safeEn}" data-lang="en-GB" data-rate="0.60" title="Extra langsam anhören">🐢 Langsam</button></div>`;
+        enFeedbackAudioHtml = `<div class="feedback-audio-row"><button type="button" class="audio-play-btn" data-speech="${safeEn}" data-lang="en-GB" data-rate="0.60">🔊 Anhören</button></div>`;
       }
     }
 

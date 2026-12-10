@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v42';
+  const APP_VERSION = 'v43';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -1383,6 +1383,7 @@
     const key = getSavedSessionKey(modeId, tag);
     const entry = map[key];
     if (!entry || !Array.isArray(entry.questions) || entry.questions.length === 0) return null;
+    if (entry.appVersion !== APP_VERSION) return null;
     const curDiff = MatheData.getDifficulty ? MatheData.getDifficulty() : 'normal';
     if (entry.difficulty && entry.difficulty !== curDiff) return null;
     const idx = Number(entry.index);
@@ -1403,6 +1404,7 @@
       return;
     }
     map[key] = {
+      appVersion: APP_VERSION,
       mode: state.mode,
       isExam: Boolean(state.isExam),
       weakTargetTag: state.weakTargetTag || null,

@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v53';
+  const APP_VERSION = 'v54';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -4585,7 +4585,7 @@
         { id: 'write', label: '⌨️ Schreiben' }
       ];
       modeBar.innerHTML = modes
-        .map((m) => `<button type="button" class="subfilter-chip${vocabState.mode === m.id ? ' is-active' : ''}" data-vmode="${m.id}">${m.label}</button>`)
+        .map((m) => `<button type="button" class="subfilter-btn${vocabState.mode === m.id ? ' is-active' : ''}" data-vmode="${m.id}">${m.label}</button>`)
         .join('');
     }
 
@@ -4596,7 +4596,7 @@
         { id: 'mix', label: 'Gemischt' }
       ];
       dirBar.innerHTML = dirs
-        .map((d) => `<button type="button" class="subfilter-chip${vocabState.dir === d.id ? ' is-active' : ''}" data-vdir="${d.id}">${d.label}</button>`)
+        .map((d) => `<button type="button" class="subfilter-btn${vocabState.dir === d.id ? ' is-active' : ''}" data-vdir="${d.id}">${d.label}</button>`)
         .join('');
     }
 
@@ -4614,7 +4614,7 @@
       ];
       if (hasCustom) cats.push({ id: 'custom', label: 'Eigene' });
       catBar.innerHTML = cats
-        .map((c) => `<button type="button" class="subfilter-chip${vocabState.cat === c.id ? ' is-active' : ''}" data-vcat="${c.id}">${c.label}</button>`)
+        .map((c) => `<button type="button" class="subfilter-btn${vocabState.cat === c.id ? ' is-active' : ''}" data-vcat="${c.id}">${c.label}</button>`)
         .join('');
     }
   }

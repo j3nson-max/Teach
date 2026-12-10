@@ -928,15 +928,20 @@
     };
   }
 
-  function genNumbers(forceTricky) {
+  function genNumbers(forceTricky, subFilter) {
     const isEasy = currentDifficulty === 'easy';
     const pool = forceTricky ? NUMBERS.filter((x) => TRICKY_NUMBERS.includes(x.n)) : NUMBERS;
     const item = pick(pool);
-    const mode = isEasy
-      ? pick(['word_to_digit', 'digit_to_word_mc'])
-      : forceTricky
-        ? pick(['digit_to_word_write', 'word_to_digit_input'])
-        : pick(['word_to_digit_input', 'digit_to_word_mc', 'digit_to_word_write']);
+    const mode =
+      subFilter === 'choice'
+        ? pick(['word_to_digit', 'digit_to_word_mc'])
+        : subFilter === 'write'
+          ? pick(['digit_to_word_write', 'digit_to_word_write', 'word_to_digit_input'])
+          : isEasy
+            ? pick(['word_to_digit', 'digit_to_word_mc'])
+            : forceTricky
+              ? pick(['digit_to_word_write', 'word_to_digit_input'])
+              : pick(['word_to_digit_input', 'digit_to_word_mc', 'digit_to_word_write']);
 
     if (mode === 'word_to_digit_input') {
       return {
@@ -1621,7 +1626,7 @@
   function generateQuestion(topicId, forceTricky, subFilter) {
     switch (topicId) {
       case 'en1_colours': return genColours(forceTricky, subFilter);
-      case 'en1_numbers': return genNumbers(forceTricky);
+      case 'en1_numbers': return genNumbers(forceTricky, subFilter);
       case 'en1_neighbours': return genNeighbours(forceTricky);
       case 'en1_listen': return genListenNumbers(forceTricky);
       case 'en1_aboutme': return genAboutMe(forceTricky);

@@ -1945,9 +1945,43 @@ body.car-mode .question-ref {
   background: var(--bg-soft-hover);
 }
 
-.audio-play-btn.is-speaking {
+.audio-play-btn.is-speaking,
+.prompt-audio-btn.is-speaking {
   box-shadow: 0 0 0 3px var(--accent-soft);
-  transform: scale(1.03);
+  transform: scale(1.06);
+}
+
+.question-prompt-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+}
+
+.question-prompt-row .question-prompt {
+  margin: 0;
+}
+
+.prompt-audio-btn {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: background var(--ease), transform var(--ease), box-shadow var(--ease);
+}
+
+.prompt-audio-btn:hover {
+  background: var(--accent);
+  color: #ffffff;
 }
 
 .feedback-audio-row {

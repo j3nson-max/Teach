@@ -824,7 +824,7 @@
 
   function audioButtonHtml(text, label) {
     const safe = String(text).replace(/"/g, '&quot;');
-    return `<button type="button" class="audio-play-btn" data-speech="${safe}" data-lang="en-GB" data-rate="0.86">🔊 ${label || 'Listen (Anhören)'}</button>`;
+    return `<span class="audio-btn-group"><button type="button" class="audio-play-btn" data-speech="${safe}" data-lang="en-GB" data-rate="0.78">🔊 ${label || 'Anhören'}</button><button type="button" class="audio-play-btn audio-slow-btn" data-speech="${safe}" data-lang="en-GB" data-rate="0.60" title="Extra langsam anhören">🐢 Langsam</button></span>`;
   }
 
   function swatchHtml(hex, border) {

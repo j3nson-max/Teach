@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v33';
+  const APP_VERSION = 'v34';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -2745,7 +2745,13 @@
     div_rest: 'Teilen mit Rest'
   };
   const QA_DIFF_LABELS = { easy: 'Leicht', normal: 'Buch-Niveau', hard: 'Knifflig' };
-  const qaState = { diff: 'all', topic: 'all' };
+  const qaState = { diff: 'all', topic: 'all', items: [], zoomIdx: -1 };
+  const qaZoomModal = document.getElementById('qa-zoom-modal');
+  const qaZoomBody = document.getElementById('qa-zoom-body');
+  const qaZoomCounter = document.getElementById('qa-zoom-counter');
+  const qaZoomCloseBtn = document.getElementById('qa-zoom-close-btn');
+  const qaZoomPrevBtn = document.getElementById('qa-zoom-prev-btn');
+  const qaZoomNextBtn = document.getElementById('qa-zoom-next-btn');
 
   function formatQaExpected(q) {
     if (!q) return '';
@@ -2871,56 +2877,65 @@
     }
 
     const visibleTopics = qaState.topic === 'all' ? topics : topics.filter((t) => t.id === qaState.topic);
-    let totalTypes = 0;
+    qaState.items = [];
+
+    function buildQaCardHtml(entry, idx, isZoom) {
+      const { q, diffs, topicTitle } = entry;
+      const typeLabel = QA_TYPE_LABELS[q.type] || q.type;
+      const diffBadges = [...diffs]
+        .map((d) => `<span class="qa-badge neutral">${QA_DIFF_LABELS[d] || d}</span>`)
+        .join('');
+
+      let optionsHtml = '';
+      if ((q.type === 'multiple_choice' || q.type === 'compare') && Array.isArray(q.options)) {
+        optionsHtml = `<div class="qa-options">${q.options
+          .map(
+            (opt) =>
+              `<span class="qa-opt ${String(opt) === String(q.expected) ? 'is-expected' : ''}">${escapeHtmlQa(opt)}</span>`
+          )
+          .join('')}</div>`;
+      } else if (q.type === 'order' && Array.isArray(q.tiles)) {
+        optionsHtml = `<div class="qa-options">${q.tiles
+          .map((tile) => `<span class="qa-opt num">${escapeHtmlQa(tile)}</span>`)
+          .join('')}</div>`;
+      }
+
+      const expectedText = formatQaExpected(q);
+      const acceptExtra =
+        Array.isArray(q.accept) && q.accept.length > 1
+          ? ` <span style="color:var(--ink-soft);">(auch akzeptiert: ${escapeHtmlQa(q.accept.join(', '))})</span>`
+          : '';
+
+      return `
+        <article class="qa-card">
+          <div class="qa-card-meta">
+            ${isZoom ? `<span class="qa-badge neutral">${escapeHtmlQa(topicTitle)}</span>` : ''}
+            <span class="qa-badge">${escapeHtmlQa(q.tag || topicTitle)}</span>
+            <span class="qa-badge neutral">${escapeHtmlQa(typeLabel)}</span>
+            ${diffBadges}
+            ${isZoom ? '' : `<button type="button" class="qa-zoom-btn" data-qa-zoom="${idx}" aria-label="Aufgabe vergrößern">⤢ Groß</button>`}
+          </div>
+          <p class="qa-prompt">${escapeHtmlQa(q.prompt)}</p>
+          ${q.visualHtml ? `<div class="qa-visual">${q.visualHtml}</div>` : ''}
+          ${optionsHtml}
+          <div class="qa-answer-box">
+            <div><strong>Lösung:</strong> ${escapeHtmlQa(expectedText)}${acceptExtra}</div>
+            ${q.explain ? `<div style="margin-top:0.2rem;"><strong>Erklärung:</strong> ${escapeHtmlQa(q.explain)}</div>` : ''}
+          </div>
+          ${q.hint ? `<div class="qa-hint-line"><strong>? Hilfe:</strong> ${escapeHtmlQa(q.hint)}</div>` : ''}
+        </article>
+      `;
+    }
 
     const groupsHtml = visibleTopics
       .map((t) => {
         const samples = collectQaSamplesForTopic(t.id, qaState.diff);
-        totalTypes += samples.length;
         const cardsHtml = samples
           .map(({ q, diffs }) => {
-            const typeLabel = QA_TYPE_LABELS[q.type] || q.type;
-            const diffBadges = [...diffs]
-              .map((d) => `<span class="qa-badge neutral">${QA_DIFF_LABELS[d] || d}</span>`)
-              .join('');
-
-            let optionsHtml = '';
-            if ((q.type === 'multiple_choice' || q.type === 'compare') && Array.isArray(q.options)) {
-              optionsHtml = `<div class="qa-options">${q.options
-                .map(
-                  (opt) =>
-                    `<span class="qa-opt ${String(opt) === String(q.expected) ? 'is-expected' : ''}">${escapeHtmlQa(opt)}</span>`
-                )
-                .join('')}</div>`;
-            } else if (q.type === 'order' && Array.isArray(q.tiles)) {
-              optionsHtml = `<div class="qa-options">${q.tiles
-                .map((tile) => `<span class="qa-opt num">${escapeHtmlQa(tile)}</span>`)
-                .join('')}</div>`;
-            }
-
-            const expectedText = formatQaExpected(q);
-            const acceptExtra =
-              Array.isArray(q.accept) && q.accept.length > 1
-                ? ` <span style="color:var(--ink-soft);">(auch akzeptiert: ${escapeHtmlQa(q.accept.join(', '))})</span>`
-                : '';
-
-            return `
-              <article class="qa-card">
-                <div class="qa-card-meta">
-                  <span class="qa-badge">${escapeHtmlQa(q.tag || t.shortTitle)}</span>
-                  <span class="qa-badge neutral">${escapeHtmlQa(typeLabel)}</span>
-                  ${diffBadges}
-                </div>
-                <p class="qa-prompt">${escapeHtmlQa(q.prompt)}</p>
-                ${q.visualHtml ? `<div class="qa-visual">${q.visualHtml}</div>` : ''}
-                ${optionsHtml}
-                <div class="qa-answer-box">
-                  <div><strong>Lösung:</strong> ${escapeHtmlQa(expectedText)}${acceptExtra}</div>
-                  ${q.explain ? `<div style="margin-top:0.2rem;"><strong>Erklärung:</strong> ${escapeHtmlQa(q.explain)}</div>` : ''}
-                </div>
-                ${q.hint ? `<div class="qa-hint-line"><strong>? Hilfe:</strong> ${escapeHtmlQa(q.hint)}</div>` : ''}
-              </article>
-            `;
+            const entry = { q, diffs, topicTitle: t.title || t.shortTitle };
+            const idx = qaState.items.length;
+            qaState.items.push(entry);
+            return buildQaCardHtml(entry, idx, false);
           })
           .join('');
 
@@ -2936,29 +2951,102 @@
       })
       .join('');
 
+    qaState.buildCard = buildQaCardHtml;
+
     if (qaSummaryLine) {
-      qaSummaryLine.textContent = `${visibleTopics.length} ${visibleTopics.length === 1 ? 'Thema' : 'Themen'} · ${totalTypes} verschiedene Aufgabentypen gefunden (Lernstand & Smileys werden nicht verändert)`;
+      qaSummaryLine.textContent = `${visibleTopics.length} ${visibleTopics.length === 1 ? 'Thema' : 'Themen'} · ${qaState.items.length} verschiedene Aufgabentypen gefunden (Lernstand & Smileys werden nicht verändert)`;
     }
     qaListEl.innerHTML = groupsHtml || '<p class="modal-sub">Keine Aufgaben im aktiven Lernpaket gefunden.</p>';
+  }
+
+  function renderQaZoom() {
+    if (!qaZoomModal || !qaZoomBody || !qaState.buildCard) return;
+    const total = qaState.items.length;
+    if (total === 0 || qaState.zoomIdx < 0 || qaState.zoomIdx >= total) {
+      closeQaZoom();
+      return;
+    }
+    const entry = qaState.items[qaState.zoomIdx];
+    qaZoomBody.innerHTML = qaState.buildCard(entry, qaState.zoomIdx, true);
+    if (qaZoomCounter) qaZoomCounter.textContent = `${qaState.zoomIdx + 1} / ${total}`;
+    if (qaZoomPrevBtn) qaZoomPrevBtn.disabled = qaState.zoomIdx <= 0;
+    if (qaZoomNextBtn) qaZoomNextBtn.disabled = qaState.zoomIdx >= total - 1;
+  }
+
+  function openQaZoom(idx) {
+    if (!qaZoomModal || idx < 0 || idx >= qaState.items.length) return;
+    qaState.zoomIdx = idx;
+    renderQaZoom();
+    qaZoomModal.classList.remove('hidden');
+  }
+
+  function closeQaZoom() {
+    if (!qaZoomModal) return;
+    qaZoomModal.classList.add('hidden');
+    qaState.zoomIdx = -1;
   }
 
   function openQaView() {
     qaState.diff = 'all';
     qaState.topic = 'all';
+    closeQaZoom();
     closeParentModal();
     renderQaView();
     showView('qa');
   }
 
-  if (qaListEl) qaListEl.addEventListener('click', handleAudioBtnClick);
+  if (qaListEl) {
+    qaListEl.addEventListener('click', (e) => {
+      const zBtn = e.target.closest('[data-qa-zoom]');
+      if (zBtn) {
+        openQaZoom(Number(zBtn.dataset.qaZoom));
+        return;
+      }
+      handleAudioBtnClick(e);
+    });
+  }
+  if (qaZoomBody) qaZoomBody.addEventListener('click', handleAudioBtnClick);
+  if (qaZoomCloseBtn) qaZoomCloseBtn.addEventListener('click', closeQaZoom);
+  if (qaZoomPrevBtn) {
+    qaZoomPrevBtn.addEventListener('click', () => {
+      if (qaState.zoomIdx > 0) {
+        qaState.zoomIdx -= 1;
+        renderQaZoom();
+      }
+    });
+  }
+  if (qaZoomNextBtn) {
+    qaZoomNextBtn.addEventListener('click', () => {
+      if (qaState.zoomIdx + 1 < qaState.items.length) {
+        qaState.zoomIdx += 1;
+        renderQaZoom();
+      }
+    });
+  }
+  if (qaZoomModal) {
+    qaZoomModal.addEventListener('click', (e) => {
+      if (e.target === qaZoomModal) closeQaZoom();
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && qaZoomModal && !qaZoomModal.classList.contains('hidden')) {
+      closeQaZoom();
+    }
+  });
   if (parentQaOpenBtn) parentQaOpenBtn.addEventListener('click', openQaView);
   if (qaBackBtn) {
     qaBackBtn.addEventListener('click', () => {
+      closeQaZoom();
       renderHome();
       showView('home');
     });
   }
-  if (qaRerollBtn) qaRerollBtn.addEventListener('click', renderQaView);
+  if (qaRerollBtn) {
+    qaRerollBtn.addEventListener('click', () => {
+      closeQaZoom();
+      renderQaView();
+    });
+  }
 
   function resetActiveSubjectProgress() {
     sessionSolved.clear();

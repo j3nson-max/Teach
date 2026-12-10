@@ -1640,8 +1640,10 @@
 
   function genPackPencilCase(forceTricky, subFilter) {
     const isEasy = currentDifficulty === 'easy';
-    // Dinge aus der Schultasche, die NICHT in die Federmappe gehören (ohne 'school bag' und 'pencil case' selbst)
-    const bagOnly = SCHOOL_BAG.filter((x) => x.en !== 'school bag' && x.en !== 'pencil case');
+    // Eindeutig große Dinge aus der Schultasche (passen klar NICHT in die Federmappe)
+    const bagOnly = SCHOOL_BAG.filter(
+      (x) => !['school bag', 'pencil case', 'sticky tape'].includes(x.en)
+    );
     const mode =
       subFilter === 'choice'
         ? pick(['sort_where', 'pick_in_case', 'odd_one_out'])
@@ -1684,9 +1686,14 @@
       return {
         topicId: 'en2_pack_pencilcase',
         tag: 'In my pencil case? (Find)',
-        prompt: 'Which thing goes in my pencil case? – Was gehört in die Federmappe?',
-        hint: 'Drei Dinge gehören nur in den Schulranzen, genau eins gehört in die Federmappe.',
-        visualHtml: `<div style="text-align:center;margin:0.35rem 0;">${schoolSvg('pencilcase', 96)}</div>`,
+        prompt: 'Which thing goes in my pencil case? – Was gehört IN die Federmappe?',
+        hint: 'Drei Dinge sind zu groß für die Federmappe (Schulranzen) – genau eins passt hinein.',
+        visualHtml: `
+          <div style="display:flex;align-items:center;justify-content:center;gap:0.65rem;margin:0.35rem 0;">
+            ${schoolSvg('pencilcase', 74)}
+            <span style="font-size:1.5rem;font-weight:900;color:var(--ok);">⬅</span>
+            <span class="book-chip" style="font-size:1.25rem;">?</span>
+          </div>`,
         feedbackSpeech: target.en,
         type: 'multiple_choice',
         options: shuffle([target.en, ...dist]),
@@ -1701,9 +1708,14 @@
       return {
         topicId: 'en2_pack_pencilcase',
         tag: 'Not in my pencil case!',
-        prompt: 'What does NOT belong in my pencil case? – Was passt nicht in die Federmappe?',
-        hint: 'Drei Dinge sind aus der Federmappe – suche das eine Ding aus dem Schulranzen!',
-        visualHtml: `<div style="text-align:center;margin:0.35rem 0;">${schoolSvg('pencilcase', 92)}</div>`,
+        prompt: 'What does NOT belong in my pencil case? – Was passt NICHT in die Federmappe?',
+        hint: 'Drei Dinge gehören in die Federmappe – suche das eine große Ding aus dem Schulranzen!',
+        visualHtml: `
+          <div style="display:flex;align-items:center;justify-content:center;gap:0.65rem;margin:0.35rem 0;">
+            ${schoolSvg('pencilcase', 74)}
+            <span style="font-size:1.6rem;" aria-hidden="true">🚫</span>
+            <span class="book-chip" style="font-size:1.25rem;">?</span>
+          </div>`,
         feedbackSpeech: intruder.en,
         type: 'multiple_choice',
         options: shuffle([intruder.en, ...inside]),

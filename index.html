@@ -78,7 +78,7 @@
 
       <p id="section-label" class="section-label">Themen · max. 5 Punkte pro Thema</p>
       <div id="topic-grid" class="topic-grid"></div>
-      <div class="app-version" aria-label="App-Version">Version v33</div>
+      <div class="app-version" aria-label="App-Version">Version v34</div>
     </section>
 
     <!-- ================= FOKUS-MODUS (ÜBUNG / PROBEARBEIT) ================= -->
@@ -189,7 +189,7 @@
         </div>
       </article>
       <p id="live-ref" class="question-ref"></p>
-      <div class="app-version" aria-label="App-Version">Version v33</div>
+      <div class="app-version" aria-label="App-Version">Version v34</div>
     </section>
 
     <!-- ================= ELTERN-PRÜFANSICHT (ALLE AUFGABENTYPEN) ================= -->
@@ -212,6 +212,21 @@
       <div id="qa-list" class="qa-list"></div>
     </section>
   </main>
+
+  <!-- Großansicht für eine einzelne Aufgabe aus der Eltern-Prüfansicht -->
+  <div id="qa-zoom-modal" class="modal-backdrop qa-zoom-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qa-zoom-title">
+    <div class="qa-zoom-sheet">
+      <div class="qa-zoom-topbar">
+        <button type="button" id="qa-zoom-close-btn" class="btn btn-quiet back-btn">← Zurück</button>
+        <span id="qa-zoom-counter" class="focus-step num">1 / 1</span>
+        <div class="qa-zoom-nav">
+          <button type="button" id="qa-zoom-prev-btn" class="btn btn-quiet btn-sm" aria-label="Vorherige Aufgabe">‹</button>
+          <button type="button" id="qa-zoom-next-btn" class="btn btn-quiet btn-sm" aria-label="Nächste Aufgabe">›</button>
+        </div>
+      </div>
+      <div id="qa-zoom-body" class="qa-zoom-body"></div>
+    </div>
+  </div>
 
   <!-- Verstecktes Eltern-Menü (5× auf das „3“-Logo tippen oder 1,5s gedrückt halten) -->
   <div id="parent-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="parent-modal-title">
@@ -362,7 +377,7 @@
       <div class="modal-actions" style="margin-top:1rem;">
         <button type="button" id="parent-cancel-btn" class="btn btn-quiet">Schließen</button>
       </div>
-      <div class="app-version" style="margin-top:0.65rem;" aria-label="App-Version">Version v33</div>
+      <div class="app-version" style="margin-top:0.65rem;" aria-label="App-Version">Version v34</div>
     </div>
   </div>
 

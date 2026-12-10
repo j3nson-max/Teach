@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v52';
+  const APP_VERSION = 'v53';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -3918,6 +3918,8 @@
   function broadcastCurrentHostState() {
     if (!el.viewPractice.classList.contains('hidden')) {
       broadcastLiveQuestion(lastHostStatus || (state.checked ? 'ok' : 'open'), lastHostSummary);
+    } else if (el.viewVocab && !el.viewVocab.classList.contains('hidden') && typeof broadcastLiveVocab === 'function') {
+      broadcastLiveVocab(vocabState.liveStatus || 'open', vocabState.liveSummary || '');
     } else {
       broadcastLiveHome();
     }
@@ -3965,6 +3967,7 @@
 
     const hostIndHome = document.getElementById('host-live-indicator-home');
     const focusLiveBtn = document.getElementById('focus-live-btn');
+    const vocabLiveBtn = document.getElementById('vocab-live-btn');
 
     function updateBadge(badgeEl, st, label) {
       if (!badgeEl) return;
@@ -3988,7 +3991,7 @@
       updateBadge(syncEl.hostStatus, st, label);
       updateBadge(qStatus, st, label);
 
-      [hostIndHome, focusLiveBtn].forEach((btn) => {
+      [hostIndHome, focusLiveBtn, vocabLiveBtn].forEach((btn) => {
         if (!btn) return;
         btn.classList.toggle('is-live', st === 'connected');
         btn.classList.toggle('is-connecting', active && st !== 'connected');
@@ -4034,7 +4037,7 @@
     if (qOff) qOff.classList.remove('hidden');
     if (qOn) qOn.classList.add('hidden');
 
-    ['host-live-indicator-home', 'focus-live-btn'].forEach((id) => {
+    ['host-live-indicator-home', 'focus-live-btn', 'vocab-live-btn'].forEach((id) => {
       const btn = document.getElementById(id);
       if (!btn) return;
       btn.classList.remove('is-live', 'is-connecting');
@@ -4142,6 +4145,9 @@
       syncEl.childStatus.classList.remove('hidden', 'ok', 'retry', 'fail');
       if (data.status === 'open') {
         syncEl.childStatus.textContent = 'Kind bearbeitet diese Aufgabe …';
+      } else if (data.status === 'reveal') {
+        syncEl.childStatus.classList.add('retry');
+        syncEl.childStatus.textContent = 'Karte aufgedeckt – Kind bewertet selbst …';
       } else if (data.status === 'retry') {
         syncEl.childStatus.classList.add('retry');
         syncEl.childStatus.textContent = `1. Versuch: ${data.userSummary} — probiert es noch einmal`;
@@ -4296,8 +4302,10 @@
     liveQuickModal.classList.add('hidden');
   }
 
+  const vocabLiveBtnEl = document.getElementById('vocab-live-btn');
   if (focusLiveBtnEl) focusLiveBtnEl.addEventListener('click', openLiveQuickModal);
   if (homeLiveBtnEl) homeLiveBtnEl.addEventListener('click', openLiveQuickModal);
+  if (vocabLiveBtnEl) vocabLiveBtnEl.addEventListener('click', openLiveQuickModal);
   if (quickStartBtn) quickStartBtn.addEventListener('click', () => startLiveHost());
   if (quickNewBtn) quickNewBtn.addEventListener('click', () => startLiveHost(null, { forceNew: true }));
   if (quickUseBtn) quickUseBtn.addEventListener('click', startFromQuickCodeInput);
@@ -4417,6 +4425,11 @@
     onlyWeak: false,
     currentItem: null,
     currentDir: 'de_en',
+    currentChoices: [],
+    lastPicked: '',
+    liveStatus: 'open',
+    liveSummary: '',
+    liveQKey: '',
     lastId: null,
     revealed: false,
     answered: false
@@ -4620,19 +4633,115 @@
     return `<button type="button" class="audio-play-btn" data-speech="${safe}" data-lang="en-GB" data-rate="0.60">🔊 Anhören</button>`;
   }
 
+  function buildLiveVocabMathHtml() {
+    const item = vocabState.currentItem;
+    if (!item) return '';
+    const isDeToEn = vocabState.currentDir === 'de_en';
+    const promptText = isDeToEn ? item.de : item.en;
+    const targetText = isDeToEn ? item.en : item.de;
+    const wordHtml = `<div class="live-vocab-word">${escapeHtmlQa(promptText)}</div>`;
+
+    if (vocabState.mode === 'flash') {
+      if (vocabState.revealed) {
+        return `${wordHtml}<div style="text-align:center;"><span class="live-vocab-reveal">${escapeHtmlQa(targetText)}</span></div>`;
+      }
+      return wordHtml;
+    }
+
+    if (vocabState.mode === 'choice') {
+      const choices = vocabState.currentChoices || [];
+      return `${wordHtml}<div class="choice-grid">${choices
+        .map((c) => {
+          let cls = 'choice-btn';
+          if (vocabState.answered) {
+            if (c === targetText) cls += ' is-correct';
+            else if (c === vocabState.lastPicked) cls += ' is-wrong';
+          } else if (vocabState.lastPicked && c === vocabState.lastPicked) {
+            cls += ' selected';
+          }
+          return `<span class="${cls}" style="cursor:default;">${escapeHtmlQa(c)}</span>`;
+        })
+        .join('')}</div>`;
+    }
+
+    // write mode
+    const inp = document.getElementById('vocab-write-input');
+    const typed = inp ? inp.value.trim() : '';
+    return `${wordHtml}<div class="inline-math-row">${liveChip(typed, '…')}</div>`;
+  }
+
+  function broadcastLiveVocab(status, userSummary) {
+    if (liveInputTimer) { clearTimeout(liveInputTimer); liveInputTimer = null; }
+    if (!liveHost || !vocabState.currentItem) return;
+    const item = vocabState.currentItem;
+    const isDeToEn = vocabState.currentDir === 'de_en';
+    const boxes = loadVocabBoxes();
+    const boxNum = Number(boxes[item.id]) || 0;
+    const ms = getVocabMasterySummary();
+    const modeLabel = vocabState.mode === 'flash' ? 'Karteikarten' : vocabState.mode === 'choice' ? 'Auswählen' : 'Schreiben';
+    const stepText = `${boxNum === 0 ? 'Neu' : `Box ${boxNum}/3`} · ${ms.secure}/${ms.total} sicher`;
+    const promptText = isDeToEn
+      ? `Wie heißt „${item.de}“ auf Englisch?`
+      : `Was bedeutet „${item.en}“ auf Deutsch?`;
+    const explainText = `${item.en} = ${item.de}`;
+    const showVisual = isDeToEn || vocabState.revealed || vocabState.answered;
+
+    vocabState.liveStatus = status || 'open';
+    vocabState.liveSummary = userSummary || '';
+    vocabState.liveQKey = `${stepText}|${promptText}|${explainText}`;
+
+    liveHost.publish({
+      kind: 'question',
+      ts: Date.now(),
+      appVersion: APP_VERSION,
+      syncProto: SYNC_PROTO,
+      step: stepText,
+      topicLabel: `🗂️ Vokabeltrainer · ${item.categoryLabel} (${modeLabel})`,
+      prompt: promptText,
+      visualHtml: showVisual ? (item.visualHtml || '') : '',
+      mathHtml: buildLiveVocabMathHtml(),
+      ref: isDeToEn ? 'DE → EN' : 'EN → DE',
+      explain: explainText,
+      status: vocabState.liveStatus,
+      userSummary: vocabState.liveSummary
+    });
+  }
+
+  function scheduleLiveVocabInputBroadcast() {
+    if (!liveHost || vocabState.answered || !vocabState.currentItem) return;
+    if (liveInputTimer) clearTimeout(liveInputTimer);
+    liveInputTimer = setTimeout(() => {
+      liveInputTimer = null;
+      if (!liveHost || vocabState.answered || !vocabState.currentItem) return;
+      liveHost.publish({
+        kind: 'input',
+        ts: Date.now(),
+        appVersion: APP_VERSION,
+        syncProto: SYNC_PROTO,
+        qKey: vocabState.liveQKey,
+        mathHtml: buildLiveVocabMathHtml()
+      });
+    }, 110);
+  }
+
   function nextVocabCard() {
     const pool = getFilteredVocabPool();
     const item = pickNextVocabItem(pool);
     vocabState.currentItem = item;
     vocabState.lastId = item ? item.id : null;
+    vocabState.currentChoices = [];
+    vocabState.lastPicked = '';
     vocabState.revealed = false;
     vocabState.answered = false;
+    vocabState.liveStatus = 'open';
+    vocabState.liveSummary = '';
     vocabState.currentDir =
       vocabState.dir === 'mix'
         ? (Math.random() < 0.5 ? 'de_en' : 'en_de')
         : vocabState.dir;
     renderVocabBoxBar();
     renderVocabCard();
+    broadcastLiveVocab('open', '');
   }
 
   function renderVocabCard() {
@@ -4737,6 +4846,7 @@
         dist.push(...pickDistractors(otherCat, 3 - dist.length, used));
       }
       const choices = [targetText, ...dist].sort(() => Math.random() - 0.5);
+      vocabState.currentChoices = choices;
       interactEl.innerHTML = `
         <div class="choice-grid">
           ${choices.map((c) => `<button type="button" class="choice-btn" data-vchoice="${escapeHtmlQa(c)}">${escapeHtmlQa(c)}</button>`).join('')}
@@ -4753,10 +4863,13 @@
       </div>
     `;
     const inp = document.getElementById('vocab-write-input');
-    if (inp && !isTouchViewport()) inp.focus();
+    if (inp) {
+      inp.addEventListener('input', scheduleLiveVocabInputBroadcast);
+      if (!isTouchViewport()) inp.focus();
+    }
   }
 
-  function finishVocabQuizAnswer(isCorrect, targetText, item) {
+  function finishVocabQuizAnswer(isCorrect, targetText, item, userAnswer) {
     vocabState.answered = true;
     const visEl = document.getElementById('vocab-visual');
     const fbEl = document.getElementById('vocab-feedback');
@@ -4767,6 +4880,7 @@
     updateVocabBox(item.id, isCorrect);
     playTone(isCorrect);
     if (isCorrect) creditVocabSmileyPoint();
+    broadcastLiveVocab(isCorrect ? 'ok' : 'fail', userAnswer || targetText);
 
     const audioHtml = `<div class="feedback-audio-row">${renderVocabAudioBtn(item.en)}</div>`;
     if (fbEl) {
@@ -4785,7 +4899,8 @@
     const inp = document.getElementById('vocab-write-input');
     const btn = document.getElementById('vocab-write-check-btn');
     if (!inp) return;
-    const raw = normVocabText(inp.value);
+    const rawDisplay = inp.value.trim();
+    const raw = normVocabText(rawDisplay);
     if (!raw) {
       inp.focus();
       return;
@@ -4800,7 +4915,7 @@
     inp.disabled = true;
     inp.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
     if (btn) btn.disabled = true;
-    finishVocabQuizAnswer(isCorrect, targetText, item);
+    finishVocabQuizAnswer(isCorrect, targetText, item, rawDisplay);
   }
 
   function openVocabTrainer() {
@@ -4875,6 +4990,7 @@
       if (e.target.closest('#vocab-flip-btn')) {
         vocabState.revealed = true;
         renderVocabCard();
+        broadcastLiveVocab('reveal', '');
         return;
       }
       const flBtn = e.target.closest('[data-vflash]');
@@ -4890,13 +5006,14 @@
         const item = vocabState.currentItem;
         const targetText = vocabState.currentDir === 'de_en' ? item.en : item.de;
         const picked = chBtn.dataset.vchoice;
+        vocabState.lastPicked = picked;
         const isCorrect = picked === targetText;
         vocabViewEl.querySelectorAll('[data-vchoice]').forEach((b) => {
           b.disabled = true;
           if (b.dataset.vchoice === targetText) b.classList.add('is-correct');
           else if (b === chBtn && !isCorrect) b.classList.add('is-wrong');
         });
-        finishVocabQuizAnswer(isCorrect, targetText, item);
+        finishVocabQuizAnswer(isCorrect, targetText, item, picked);
         return;
       }
       if (e.target.closest('#vocab-write-check-btn')) {

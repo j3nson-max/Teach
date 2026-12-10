@@ -1017,14 +1017,16 @@
     const cL = missingPos === 'left' ? '?' : leftWord;
     const cM = missingPos === 'center' ? '?' : midWord;
     const cR = missingPos === 'right' ? '?' : rightWord;
+    const cellSpan = (txt, isMissing) =>
+      `<span class="book-table-center is-word${isMissing ? ' is-missing' : ''}">${txt}</span>`;
     const tableHtml = `
-      <div class="book-table" style="max-width:420px;margin:0.4rem auto;">
+      <div class="book-table" style="margin:0.4rem auto;">
         <div class="book-table-head">− 1</div>
         <div class="book-table-head">Number</div>
         <div class="book-table-head">+ 1</div>
-        <div class="book-table-cell"><span class="book-table-center">${cL}</span></div>
-        <div class="book-table-cell"><span class="book-table-center">${cM}</span></div>
-        <div class="book-table-cell"><span class="book-table-center">${cR}</span></div>
+        <div class="book-table-cell">${cellSpan(cL, missingPos === 'left')}</div>
+        <div class="book-table-cell">${cellSpan(cM, missingPos === 'center')}</div>
+        <div class="book-table-cell">${cellSpan(cR, missingPos === 'right')}</div>
       </div>`;
 
     if (!isEasy && forceTricky) {

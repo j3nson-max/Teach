@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v48';
+  const APP_VERSION = 'v49';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -2514,7 +2514,11 @@
       }
       el.feedbackBanner.innerHTML = `<strong>★ ${cheer}</strong> ${q.explain}${medalBannerHtml}${enFeedbackAudioHtml}`;
     } else {
-      el.feedbackBanner.innerHTML = `<strong>Hier ist die Lösung:</strong> ${q.explain}${enFeedbackAudioHtml}`;
+      const solText = formatPrintExpected(q);
+      const solHtml = solText
+        ? `<div class="feedback-solution-box"><span class="feedback-solution-label">✓ Richtige Antwort</span><div class="feedback-solution-value">${escapeHtmlQa(solText)}</div></div>`
+        : '';
+      el.feedbackBanner.innerHTML = `${solHtml}<div class="feedback-explain">${q.explain}</div>${enFeedbackAudioHtml}`;
     }
 
     el.nextBtn.textContent =

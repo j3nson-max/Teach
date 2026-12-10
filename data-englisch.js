@@ -1680,23 +1680,34 @@
       };
     }
 
+    function packOptionGridHtml(items) {
+      return `
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.5rem;max-width:340px;margin:0.35rem auto;">
+          ${items
+            .map(
+              (x) => `
+              <div style="background:var(--bg-soft,#f5eef3);border:1.5px solid var(--line,#ece2e9);border-radius:12px;padding:0.45rem 0.4rem;text-align:center;">
+                ${schoolSvg(x.svgKey, 60)}
+                <div style="font-size:0.86rem;font-weight:800;color:var(--ink,#2b2330);margin-top:0.2rem;">${x.en}</div>
+              </div>`
+            )
+            .join('')}
+        </div>`;
+    }
+
     if (mode === 'pick_in_case') {
       const target = pick(PENCIL_CASE);
-      const dist = shuffle(bagOnly).slice(0, 3).map((x) => x.en);
+      const distItems = shuffle(bagOnly).slice(0, 3);
+      const optionItems = shuffle([target, ...distItems]);
       return {
         topicId: 'en2_pack_pencilcase',
         tag: 'In my pencil case? (Find)',
         prompt: 'Which thing goes in my pencil case? – Was gehört IN die Federmappe?',
-        hint: 'Drei Dinge sind zu groß für die Federmappe (Schulranzen) – genau eins passt hinein.',
-        visualHtml: `
-          <div style="display:flex;align-items:center;justify-content:center;gap:0.65rem;margin:0.35rem 0;">
-            ${schoolSvg('pencilcase', 74)}
-            <span style="font-size:1.5rem;font-weight:900;color:var(--ok);">⬅</span>
-            <span class="book-chip" style="font-size:1.25rem;">?</span>
-          </div>`,
+        hint: 'Schau dir die 4 Bilder an: Drei Dinge gehören in den Schulranzen, genau eins passt in die Federmappe.',
+        visualHtml: packOptionGridHtml(optionItems),
         feedbackSpeech: target.en,
         type: 'multiple_choice',
-        options: shuffle([target.en, ...dist]),
+        options: optionItems.map((x) => x.en),
         expected: target.en,
         explain: `„${target.en}“ (${target.de}) gehört in die Federmappe (pencil case).`
       };
@@ -1704,21 +1715,17 @@
 
     if (mode === 'odd_one_out') {
       const intruder = pick(bagOnly);
-      const inside = shuffle(PENCIL_CASE).slice(0, 3).map((x) => x.en);
+      const insideItems = shuffle(PENCIL_CASE).slice(0, 3);
+      const optionItems = shuffle([intruder, ...insideItems]);
       return {
         topicId: 'en2_pack_pencilcase',
         tag: 'Not in my pencil case!',
         prompt: 'What does NOT belong in my pencil case? – Was passt NICHT in die Federmappe?',
-        hint: 'Drei Dinge gehören in die Federmappe – suche das eine große Ding aus dem Schulranzen!',
-        visualHtml: `
-          <div style="display:flex;align-items:center;justify-content:center;gap:0.65rem;margin:0.35rem 0;">
-            ${schoolSvg('pencilcase', 74)}
-            <span style="font-size:1.6rem;" aria-hidden="true">🚫</span>
-            <span class="book-chip" style="font-size:1.25rem;">?</span>
-          </div>`,
+        hint: 'Schau dir die 4 Bilder an: Drei Dinge gehören in die Federmappe – suche das eine große Ding aus dem Schulranzen!',
+        visualHtml: packOptionGridHtml(optionItems),
         feedbackSpeech: intruder.en,
         type: 'multiple_choice',
-        options: shuffle([intruder.en, ...inside]),
+        options: optionItems.map((x) => x.en),
         expected: intruder.en,
         explain: `„${intruder.en}“ (${intruder.de}) ist zu groß für die Federmappe und gehört in den Schulranzen (school bag).`
       };

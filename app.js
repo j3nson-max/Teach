@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v59';
+  const APP_VERSION = 'v60';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -4973,7 +4973,11 @@
 
     let printMode =
       initialMode ||
-      (vocabState.cat === 'u2' || vocabState.cat === 'school' ? 'u2_cards' : 'all_table');
+      (vocabState.cat === 'u2' || vocabState.cat === 'school'
+        ? 'u2_cards'
+        : vocabState.cat === 'numbers'
+          ? 'num_10_20'
+          : 'all_table');
 
     function buildAllTableBody() {
       const groupOrder = ['Farben', 'Zahlen', 'Anglizismen', 'Federmäppchen', 'Schultasche', 'Eigene'];
@@ -5055,6 +5059,57 @@
         .join('');
     }
 
+    function buildNumberVisualSvg(n) {
+      // Kindgerechtes 20er-Feld (obere 10er-Reihe + untere Einer-Reihe) + klare Ziffer
+      const dots = [];
+      for (let i = 0; i < n; i += 1) {
+        const row = i < 10 ? 0 : 1;
+        const col = i % 10;
+        const cx = 10 + col * 10 + (col >= 5 ? 3 : 0);
+        const cy = 50 + row * 12;
+        const fill = row === 0 ? '#b83b73' : '#0284c7';
+        dots.push(`<circle cx="${cx}" cy="${cy}" r="3.6" fill="${fill}"/>`);
+      }
+      return `<svg viewBox="0 0 116 74" width="116" height="74" style="width:100%!important;height:auto!important;max-width:116px;" aria-hidden="true">
+        <rect x="33" y="2" width="50" height="34" rx="10" fill="#fcebf3" stroke="#b83b73" stroke-width="2.2"/>
+        <text x="58" y="27" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-size="22" font-weight="800" fill="#962c5b">${n}</text>
+        <rect x="3" y="42" width="110" height="28" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+        <line x1="58" y1="43" x2="58" y2="69" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="2 2"/>
+        ${dots.join('')}
+      </svg>`;
+    }
+
+    function buildNumbers10to20CardsBody() {
+      const deWords = {
+        10: 'zehn', 11: 'elf', 12: 'zwölf', 13: 'dreizehn', 14: 'vierzehn',
+        15: 'fünfzehn', 16: 'sechzehn', 17: 'siebzehn', 18: 'achtzehn',
+        19: 'neunzehn', 20: 'zwanzig'
+      };
+      const numItems = all
+        .filter((item) => item.category === 'numbers')
+        .map((item) => ({ ...item, n: Number(item.de) }))
+        .filter((item) => item.n >= 10 && item.n <= 20)
+        .sort((a, b) => a.n - b.n);
+
+      return `
+        <section class="print-vocab-section">
+          <h2 class="print-vocab-heading">🔢 Numbers 10–20 (Zahlen von zehn bis zwanzig)</h2>
+          <div class="print-vocab-card-grid">
+            ${numItems
+              .map(
+                (r) => `
+                <div class="print-vocab-card">
+                  <span class="print-vocab-card-chk" aria-hidden="true">☐</span>
+                  <div class="print-vocab-card-img" style="width:100%;height:auto;">${buildNumberVisualSvg(r.n)}</div>
+                  <div class="print-vocab-card-en">${escapeHtmlQa(r.en)}</div>
+                  <div class="print-vocab-card-de">${r.n} · ${deWords[r.n] || r.n}</div>
+                </div>`
+              )
+              .join('')}
+          </div>
+        </section>`;
+    }
+
     function exitVocabPrint() {
       document.body.classList.remove('print-preview-mode');
     }
@@ -5064,13 +5119,18 @@
       const bar = clone.querySelector('.print-preview-bar');
       if (bar) bar.remove();
       const cssHref = new URL('styles.css', window.location.href).href;
-      const isU2 = printMode === 'u2_cards';
-      const titleStr = isU2
-        ? `Englisch Unit 2 Bild-Vokabeln (${today})`
-        : `Englisch Vokabelliste EN-DE (${today})`;
-      const fileName = isU2
-        ? `Englisch-Unit2-Bildvokabeln-${today.replace(/\./g, '-')}.html`
-        : `Englisch-Vokabelliste-${today.replace(/\./g, '-')}.html`;
+      const titleStr =
+        printMode === 'u2_cards'
+          ? `Englisch Unit 2 Bild-Vokabeln (${today})`
+          : printMode === 'num_10_20'
+            ? `Englisch Zahlen 10-20 Bild-Vokabeln (${today})`
+            : `Englisch Vokabelliste EN-DE (${today})`;
+      const fileName =
+        printMode === 'u2_cards'
+          ? `Englisch-Unit2-Bildvokabeln-${today.replace(/\./g, '-')}.html`
+          : printMode === 'num_10_20'
+            ? `Englisch-Zahlen-10-20-${today.replace(/\./g, '-')}.html`
+            : `Englisch-Vokabelliste-${today.replace(/\./g, '-')}.html`;
       const docHtml = `<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${titleStr}</title><link rel="stylesheet" href="${cssHref}"><style>body{background:#fff;margin:0;padding:12px;}.print-sheet{display:block!important;}</style></head><body><div class="print-sheet">${clone.innerHTML}</div></body></html>`;
       try {
         const file = new File([docHtml], fileName, { type: 'text/html' });
@@ -5094,13 +5154,32 @@
 
     function renderPrintSheet() {
       const isU2 = printMode === 'u2_cards';
+      const isNum = printMode === 'num_10_20';
       const u2Count = all.filter((x) => x.unit === 'u2').length;
       const isIosStandalone = Boolean(window.navigator && window.navigator.standalone);
       const previewHint = isIosStandalone
         ? 'Hinweis (iPhone Home-Bildschirm): Tippe auf „Teilen / Speichern“ → Drucken oder „In Dateien sichern“.'
         : isU2
           ? 'Kindgerechte A4-Bildkarten für Unit 2 (School things): Bild + Englisch → Deutsch mit Abhak-Kästchen.'
-          : 'A4-Druckansicht: Alle englischen Vokabeln (EN → DE) nach Kategorien gruppiert – mit Abhak-Kästchen.';
+          : isNum
+            ? 'Kindgerechte A4-Zahlenkarten für 10–20: Ziffer + 20er-Punktebild + Englisch → Deutsch (passt auf 1 A4-Seite).'
+            : 'A4-Druckansicht: Alle englischen Vokabeln (EN → DE) nach Kategorien gruppiert – mit Abhak-Kästchen.';
+
+      const headerTitle = isU2
+        ? 'Englisch Klasse 3 — Unit 2: Bild-Vokabeln (EN → DE)'
+        : isNum
+          ? 'Englisch Klasse 3 — Zahlen 10–20 (EN → DE)'
+          : 'Englisch Klasse 3 — Vokabelliste (EN → DE)';
+      const headerSub = isU2
+        ? `Flex & Flory 3 · School things · ${u2Count} Bild-Vokabeln`
+        : isNum
+          ? 'Flex & Flory 3 · Numbers 10–20 · 11 Bildkarten'
+          : `Flex & Flory 3 · ${all.length} Vokabeln`;
+      const bodyHtml = isU2
+        ? buildUnit2CardsBody()
+        : isNum
+          ? buildNumbers10to20CardsBody()
+          : buildAllTableBody();
 
       printSheet.innerHTML = `
         <div class="print-preview-bar" role="region" aria-label="Druckansicht Vokabelliste">
@@ -5110,23 +5189,24 @@
             <button type="button" id="print-vocab-share-btn" class="btn btn-secondary">📤 Teilen / Speichern</button>
           </div>
           <div class="print-vocab-mode-switch" role="radiogroup" aria-label="Druckvorlage wählen">
-            <button type="button" class="subfilter-btn${!isU2 ? ' is-active' : ''}" data-vprint-mode="all_table">Alle Vokabeln (${all.length})</button>
+            <button type="button" class="subfilter-btn${printMode === 'all_table' ? ' is-active' : ''}" data-vprint-mode="all_table">Alle Vokabeln (${all.length})</button>
             <button type="button" class="subfilter-btn${isU2 ? ' is-active' : ''}" data-vprint-mode="u2_cards">🖼️ Unit 2 Bild-Vokabeln (${u2Count})</button>
+            <button type="button" class="subfilter-btn${isNum ? ' is-active' : ''}" data-vprint-mode="num_10_20">🔢 Zahlen 10–20 (11)</button>
           </div>
           <div class="print-preview-hint">${previewHint}</div>
         </div>
         <div class="print-page">
           <div class="print-header">
             <div>
-              <h1>${isU2 ? 'Englisch Klasse 3 — Unit 2: Bild-Vokabeln (EN → DE)' : 'Englisch Klasse 3 — Vokabelliste (EN → DE)'}</h1>
-              <div class="print-subtitle">${isU2 ? `Flex & Flory 3 · School things · ${u2Count} Bild-Vokabeln` : `Flex & Flory 3 · ${all.length} Vokabeln`} · Stand: ${today}</div>
+              <h1>${headerTitle}</h1>
+              <div class="print-subtitle">${headerSub} · Stand: ${today}</div>
             </div>
             <div class="print-meta">
               <div>Name: _______________________</div>
               <div>Datum: ${today}</div>
             </div>
           </div>
-          ${isU2 ? buildUnit2CardsBody() : buildAllTableBody()}
+          ${bodyHtml}
         </div>
       `;
 

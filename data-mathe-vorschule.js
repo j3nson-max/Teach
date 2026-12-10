@@ -124,7 +124,7 @@
     }[n] || [[32, 32]];
     return `<svg viewBox="0 0 64 64" width="76" height="76" style="display:inline-block;vertical-align:middle;" aria-hidden="true">
       <rect x="4" y="4" width="56" height="56" rx="12" fill="#ffffff" stroke="#334155" stroke-width="3"/>
-      ${dots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5.6" fill="#b83b73"/>`).join('')}
+      ${dots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5.6" fill="var(--accent)"/>`).join('')}
     </svg>`;
   }
 
@@ -867,6 +867,11 @@
     shortTitle: 'Vorschule',
     subtitle: 'Kita · Vorschule (5–6 Jahre) · Zahlen bis 10',
     storageBucket: 'mathe_vorschule',
+    accent: '#0284c7',
+    accentDark: '#0369a1',
+    accentSoft: '#e0f2fe',
+    accentRing: 'rgba(2, 132, 199, 0.16)',
+    accentGlow: 'rgba(2, 132, 199, 0.28)',
     TOPICS,
     setDifficulty,
     getDifficulty,

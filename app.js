@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v45';
+  const APP_VERSION = 'v46';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -1229,13 +1229,20 @@
     try { localStorage.setItem(NUM_INPUT_MODE_KEY, mode); } catch (_) {}
   }
 
+  const EN_NUMBER_RANGE_TOPICS = new Set(['en1_numbers', 'en1_neighbours', 'en1_listen']);
+  const EN_NUMBER_RANGE_OPTS = [
+    { id: 'all', label: '0–20' },
+    { id: '1-10', label: '1–10' },
+    { id: '10-20', label: '10–20' }
+  ];
+
   function buildNumberChoices(q) {
     if (Array.isArray(q._numChoices) && q._numChoices.length >= 4) return q._numChoices;
     const ans = Number(q.expected);
     const set = new Set([ans]);
     const isSmall = (q.topicId && q.topicId.startsWith('en')) || (ans >= 0 && ans <= 20 && !q.inlinePrefix);
-    const minVal = 0;
-    const maxVal = isSmall ? 20 : Math.max(1000, ans + 50);
+    const minVal = q.numRange === '1-10' ? 1 : q.numRange === '10-20' ? 10 : 0;
+    const maxVal = q.numRange === '1-10' ? 10 : isSmall ? 20 : Math.max(1000, ans + 50);
 
     const candidates = [];
     if (isSmall) {
@@ -1281,10 +1288,11 @@
     const bar = document.getElementById('topic-subfilter-bar');
     if (!bar) return;
     const opts = !state.isExam && state.mode && TOPIC_SUBFILTERS[state.mode];
+    const showEnRange = !state.isExam && state.mode && EN_NUMBER_RANGE_TOPICS.has(state.mode);
     const curQ = state.questions && state.questions[state.index];
     const showNumMode = Boolean(curQ && curQ.type === 'single_number');
 
-    if (!opts && !showNumMode) {
+    if (!opts && !showEnRange && !showNumMode) {
       bar.classList.add('hidden');
       bar.innerHTML = '';
       return;
@@ -1302,10 +1310,18 @@
           .join('')
       );
     }
-    if (opts && showNumMode) {
-      parts.push('<span class="subfilter-sep" aria-hidden="true"></span>');
+    if (showEnRange) {
+      if (parts.length > 0) parts.push('<span class="subfilter-sep" aria-hidden="true"></span>');
+      const activeRange = state.numRange || 'all';
+      parts.push(
+        EN_NUMBER_RANGE_OPTS.map(
+          (o) =>
+            `<button type="button" class="subfilter-btn ${o.id === activeRange ? 'is-active' : ''}" data-num-range="${o.id}" aria-pressed="${o.id === activeRange}">${o.label}</button>`
+        ).join('')
+      );
     }
     if (showNumMode) {
+      if (parts.length > 0) parts.push('<span class="subfilter-sep" aria-hidden="true"></span>');
       const m = state.numberInputMode || 'keyboard';
       parts.push(
         `<button type="button" class="subfilter-btn ${m === 'keyboard' ? 'is-active' : ''}" data-num-mode="keyboard" aria-pressed="${m === 'keyboard'}">⌨️ Eintippen</button>` +
@@ -1320,7 +1336,15 @@
       btn.addEventListener('click', () => {
         const nextFilter = btn.dataset.subfilter;
         if (nextFilter === state.subFilter) return;
-        startSession(state.mode, { subFilter: nextFilter, forceFresh: true });
+        startSession(state.mode, { subFilter: nextFilter, numRange: state.numRange, forceFresh: true });
+      });
+    });
+
+    bar.querySelectorAll('[data-num-range]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextRange = btn.dataset.numRange;
+        if (nextRange === (state.numRange || 'all')) return;
+        startSession(state.mode, { subFilter: state.subFilter, numRange: nextRange, forceFresh: true });
       });
     });
 
@@ -1409,6 +1433,7 @@
       isExam: Boolean(state.isExam),
       weakTargetTag: state.weakTargetTag || null,
       subFilter: state.subFilter || 'all',
+      numRange: state.numRange || 'all',
       difficulty: MatheData.getDifficulty ? MatheData.getDifficulty() : 'normal',
       questions: state.questions,
       index: resumeIndex,
@@ -1460,6 +1485,7 @@
       state.isExam = Boolean(saved.isExam);
       state.weakTargetTag = saved.weakTargetTag || null;
       state.subFilter = saved.subFilter || 'all';
+      state.numRange = saved.numRange || 'all';
       state.questions = saved.questions;
       state.index = saved.index;
       state.streak = saved.streak || 0;
@@ -1475,11 +1501,13 @@
     state.isExam = modeId === 'probearbeit';
     state.weakTargetTag = targetTag;
     state.subFilter = extraOpt && extraOpt.subFilter ? extraOpt.subFilter : 'all';
+    state.numRange = extraOpt && extraOpt.numRange ? extraOpt.numRange : 'all';
     if (modeId === 'schwaechen') {
       state.questions = generateWeaknessQuestions(state.weakTargetTag ? 10 : 12, state.weakTargetTag);
     } else {
       state.questions = MatheData.generateSession(modeId, getActiveReviewQueue(), sessionSolved, {
-        subFilter: state.subFilter
+        subFilter: state.subFilter,
+        numRange: state.numRange
       });
     }
     state.index = 0;

@@ -915,7 +915,7 @@
     const distractors = shuffle(COLOURS.filter((c) => c.en !== item.en)).slice(0, 3).map((c) => c.en);
     return {
       topicId: 'en1_colours',
-      tag: 'Read and match (Colours)',
+      tag: mode === 'de_to_en' ? 'Colours (DE → EN)' : 'Colours (Farbe → EN)',
       prompt: mode === 'de_to_en'
         ? `What colour is „${item.de}“ in English?`
         : 'Look at the colour. – Welche Farbe ist das auf Englisch?',
@@ -1030,11 +1030,14 @@
       </div>`;
 
     if (!isEasy && forceTricky) {
+      const hL = missingPos === 'left' ? `? (${mid - 1})` : `${leftWord} (${mid - 1})`;
+      const hM = missingPos === 'center' ? `? (${mid})` : `${midWord} (${mid})`;
+      const hR = missingPos === 'right' ? `? (${mid + 1})` : `${rightWord} (${mid + 1})`;
       return {
         topicId: 'en1_neighbours',
         tag: 'Number Neighbours',
         prompt: 'What number is the neighbour? – Schreibe die fehlende Zahl auf Englisch.',
-        hint: `Zähle weiter: ${leftWord} (${mid - 1}) – ${midWord} (${mid}) – ${rightWord} (${mid + 1}). Anfangsbuchstabe: ${answerObj.en[0]}…`,
+        hint: `Zähle weiter: ${hL} – ${hM} – ${hR}. Hilfe: ${firstLetterMask(answerObj.en)}`,
         visualHtml: tableHtml,
         type: 'text_input',
         placeholder: `${answerObj.en[0]}…`,
@@ -1069,8 +1072,8 @@
       topicId: 'en1_listen',
       tag: 'Listen and write the number',
       prompt: 'Listen and write the number! – Höre zu und tippe die Zahl (0–20) ein.',
-      hint: `Tippe noch einmal auf „Anhören“. Achte genau auf den Unterschied z. B. bei twelve (12) / thirteen (13) oder two (2) / three (3).`,
-      visualHtml: `<div style="text-align:center;margin:0.5rem 0;">${audioButtonHtml(item.en, 'Zahl anhören (en-GB)')}</div>`,
+      hint: `Tippe noch einmal auf „Zahl anhören“ oder „Langsam“. Achte genau auf den Unterschied z. B. bei twelve (12) / thirteen (13) oder two (2) / three (3).`,
+      visualHtml: `<div style="text-align:center;margin:0.5rem 0;">${audioButtonHtml(item.en, 'Zahl anhören')}</div>`,
       speechText: item.en,
       speechLang: 'en-GB',
       autoSpeak: true,
@@ -1185,7 +1188,7 @@
     };
   }
 
-  function genAnglicisms(forceTricky) {
+  function genAnglicisms(forceTricky, subFilter) {
     const isEasy = currentDifficulty === 'easy';
     const item = pick(ANGLICISMS);
     const shown = item.alt && Math.random() < 0.4 ? item.alt : item.en;
@@ -1194,7 +1197,8 @@
     if (item.same) extra.push('Dieses Wort ist auf Englisch und Deutsch gleich!');
     const extraTxt = extra.length ? ' ' + extra.join(' ') : '';
     const visual = `<div style="text-align:center;margin:0.45rem 0;"><div style="font-size:3.2rem;line-height:1.15;">${item.icon}</div></div>`;
-    if (!isEasy && forceTricky) {
+    const isWrite = subFilter === 'write' || (subFilter !== 'choice' && !isEasy && forceTricky);
+    if (isWrite) {
       return {
         topicId: 'en1_anglicisms',
         tag: 'Write Anglicisms',
@@ -1226,7 +1230,7 @@
   /* ---------- Lollipop (Revision Test Aufgabe 2) ---------- */
 
   function lollipopSvg(nums, colouredNum, colourHex) {
-    const cx = 70, cy = 66, r = 58;
+    const cx = 70, cy = 62, r = 56;
     const n = nums.length;
     let wedges = '';
     nums.forEach((num, i) => {
@@ -1237,12 +1241,12 @@
       const fill = num === colouredNum ? colourHex : '#ffffff';
       wedges += `<path d="M${cx} ${cy} L${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1} Z" fill="${fill}" stroke="#334155" stroke-width="2"/>`;
       const am = (a0 + a1) / 2;
-      const tx = (cx + 37 * Math.cos(am)).toFixed(1), ty = (cy + 37 * Math.sin(am) + 6).toFixed(1);
+      const tx = (cx + 36 * Math.cos(am)).toFixed(1), ty = (cy + 36 * Math.sin(am) + 6).toFixed(1);
       const dark = num === colouredNum && ['#1e293b', '#92400e', '#9333ea', '#3b82f6', '#64748b', '#ef4444'].includes(colourHex);
-      wedges += `<text x="${tx}" y="${ty}" text-anchor="middle" font-size="17" font-weight="900" font-family="sans-serif" fill="${dark ? '#ffffff' : '#1e293b'}">${num}</text>`;
+      wedges += `<text x="${tx}" y="${ty}" text-anchor="middle" font-size="16.5" font-weight="900" font-family="sans-serif" fill="${dark ? '#ffffff' : '#1e293b'}">${num}</text>`;
     });
-    return `<svg viewBox="0 0 140 200" width="150" height="214" style="display:block;margin:0 auto;" aria-hidden="true">
-      <rect x="64" y="122" width="12" height="74" rx="5" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+    return `<svg viewBox="0 0 140 162" width="136" height="158" style="display:block;margin:0 auto;" aria-hidden="true">
+      <rect x="64" y="116" width="12" height="42" rx="5" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
       ${wedges}
       <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#334155" stroke-width="2.5"/>
     </svg>`;
@@ -1402,14 +1406,19 @@
 
   /* ---------- Generatoren Unit 2: School things ---------- */
 
-  function genSchoolVocab(topicId, pool, tagLabel, forceTricky) {
+  function genSchoolVocab(topicId, pool, tagLabel, forceTricky, subFilter) {
     const isEasy = currentDifficulty === 'easy';
     const item = pick(pool);
-    const mode = isEasy
-      ? pick(['de_to_en', 'en_to_de'])
-      : forceTricky
-        ? pick(['write_en', 'de_to_en'])
-        : pick(['de_to_en', 'en_to_de', 'write_en']);
+    const mode =
+      subFilter === 'choice'
+        ? pick(['de_to_en', 'en_to_de'])
+        : subFilter === 'write'
+          ? 'write_en'
+          : isEasy
+            ? pick(['de_to_en', 'en_to_de'])
+            : forceTricky
+              ? pick(['write_en', 'de_to_en'])
+              : pick(['de_to_en', 'en_to_de', 'write_en']);
     const altNote = item.alt ? ` Auf dem Arbeitsblatt steht auch kurz „${item.alt}“.` : '';
 
     if (mode === 'write_en') {
@@ -1435,7 +1444,7 @@
       const dist = shuffle(pool.filter((x) => x.en !== item.en)).slice(0, 3).map((x) => x.de);
       return {
         topicId,
-        tag: tagLabel,
+        tag: `${tagLabel} (EN → DE)`,
         prompt: 'Read and match! – Was bedeutet dieses Wort auf Deutsch?',
         hint: `Höre dir „${shownEn}“ noch einmal genau an.`,
         visualHtml: `<div style="display:flex;align-items:center;justify-content:center;gap:0.8rem;flex-wrap:wrap;margin:0.4rem 0;"><span class="book-chip" style="font-size:1.2rem;">${shownEn}</span> ${audioButtonHtml(shownEn, 'Anhören')}</div>`,
@@ -1452,7 +1461,7 @@
     const dist = shuffle(pool.filter((x) => x.en !== item.en)).slice(0, 3).map((x) => x.en);
     return {
       topicId,
-      tag: tagLabel,
+      tag: `${tagLabel} (Bild → EN)`,
       prompt: 'What is it in English? – Wie heißt das auf Englisch?',
       hint: `Das Bild zeigt: ${item.de} · Anfangsbuchstabe: ${shown[0]}…`,
       visualHtml: `<div style="text-align:center;margin:0.45rem 0;">${schoolSvg(item.svgKey)}</div>`,
@@ -1632,9 +1641,9 @@
       case 'en1_neighbours': return genNeighbours(forceTricky);
       case 'en1_listen': return genListenNumbers(forceTricky);
       case 'en1_aboutme': return genAboutMe(forceTricky);
-      case 'en1_anglicisms': return genAnglicisms(forceTricky);
-      case 'en2_pencilcase': return genSchoolVocab('en2_pencilcase', PENCIL_CASE, 'In my pencil case', forceTricky);
-      case 'en2_schoolbag': return genSchoolVocab('en2_schoolbag', SCHOOL_BAG, 'In my school bag', forceTricky);
+      case 'en1_anglicisms': return genAnglicisms(forceTricky, subFilter);
+      case 'en2_pencilcase': return genSchoolVocab('en2_pencilcase', PENCIL_CASE, 'In my pencil case', forceTricky, subFilter);
+      case 'en2_schoolbag': return genSchoolVocab('en2_schoolbag', SCHOOL_BAG, 'In my school bag', forceTricky, subFilter);
       case 'en2_riddles': return genSchoolRiddles(forceTricky);
       case 'en2_scrambled': return genScrambled(forceTricky);
       case 'en2_readcount': return genReadCount(forceTricky);

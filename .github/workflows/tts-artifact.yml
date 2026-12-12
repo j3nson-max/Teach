@@ -9,19 +9,21 @@ on:
         default: 'vorlesen'
         type: string
       voice:
-        description: 'Vorlesestimme'
+        description: 'Vorlesestimme (MultilingualNeural klingt am menschlichsten)'
         required: true
-        default: 'de-DE-AmalaNeural'
+        default: 'de-DE-SeraphinaMultilingualNeural'
         type: choice
         options:
-          - de-DE-AmalaNeural
+          - de-DE-SeraphinaMultilingualNeural
+          - de-DE-FlorianMultilingualNeural
           - de-DE-KatjaNeural
+          - de-DE-AmalaNeural
           - de-DE-ConradNeural
           - en-GB-LibbyNeural
       rate:
-        description: 'Sprechtempo (z. B. -10% für ruhiges Vorlesen)'
+        description: 'Sprechtempo (+0% klingt am natürlichsten, max. -5%)'
         required: true
-        default: '-10%'
+        default: '+0%'
         type: string
       text:
         description: 'Vorlesetext (optional Absätze mit || trennen)'
@@ -39,7 +41,7 @@ jobs:
       - name: Install edge-tts
         run: pip install --quiet --upgrade edge-tts
 
-      - name: Generate MP3 (pure Python, no ffmpeg needed)
+      - name: Generate MP3 (pure Python, natural prosody)
         env:
           TTS_TEXT: ${{ inputs.text }}
           TTS_VOICE: ${{ inputs.voice }}
@@ -50,8 +52,8 @@ jobs:
           import asyncio, os, re, tempfile, edge_tts
 
           raw = os.environ.get("TTS_TEXT", "").strip()
-          voice = os.environ.get("TTS_VOICE", "de-DE-AmalaNeural")
-          rate = os.environ.get("TTS_RATE", "-10%")
+          voice = os.environ.get("TTS_VOICE", "de-DE-SeraphinaMultilingualNeural")
+          rate = os.environ.get("TTS_RATE", "+0%")
           fname = re.sub(r"[^a-zA-Z0-9_-]", "_", os.environ.get("TTS_FILENAME", "vorlesen")).strip("_") or "vorlesen"
 
           if not raw:
@@ -64,12 +66,12 @@ jobs:
 
           parts = []
           for b in blocks:
-              if len(b) <= 700:
+              if len(b) <= 1500:
                   parts.append(b)
               else:
                   cur = ""
                   for sent in re.split(r"(?<=[.!?])\s+", b):
-                      if cur and len(cur) + len(sent) + 1 > 700:
+                      if cur and len(cur) + len(sent) + 1 > 1500:
                           parts.append(cur.strip())
                           cur = sent
                       else:

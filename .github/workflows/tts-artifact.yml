@@ -1,0 +1,112 @@
+name: Generate Vorlese-MP3 (Temporary Artifact)
+
+on:
+  workflow_dispatch:
+    inputs:
+      filename:
+        description: 'Dateiname der MP3 (ohne .mp3)'
+        required: true
+        default: 'vorlesen'
+        type: string
+      voice:
+        description: 'Vorlesestimme'
+        required: true
+        default: 'de-DE-AmalaNeural'
+        type: choice
+        options:
+          - de-DE-AmalaNeural
+          - de-DE-KatjaNeural
+          - de-DE-ConradNeural
+          - en-GB-LibbyNeural
+      rate:
+        description: 'Sprechtempo (z. B. -10% für ruhiges Vorlesen)'
+        required: true
+        default: '-10%'
+        type: string
+      text:
+        description: 'Vorlesetext (Absätze mit || trennen für natürliche Pausen)'
+        required: true
+        type: string
+
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install edge-tts
+        run: pip install --quiet edge-tts
+
+      - name: Generate MP3 (paragraph by paragraph with gentle pauses)
+        env:
+          TTS_TEXT: ${{ inputs.text }}
+          TTS_VOICE: ${{ inputs.voice }}
+          TTS_RATE: ${{ inputs.rate }}
+          TTS_FILENAME: ${{ inputs.filename }}
+        run: |
+          python3 - <<'PY'
+          import asyncio, os, re, subprocess, tempfile, edge_tts
+
+          raw = os.environ["TTS_TEXT"].strip()
+          voice = os.environ["TTS_VOICE"]
+          rate = os.environ["TTS_RATE"]
+          fname = re.sub(r"[^a-zA-Z0-9_-]", "_", os.environ["TTS_FILENAME"]).strip("_") or "vorlesen"
+
+          if "||" in raw:
+              parts = [p.strip() for p in raw.split("||") if p.strip()]
+          else:
+              parts = [p.strip() for p in re.split(r"\n\s*\n", raw) if p.strip()]
+
+          out_dir = "out_audio"
+          os.makedirs(out_dir, exist_ok=True)
+          out_mp3 = os.path.join(out_dir, f"{fname}.mp3")
+
+          async def gen_part(idx, txt, tmpdir):
+              path = os.path.join(tmpdir, f"p_{idx:03d}.mp3")
+              for attempt in range(3):
+                  try:
+                      await edge_tts.Communicate(txt, voice, rate=rate).save(path)
+                      if os.path.getsize(path) > 200:
+                          return path
+                  except Exception:
+                      await asyncio.sleep(1.5 * (attempt + 1))
+              raise RuntimeError(f"TTS failed on paragraph {idx + 1}")
+
+          async def main():
+              with tempfile.TemporaryDirectory() as tmpdir:
+                  clips = []
+                  for i, txt in enumerate(parts):
+                      clips.append(await gen_part(i, txt, tmpdir))
+
+                  pause_mp3 = os.path.join(tmpdir, "pause.mp3")
+                  subprocess.run(
+                      ["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono",
+                       "-t", "0.7", "-c:a", "libmp3lame", "-b:a", "48k", pause_mp3],
+                      check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+                  )
+
+                  list_file = os.path.join(tmpdir, "concat.txt")
+                  with open(list_file, "w", encoding="utf-8") as f:
+                      for i, clip in enumerate(clips):
+                          f.write(f"file '{clip}'\n")
+                          if i < len(clips) - 1:
+                              f.write(f"file '{pause_mp3}'\n")
+
+                  subprocess.run(
+                      ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_file,
+                       "-c:a", "libmp3lame", "-b:a", "64k", out_mp3],
+                      check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+                  )
+                  print(f"Created {out_mp3} ({os.path.getsize(out_mp3) // 1024} KB, {len(clips)} paragraphs)")
+
+          asyncio.run(main())
+          PY
+
+      - name: Upload temporary MP3 artifact (auto-deletes after 1 day)
+        uses: actions/upload-artifact@v4
+        with:
+          name: vorlese-mp3
+          path: out_audio/*.mp3
+          retention-days: 1

@@ -4,10 +4,255 @@
     "text": "A bag that you carry on your back.",
     "file": "audio/en/0eb1686bba.mp3"
   },
+  "answer the question!": {
+    "id": "69fb18ec6f",
+    "text": "Answer the question!",
+    "file": "audio/en/69fb18ec6f.mp3"
+  },
+  "ball": {
+    "id": "8bec040649",
+    "text": "ball",
+    "file": "audio/en/8bec040649.mp3"
+  },
+  "basketball": {
+    "id": "468ee5cbd5",
+    "text": "basketball",
+    "file": "audio/en/468ee5cbd5.mp3"
+  },
+  "be a question detective!": {
+    "id": "eb645ca1e6",
+    "text": "Be a question detective!",
+    "file": "audio/en/eb645ca1e6.mp3"
+  },
+  "ben has got a pen, scissors and a rubber. he hasn't got a pencil.": {
+    "id": "964d9e0097",
+    "text": "Ben has got a pen, scissors and a rubber. He hasn't got a pencil.",
+    "file": "audio/en/964d9e0097.mp3"
+  },
+  "ben has got a pencil, a ruler and a book. he hasn't got a rubber.": {
+    "id": "884deff01b",
+    "text": "Ben has got a pencil, a ruler and a book. He hasn't got a rubber.",
+    "file": "audio/en/884deff01b.mp3"
+  },
+  "black": {
+    "id": "466bc8cef3",
+    "text": "black",
+    "file": "audio/en/466bc8cef3.mp3"
+  },
+  "blue": {
+    "id": "4c9a82ce72",
+    "text": "blue",
+    "file": "audio/en/4c9a82ce72.mp3"
+  },
+  "book": {
+    "id": "e7e694c58c",
+    "text": "book",
+    "file": "audio/en/e7e694c58c.mp3"
+  },
+  "brown": {
+    "id": "9166eeff1e",
+    "text": "brown",
+    "file": "audio/en/9166eeff1e.mp3"
+  },
+  "burger": {
+    "id": "7a86b15480",
+    "text": "burger",
+    "file": "audio/en/7a86b15480.mp3"
+  },
+  "choose the right word!": {
+    "id": "1a5a7cd843",
+    "text": "Choose the right word!",
+    "file": "audio/en/1a5a7cd843.mp3"
+  },
+  "clown": {
+    "id": "6725c9e20e",
+    "text": "clown",
+    "file": "audio/en/6725c9e20e.mp3"
+  },
+  "coloured pencil": {
+    "id": "4c827144dc",
+    "text": "coloured pencil",
+    "file": "audio/en/4c827144dc.mp3"
+  },
+  "colours": {
+    "id": "16096b4321",
+    "text": "colours",
+    "file": "audio/en/16096b4321.mp3"
+  },
+  "computer": {
+    "id": "c60266a8ad",
+    "text": "computer",
+    "file": "audio/en/c60266a8ad.mp3"
+  },
+  "cowboy": {
+    "id": "2485101364",
+    "text": "cowboy",
+    "file": "audio/en/2485101364.mp3"
+  },
+  "cupcake": {
+    "id": "1e4ade52b3",
+    "text": "cupcake",
+    "file": "audio/en/1e4ade52b3.mp3"
+  },
+  "do you like apples?": {
+    "id": "9b5b80e845",
+    "text": "Do you like apples?",
+    "file": "audio/en/9b5b80e845.mp3"
+  },
+  "do you like basketball?": {
+    "id": "99313837b3",
+    "text": "Do you like basketball?",
+    "file": "audio/en/99313837b3.mp3"
+  },
+  "do you like cats?": {
+    "id": "93f0576359",
+    "text": "Do you like cats?",
+    "file": "audio/en/93f0576359.mp3"
+  },
+  "do you like cupcakes?": {
+    "id": "414d1aedf7",
+    "text": "Do you like cupcakes?",
+    "file": "audio/en/414d1aedf7.mp3"
+  },
+  "do you like dogs?": {
+    "id": "c040d73b94",
+    "text": "Do you like dogs?",
+    "file": "audio/en/c040d73b94.mp3"
+  },
+  "do you like football?": {
+    "id": "7fb27e5047",
+    "text": "Do you like football?",
+    "file": "audio/en/7fb27e5047.mp3"
+  },
+  "do you like hotdogs?": {
+    "id": "1a0ecba43f",
+    "text": "Do you like hotdogs?",
+    "file": "audio/en/1a0ecba43f.mp3"
+  },
+  "do you like ice cream?": {
+    "id": "621d8bb1e3",
+    "text": "Do you like ice cream?",
+    "file": "audio/en/621d8bb1e3.mp3"
+  },
+  "do you like ketchup?": {
+    "id": "18ba17b143",
+    "text": "Do you like ketchup?",
+    "file": "audio/en/18ba17b143.mp3"
+  },
+  "do you like pizza?": {
+    "id": "f17eefd888",
+    "text": "Do you like pizza?",
+    "file": "audio/en/f17eefd888.mp3"
+  },
+  "do you like teddy bears?": {
+    "id": "a901bbd23d",
+    "text": "Do you like teddy bears?",
+    "file": "audio/en/a901bbd23d.mp3"
+  },
+  "do you like tigers?": {
+    "id": "28145f63ac",
+    "text": "Do you like tigers?",
+    "file": "audio/en/28145f63ac.mp3"
+  },
+  "do you like …?": {
+    "id": "5b7083de2f",
+    "text": "Do you like …?",
+    "file": "audio/en/5b7083de2f.mp3"
+  },
+  "donut": {
+    "id": "d14abf1705",
+    "text": "donut",
+    "file": "audio/en/d14abf1705.mp3"
+  },
+  "eight": {
+    "id": "d479fa0ef9",
+    "text": "eight",
+    "file": "audio/en/d479fa0ef9.mp3"
+  },
+  "eighteen": {
+    "id": "70c6adb615",
+    "text": "eighteen",
+    "file": "audio/en/70c6adb615.mp3"
+  },
+  "eleven": {
+    "id": "cc5a0c5067",
+    "text": "eleven",
+    "file": "audio/en/cc5a0c5067.mp3"
+  },
+  "exercise book": {
+    "id": "db0854d97c",
+    "text": "exercise book",
+    "file": "audio/en/db0854d97c.mp3"
+  },
+  "felt tip": {
+    "id": "5ca5395217",
+    "text": "felt tip",
+    "file": "audio/en/5ca5395217.mp3"
+  },
+  "fifteen": {
+    "id": "5cf896e678",
+    "text": "fifteen",
+    "file": "audio/en/5cf896e678.mp3"
+  },
+  "film": {
+    "id": "ad363a9384",
+    "text": "film",
+    "file": "audio/en/ad363a9384.mp3"
+  },
+  "find out the word!": {
+    "id": "c285ef5827",
+    "text": "Find out the word!",
+    "file": "audio/en/c285ef5827.mp3"
+  },
+  "five": {
+    "id": "4db2c1df46",
+    "text": "five",
+    "file": "audio/en/4db2c1df46.mp3"
+  },
+  "folder": {
+    "id": "afffdd08d8",
+    "text": "folder",
+    "file": "audio/en/afffdd08d8.mp3"
+  },
+  "four": {
+    "id": "9f8f7eec5d",
+    "text": "four",
+    "file": "audio/en/9f8f7eec5d.mp3"
+  },
+  "fourteen": {
+    "id": "8a13a01d70",
+    "text": "fourteen",
+    "file": "audio/en/8a13a01d70.mp3"
+  },
+  "glue": {
+    "id": "bf135d1f23",
+    "text": "glue",
+    "file": "audio/en/bf135d1f23.mp3"
+  },
+  "glue stick": {
+    "id": "62b6f07405",
+    "text": "glue stick",
+    "file": "audio/en/62b6f07405.mp3"
+  },
   "good morning!": {
     "id": "bfba329feb",
     "text": "Good morning!",
     "file": "audio/en/bfba329feb.mp3"
+  },
+  "green": {
+    "id": "bc74f4f071",
+    "text": "green",
+    "file": "audio/en/bc74f4f071.mp3"
+  },
+  "grey": {
+    "id": "7d1f8f911d",
+    "text": "grey",
+    "file": "audio/en/7d1f8f911d.mp3"
+  },
+  "hamburger": {
+    "id": "0428d021a9",
+    "text": "hamburger",
+    "file": "audio/en/0428d021a9.mp3"
   },
   "hello!": {
     "id": "8f7d88e901",
@@ -23,6 +268,31 @@
     "id": "75fc8cee47",
     "text": "Hello! Number twelve is purple. Pencil sharpener.",
     "file": "audio/en/75fc8cee47.mp3"
+  },
+  "hot dog": {
+    "id": "fe123c3796",
+    "text": "hot dog",
+    "file": "audio/en/fe123c3796.mp3"
+  },
+  "how many can you find?": {
+    "id": "6d3e2030ce",
+    "text": "How many can you find?",
+    "file": "audio/en/6d3e2030ce.mp3"
+  },
+  "how many glue sticks are there?": {
+    "id": "adeec7acc6",
+    "text": "How many glue sticks are there?",
+    "file": "audio/en/adeec7acc6.mp3"
+  },
+  "how many scissors are there?": {
+    "id": "eefb2be504",
+    "text": "How many scissors are there?",
+    "file": "audio/en/eefb2be504.mp3"
+  },
+  "how many yellow pencils are in the school bag?": {
+    "id": "734d8e2f5b",
+    "text": "How many yellow pencils are in the school bag?",
+    "file": "audio/en/734d8e2f5b.mp3"
   },
   "how old are you?": {
     "id": "f666f82a7b",
@@ -54,10 +324,60 @@
     "text": "I like football and music.",
     "file": "audio/en/edd04b2b37.mp3"
   },
+  "i speak english!": {
+    "id": "15ae861a1d",
+    "text": "I speak English!",
+    "file": "audio/en/15ae861a1d.mp3"
+  },
+  "i'm eight years old.": {
+    "id": "8963e535ea",
+    "text": "I'm eight years old.",
+    "file": "audio/en/8963e535ea.mp3"
+  },
   "i'm nine years old.": {
     "id": "ecd2308a1f",
     "text": "I'm nine years old.",
     "file": "audio/en/ecd2308a1f.mp3"
+  },
+  "i'm seven years old.": {
+    "id": "232a75ecaf",
+    "text": "I'm seven years old.",
+    "file": "audio/en/232a75ecaf.mp3"
+  },
+  "i'm ten years old.": {
+    "id": "294223ac21",
+    "text": "I'm ten years old.",
+    "file": "audio/en/294223ac21.mp3"
+  },
+  "i've got one pen, two rubbers and two books.": {
+    "id": "c73af7eb03",
+    "text": "I've got one pen, two rubbers and two books.",
+    "file": "audio/en/c73af7eb03.mp3"
+  },
+  "i've got one pencil, two books and one ruler.": {
+    "id": "929d46b603",
+    "text": "I've got one pencil, two books and one ruler.",
+    "file": "audio/en/929d46b603.mp3"
+  },
+  "i've got three books, two pencils and one pen.": {
+    "id": "e670b4e1b1",
+    "text": "I've got three books, two pencils and one pen.",
+    "file": "audio/en/e670b4e1b1.mp3"
+  },
+  "i've got two books, one rubber and two pens.": {
+    "id": "5011cda2c9",
+    "text": "I've got two books, one rubber and two pens.",
+    "file": "audio/en/5011cda2c9.mp3"
+  },
+  "i've got two pencils, one rubber and one ruler.": {
+    "id": "a4038884c6",
+    "text": "I've got two pencils, one rubber and one ruler.",
+    "file": "audio/en/a4038884c6.mp3"
+  },
+  "i've got two pens, two books and one ruler.": {
+    "id": "d8ad40fcb8",
+    "text": "I've got two pens, two books and one ruler.",
+    "file": "audio/en/d8ad40fcb8.mp3"
   },
   "in the blue pencil case, there is a black pencil sharpener and a white rubber.": {
     "id": "43b8501859",
@@ -74,35 +394,195 @@
     "text": "In the blue school bag, there are orange scissors and red, yellow, blue and green pencils.",
     "file": "audio/en/dfd9ec70c9.mp3"
   },
+  "inline-skates": {
+    "id": "8ed9c7f36c",
+    "text": "inline-skates",
+    "file": "audio/en/8ed9c7f36c.mp3"
+  },
+  "inliner": {
+    "id": "323618d40d",
+    "text": "inliner",
+    "file": "audio/en/323618d40d.mp3"
+  },
+  "internet": {
+    "id": "4d0fb475b2",
+    "text": "internet",
+    "file": "audio/en/4d0fb475b2.mp3"
+  },
   "it's sticky. you can join things together with it.": {
     "id": "e4fd46f696",
     "text": "It's sticky. You can join things together with it.",
     "file": "audio/en/e4fd46f696.mp3"
+  },
+  "ketchup": {
+    "id": "1c5f737b3f",
+    "text": "ketchup",
+    "file": "audio/en/1c5f737b3f.mp3"
+  },
+  "kiwi": {
+    "id": "0c58da9d57",
+    "text": "kiwi",
+    "file": "audio/en/0c58da9d57.mp3"
+  },
+  "let's count!": {
+    "id": "853a0b7045",
+    "text": "Let's count!",
+    "file": "audio/en/853a0b7045.mp3"
+  },
+  "listen and write the number!": {
+    "id": "8868c9ed2d",
+    "text": "Listen and write the number!",
+    "file": "audio/en/8868c9ed2d.mp3"
+  },
+  "listen carefully!": {
+    "id": "cc52f21ee5",
+    "text": "Listen carefully!",
+    "file": "audio/en/cc52f21ee5.mp3"
+  },
+  "look and write the colour.": {
+    "id": "7d98170daa",
+    "text": "Look and write the colour.",
+    "file": "audio/en/7d98170daa.mp3"
+  },
+  "look and write!": {
+    "id": "df875e7c15",
+    "text": "Look and write!",
+    "file": "audio/en/df875e7c15.mp3"
+  },
+  "look at the colour.": {
+    "id": "0071e1e045",
+    "text": "Look at the colour.",
+    "file": "audio/en/0071e1e045.mp3"
+  },
+  "look at the lollipop!": {
+    "id": "501ffdafbc",
+    "text": "Look at the lollipop!",
+    "file": "audio/en/501ffdafbc.mp3"
+  },
+  "look closely!": {
+    "id": "24ee4aaced",
+    "text": "Look closely!",
+    "file": "audio/en/24ee4aaced.mp3"
+  },
+  "lunch box": {
+    "id": "ca0a91bea3",
+    "text": "lunch box",
+    "file": "audio/en/ca0a91bea3.mp3"
+  },
+  "mia has got a pen, a pencil and a ruler. she hasn't got scissors.": {
+    "id": "a0c8fc927d",
+    "text": "Mia has got a pen, a pencil and a ruler. She hasn't got scissors.",
+    "file": "audio/en/a0c8fc927d.mp3"
+  },
+  "mia has got a pencil, a rubber and scissors. she hasn't got a ruler.": {
+    "id": "10776290cc",
+    "text": "Mia has got a pencil, a rubber and scissors. She hasn't got a ruler.",
+    "file": "audio/en/10776290cc.mp3"
+  },
+  "mixing colours!": {
+    "id": "4f53bfeb0f",
+    "text": "Mixing colours!",
+    "file": "audio/en/4f53bfeb0f.mp3"
+  },
+  "mountain bike": {
+    "id": "3f27a750d6",
+    "text": "mountain bike",
+    "file": "audio/en/3f27a750d6.mp3"
+  },
+  "muffin": {
+    "id": "6e0012c588",
+    "text": "muffin",
+    "file": "audio/en/6e0012c588.mp3"
   },
   "my favourite colour is blue.": {
     "id": "3db0c2d378",
     "text": "My favourite colour is blue.",
     "file": "audio/en/3db0c2d378.mp3"
   },
+  "my favourite colour is green.": {
+    "id": "a10fd9dda7",
+    "text": "My favourite colour is green.",
+    "file": "audio/en/a10fd9dda7.mp3"
+  },
+  "my favourite colour is pink.": {
+    "id": "29b9b2d605",
+    "text": "My favourite colour is pink.",
+    "file": "audio/en/29b9b2d605.mp3"
+  },
+  "my favourite colour is purple.": {
+    "id": "e2eb7cb8b5",
+    "text": "My favourite colour is purple.",
+    "file": "audio/en/e2eb7cb8b5.mp3"
+  },
+  "my favourite colour is red.": {
+    "id": "b2766a375b",
+    "text": "My favourite colour is red.",
+    "file": "audio/en/b2766a375b.mp3"
+  },
+  "my favourite colour is yellow.": {
+    "id": "216efe8caa",
+    "text": "My favourite colour is yellow.",
+    "file": "audio/en/216efe8caa.mp3"
+  },
   "my favourite colours are pink and purple.": {
     "id": "a10cfb3e0d",
     "text": "My favourite colours are pink and purple.",
     "file": "audio/en/a10cfb3e0d.mp3"
+  },
+  "my name is ben.": {
+    "id": "a159384cd0",
+    "text": "My name is Ben.",
+    "file": "audio/en/a159384cd0.mp3"
   },
   "my name is emma.": {
     "id": "c1d3e7c846",
     "text": "My name is Emma.",
     "file": "audio/en/c1d3e7c846.mp3"
   },
+  "my name is lena.": {
+    "id": "9e228f0bb5",
+    "text": "My name is Lena.",
+    "file": "audio/en/9e228f0bb5.mp3"
+  },
+  "my name is mia.": {
+    "id": "c9a6bdf86b",
+    "text": "My name is Mia.",
+    "file": "audio/en/c9a6bdf86b.mp3"
+  },
   "my name is sarah.": {
     "id": "6f6bf8bbb6",
     "text": "My name is Sarah.",
     "file": "audio/en/6f6bf8bbb6.mp3"
   },
+  "my name is sophie.": {
+    "id": "e13cd1364b",
+    "text": "My name is Sophie.",
+    "file": "audio/en/e13cd1364b.mp3"
+  },
+  "my name is tim.": {
+    "id": "e0a2555235",
+    "text": "My name is Tim.",
+    "file": "audio/en/e0a2555235.mp3"
+  },
   "my name is tom.": {
     "id": "b4b8616d43",
     "text": "My name is Tom.",
     "file": "audio/en/b4b8616d43.mp3"
+  },
+  "nine": {
+    "id": "b4ddce182e",
+    "text": "nine",
+    "file": "audio/en/b4ddce182e.mp3"
+  },
+  "nineteen": {
+    "id": "885c39aca0",
+    "text": "nineteen",
+    "file": "audio/en/885c39aca0.mp3"
+  },
+  "no, i don't.": {
+    "id": "6dc69ab362",
+    "text": "No, I don't.",
+    "file": "audio/en/6dc69ab362.mp3"
   },
   "number eight is black.": {
     "id": "4a0d31522a",
@@ -754,321 +1234,6 @@
     "text": "Number zero is yellow.",
     "file": "audio/en/55ab9b41a4.mp3"
   },
-  "t-shirt": {
-    "id": "7a436acca7",
-    "text": "T-shirt",
-    "file": "audio/en/7a436acca7.mp3"
-  },
-  "the school bag is red. the water bottle is green. the folder is orange. the lunch box is purple.": {
-    "id": "f544ce7c8c",
-    "text": "The school bag is red. The water bottle is green. The folder is orange. The lunch box is purple.",
-    "file": "audio/en/f544ce7c8c.mp3"
-  },
-  "the scissors are green. one book is red, one book is yellow. the school bag is purple.": {
-    "id": "9d7bb7b5c9",
-    "text": "The scissors are green. One book is red, one book is yellow. The school bag is purple.",
-    "file": "audio/en/9d7bb7b5c9.mp3"
-  },
-  "there are nine scissors, eight pencil cases, ten books and eleven glue sticks.": {
-    "id": "77b47abbb8",
-    "text": "There are nine scissors, eight pencil cases, ten books and eleven glue sticks.",
-    "file": "audio/en/77b47abbb8.mp3"
-  },
-  "there is a brown ruler and two yellow pencils in the red school bag.": {
-    "id": "64e1e67d3f",
-    "text": "There is a brown ruler and two yellow pencils in the red school bag.",
-    "file": "audio/en/64e1e67d3f.mp3"
-  },
-  "there is a pink ruler in the yellow pencil case. the scissors are red. the pencils are blue and orange.": {
-    "id": "51b2d2c823",
-    "text": "There is a pink ruler in the yellow pencil case. The scissors are red. The pencils are blue and orange.",
-    "file": "audio/en/51b2d2c823.mp3"
-  },
-  "this child goes to school and learns there.": {
-    "id": "b0b5cb721b",
-    "text": "This child goes to school and learns there.",
-    "file": "audio/en/b0b5cb721b.mp3"
-  },
-  "this person teaches the class at school.": {
-    "id": "1892dda92b",
-    "text": "This person teaches the class at school.",
-    "file": "audio/en/1892dda92b.mp3"
-  },
-  "what do you like?": {
-    "id": "8bbd224567",
-    "text": "What do you like?",
-    "file": "audio/en/8bbd224567.mp3"
-  },
-  "what don't you like?": {
-    "id": "2c714f9b76",
-    "text": "What don't you like?",
-    "file": "audio/en/2c714f9b76.mp3"
-  },
-  "what's your favourite colour?": {
-    "id": "d1aa42014b",
-    "text": "What's your favourite colour?",
-    "file": "audio/en/d1aa42014b.mp3"
-  },
-  "what's your name?": {
-    "id": "b420c3086c",
-    "text": "What's your name?",
-    "file": "audio/en/b420c3086c.mp3"
-  },
-  "you can cut paper with them.": {
-    "id": "7a92e5c20b",
-    "text": "You can cut paper with them.",
-    "file": "audio/en/7a92e5c20b.mp3"
-  },
-  "you can rub out a mistake with it.": {
-    "id": "4eb7c8794c",
-    "text": "You can rub out a mistake with it.",
-    "file": "audio/en/4eb7c8794c.mp3"
-  },
-  "you can use it for drawing straight lines.": {
-    "id": "bd20674572",
-    "text": "You can use it for drawing straight lines.",
-    "file": "audio/en/bd20674572.mp3"
-  },
-  "you can write with it. (made of wood)": {
-    "id": "b83f8c91a0",
-    "text": "You can write with it. (Made of wood)",
-    "file": "audio/en/b83f8c91a0.mp3"
-  },
-  "you carry your sandwich and apple in it.": {
-    "id": "d6995d3da0",
-    "text": "You carry your sandwich and apple in it.",
-    "file": "audio/en/d6995d3da0.mp3"
-  },
-  "you drink water from it at school.": {
-    "id": "eb597d3f9b",
-    "text": "You drink water from it at school.",
-    "file": "audio/en/eb597d3f9b.mp3"
-  },
-  "you put your pencils, ruler and rubber inside it.": {
-    "id": "be91648e9b",
-    "text": "You put your pencils, ruler and rubber inside it.",
-    "file": "audio/en/be91648e9b.mp3"
-  },
-  "you put your worksheets neatly inside it.": {
-    "id": "a60fbcb94c",
-    "text": "You put your worksheets neatly inside it.",
-    "file": "audio/en/a60fbcb94c.mp3"
-  },
-  "you read stories or learn from it.": {
-    "id": "501dbd613e",
-    "text": "You read stories or learn from it.",
-    "file": "audio/en/501dbd613e.mp3"
-  },
-  "you use it when your pencil is blunt.": {
-    "id": "a10bf4d2ed",
-    "text": "You use it when your pencil is blunt.",
-    "file": "audio/en/a10bf4d2ed.mp3"
-  },
-  "ball": {
-    "id": "8bec040649",
-    "text": "ball",
-    "file": "audio/en/8bec040649.mp3"
-  },
-  "basketball": {
-    "id": "468ee5cbd5",
-    "text": "basketball",
-    "file": "audio/en/468ee5cbd5.mp3"
-  },
-  "black": {
-    "id": "466bc8cef3",
-    "text": "black",
-    "file": "audio/en/466bc8cef3.mp3"
-  },
-  "blue": {
-    "id": "4c9a82ce72",
-    "text": "blue",
-    "file": "audio/en/4c9a82ce72.mp3"
-  },
-  "book": {
-    "id": "e7e694c58c",
-    "text": "book",
-    "file": "audio/en/e7e694c58c.mp3"
-  },
-  "brown": {
-    "id": "9166eeff1e",
-    "text": "brown",
-    "file": "audio/en/9166eeff1e.mp3"
-  },
-  "burger": {
-    "id": "7a86b15480",
-    "text": "burger",
-    "file": "audio/en/7a86b15480.mp3"
-  },
-  "clown": {
-    "id": "6725c9e20e",
-    "text": "clown",
-    "file": "audio/en/6725c9e20e.mp3"
-  },
-  "coloured pencil": {
-    "id": "4c827144dc",
-    "text": "coloured pencil",
-    "file": "audio/en/4c827144dc.mp3"
-  },
-  "colours": {
-    "id": "16096b4321",
-    "text": "colours",
-    "file": "audio/en/16096b4321.mp3"
-  },
-  "computer": {
-    "id": "c60266a8ad",
-    "text": "computer",
-    "file": "audio/en/c60266a8ad.mp3"
-  },
-  "cowboy": {
-    "id": "2485101364",
-    "text": "cowboy",
-    "file": "audio/en/2485101364.mp3"
-  },
-  "cupcake": {
-    "id": "1e4ade52b3",
-    "text": "cupcake",
-    "file": "audio/en/1e4ade52b3.mp3"
-  },
-  "donut": {
-    "id": "d14abf1705",
-    "text": "donut",
-    "file": "audio/en/d14abf1705.mp3"
-  },
-  "eight": {
-    "id": "d479fa0ef9",
-    "text": "eight",
-    "file": "audio/en/d479fa0ef9.mp3"
-  },
-  "eighteen": {
-    "id": "70c6adb615",
-    "text": "eighteen",
-    "file": "audio/en/70c6adb615.mp3"
-  },
-  "eleven": {
-    "id": "cc5a0c5067",
-    "text": "eleven",
-    "file": "audio/en/cc5a0c5067.mp3"
-  },
-  "exercise book": {
-    "id": "db0854d97c",
-    "text": "exercise book",
-    "file": "audio/en/db0854d97c.mp3"
-  },
-  "felt tip": {
-    "id": "5ca5395217",
-    "text": "felt tip",
-    "file": "audio/en/5ca5395217.mp3"
-  },
-  "fifteen": {
-    "id": "5cf896e678",
-    "text": "fifteen",
-    "file": "audio/en/5cf896e678.mp3"
-  },
-  "film": {
-    "id": "ad363a9384",
-    "text": "film",
-    "file": "audio/en/ad363a9384.mp3"
-  },
-  "five": {
-    "id": "4db2c1df46",
-    "text": "five",
-    "file": "audio/en/4db2c1df46.mp3"
-  },
-  "folder": {
-    "id": "afffdd08d8",
-    "text": "folder",
-    "file": "audio/en/afffdd08d8.mp3"
-  },
-  "four": {
-    "id": "9f8f7eec5d",
-    "text": "four",
-    "file": "audio/en/9f8f7eec5d.mp3"
-  },
-  "fourteen": {
-    "id": "8a13a01d70",
-    "text": "fourteen",
-    "file": "audio/en/8a13a01d70.mp3"
-  },
-  "glue": {
-    "id": "bf135d1f23",
-    "text": "glue",
-    "file": "audio/en/bf135d1f23.mp3"
-  },
-  "glue stick": {
-    "id": "62b6f07405",
-    "text": "glue stick",
-    "file": "audio/en/62b6f07405.mp3"
-  },
-  "green": {
-    "id": "bc74f4f071",
-    "text": "green",
-    "file": "audio/en/bc74f4f071.mp3"
-  },
-  "grey": {
-    "id": "7d1f8f911d",
-    "text": "grey",
-    "file": "audio/en/7d1f8f911d.mp3"
-  },
-  "hamburger": {
-    "id": "0428d021a9",
-    "text": "hamburger",
-    "file": "audio/en/0428d021a9.mp3"
-  },
-  "hot dog": {
-    "id": "fe123c3796",
-    "text": "hot dog",
-    "file": "audio/en/fe123c3796.mp3"
-  },
-  "inline-skates": {
-    "id": "8ed9c7f36c",
-    "text": "inline-skates",
-    "file": "audio/en/8ed9c7f36c.mp3"
-  },
-  "inliner": {
-    "id": "323618d40d",
-    "text": "inliner",
-    "file": "audio/en/323618d40d.mp3"
-  },
-  "internet": {
-    "id": "4d0fb475b2",
-    "text": "internet",
-    "file": "audio/en/4d0fb475b2.mp3"
-  },
-  "ketchup": {
-    "id": "1c5f737b3f",
-    "text": "ketchup",
-    "file": "audio/en/1c5f737b3f.mp3"
-  },
-  "kiwi": {
-    "id": "0c58da9d57",
-    "text": "kiwi",
-    "file": "audio/en/0c58da9d57.mp3"
-  },
-  "lunch box": {
-    "id": "ca0a91bea3",
-    "text": "lunch box",
-    "file": "audio/en/ca0a91bea3.mp3"
-  },
-  "mountain bike": {
-    "id": "3f27a750d6",
-    "text": "mountain bike",
-    "file": "audio/en/3f27a750d6.mp3"
-  },
-  "muffin": {
-    "id": "6e0012c588",
-    "text": "muffin",
-    "file": "audio/en/6e0012c588.mp3"
-  },
-  "nine": {
-    "id": "b4ddce182e",
-    "text": "nine",
-    "file": "audio/en/b4ddce182e.mp3"
-  },
-  "nineteen": {
-    "id": "885c39aca0",
-    "text": "nineteen",
-    "file": "audio/en/885c39aca0.mp3"
-  },
   "one": {
     "id": "fe05bcdcdc",
     "text": "one",
@@ -1144,6 +1309,26 @@
     "text": "purple, yellow and green",
     "file": "audio/en/c3e197de55.mp3"
   },
+  "read and colour your lollipop!": {
+    "id": "0113f0a5f1",
+    "text": "Read and colour your lollipop!",
+    "file": "audio/en/0113f0a5f1.mp3"
+  },
+  "read and match!": {
+    "id": "3166c48fa9",
+    "text": "Read and match!",
+    "file": "audio/en/3166c48fa9.mp3"
+  },
+  "read and match.": {
+    "id": "c4793a0f93",
+    "text": "Read and match.",
+    "file": "audio/en/c4793a0f93.mp3"
+  },
+  "read and write the number.": {
+    "id": "8e5bed7bcf",
+    "text": "Read and write the number.",
+    "file": "audio/en/8e5bed7bcf.mp3"
+  },
   "red": {
     "id": "78988010b8",
     "text": "red",
@@ -1173,6 +1358,11 @@
     "id": "fb8e7c9203",
     "text": "scissors",
     "file": "audio/en/fb8e7c9203.mp3"
+  },
+  "scrambled letters!": {
+    "id": "170388c02c",
+    "text": "Scrambled letters!",
+    "file": "audio/en/170388c02c.mp3"
   },
   "seven": {
     "id": "a00bbe560e",
@@ -1214,6 +1404,21 @@
     "text": "sticky tape",
     "file": "audio/en/908a29819f.mp3"
   },
+  "susan has got a pen, a rubber and scissors. she hasn't got a pencil.": {
+    "id": "86bbfe251f",
+    "text": "Susan has got a pen, a rubber and scissors. She hasn't got a pencil.",
+    "file": "audio/en/86bbfe251f.mp3"
+  },
+  "susan has got a ruler, a rubber and a pen. she hasn't got scissors.": {
+    "id": "ed39d82bd1",
+    "text": "Susan has got a ruler, a rubber and a pen. She hasn't got scissors.",
+    "file": "audio/en/ed39d82bd1.mp3"
+  },
+  "t-shirt": {
+    "id": "7a436acca7",
+    "text": "T-shirt",
+    "file": "audio/en/7a436acca7.mp3"
+  },
   "tablet": {
     "id": "6f4d3f36ea",
     "text": "tablet",
@@ -1244,15 +1449,60 @@
     "text": "test",
     "file": "audio/en/a94a8fe5cc.mp3"
   },
+  "the school bag is red. the water bottle is green. the folder is orange. the lunch box is purple.": {
+    "id": "f544ce7c8c",
+    "text": "The school bag is red. The water bottle is green. The folder is orange. The lunch box is purple.",
+    "file": "audio/en/f544ce7c8c.mp3"
+  },
+  "the scissors are green. one book is red, one book is yellow. the school bag is purple.": {
+    "id": "9d7bb7b5c9",
+    "text": "The scissors are green. One book is red, one book is yellow. The school bag is purple.",
+    "file": "audio/en/9d7bb7b5c9.mp3"
+  },
+  "there are nine scissors, eight pencil cases, ten books and eleven glue sticks.": {
+    "id": "77b47abbb8",
+    "text": "There are nine scissors, eight pencil cases, ten books and eleven glue sticks.",
+    "file": "audio/en/77b47abbb8.mp3"
+  },
+  "there is a brown ruler and two yellow pencils in the red school bag.": {
+    "id": "64e1e67d3f",
+    "text": "There is a brown ruler and two yellow pencils in the red school bag.",
+    "file": "audio/en/64e1e67d3f.mp3"
+  },
+  "there is a pink ruler in the yellow pencil case. the scissors are red. the pencils are blue and orange.": {
+    "id": "51b2d2c823",
+    "text": "There is a pink ruler in the yellow pencil case. The scissors are red. The pencils are blue and orange.",
+    "file": "audio/en/51b2d2c823.mp3"
+  },
   "thirteen": {
     "id": "c24f5cff02",
     "text": "thirteen",
     "file": "audio/en/c24f5cff02.mp3"
   },
+  "this child goes to school and learns there.": {
+    "id": "b0b5cb721b",
+    "text": "This child goes to school and learns there.",
+    "file": "audio/en/b0b5cb721b.mp3"
+  },
+  "this person teaches the class at school.": {
+    "id": "1892dda92b",
+    "text": "This person teaches the class at school.",
+    "file": "audio/en/1892dda92b.mp3"
+  },
   "three": {
     "id": "b802f38430",
     "text": "three",
     "file": "audio/en/b802f38430.mp3"
+  },
+  "tim has got a pen, a rubber and scissors. he hasn't got a ruler.": {
+    "id": "3c2ab6a070",
+    "text": "Tim has got a pen, a rubber and scissors. He hasn't got a ruler.",
+    "file": "audio/en/3c2ab6a070.mp3"
+  },
+  "tim has got a pencil, a rubber and a ruler. he hasn't got a pen.": {
+    "id": "5af58f509b",
+    "text": "Tim has got a pencil, a rubber and a ruler. He hasn't got a pen.",
+    "file": "audio/en/5af58f509b.mp3"
   },
   "toaster": {
     "id": "7a55a88c6a",
@@ -1279,6 +1529,106 @@
     "text": "water bottle",
     "file": "audio/en/fcaf74cf64.mp3"
   },
+  "what colour are the felt tips?": {
+    "id": "64b2361b8f",
+    "text": "What colour are the felt tips?",
+    "file": "audio/en/64b2361b8f.mp3"
+  },
+  "what colour are the scissors?": {
+    "id": "4ba07b3e20",
+    "text": "What colour are the scissors?",
+    "file": "audio/en/4ba07b3e20.mp3"
+  },
+  "what colour is the pencil case?": {
+    "id": "b3ab7a325d",
+    "text": "What colour is the pencil case?",
+    "file": "audio/en/b3ab7a325d.mp3"
+  },
+  "what colour is the pencil sharpener?": {
+    "id": "01076d8ada",
+    "text": "What colour is the pencil sharpener?",
+    "file": "audio/en/01076d8ada.mp3"
+  },
+  "what colour is the rubber?": {
+    "id": "16ad2537f9",
+    "text": "What colour is the rubber?",
+    "file": "audio/en/16ad2537f9.mp3"
+  },
+  "what colour is the ruler?": {
+    "id": "0915102749",
+    "text": "What colour is the ruler?",
+    "file": "audio/en/0915102749.mp3"
+  },
+  "what colour is the school bag?": {
+    "id": "c1ee786c00",
+    "text": "What colour is the school bag?",
+    "file": "audio/en/c1ee786c00.mp3"
+  },
+  "what do you like?": {
+    "id": "8bbd224567",
+    "text": "What do you like?",
+    "file": "audio/en/8bbd224567.mp3"
+  },
+  "what don't you like?": {
+    "id": "2c714f9b76",
+    "text": "What don't you like?",
+    "file": "audio/en/2c714f9b76.mp3"
+  },
+  "what has ben got?": {
+    "id": "3fe83a88b7",
+    "text": "What has Ben got?",
+    "file": "audio/en/3fe83a88b7.mp3"
+  },
+  "what has mia got?": {
+    "id": "fb5e1eb54d",
+    "text": "What has Mia got?",
+    "file": "audio/en/fb5e1eb54d.mp3"
+  },
+  "what has susan got?": {
+    "id": "7f2de940f3",
+    "text": "What has Susan got?",
+    "file": "audio/en/7f2de940f3.mp3"
+  },
+  "what has tim got?": {
+    "id": "86739f1d9a",
+    "text": "What has Tim got?",
+    "file": "audio/en/86739f1d9a.mp3"
+  },
+  "what is green?": {
+    "id": "921138c32e",
+    "text": "What is green?",
+    "file": "audio/en/921138c32e.mp3"
+  },
+  "what is it in english?": {
+    "id": "dcf12ab1df",
+    "text": "What is it in English?",
+    "file": "audio/en/dcf12ab1df.mp3"
+  },
+  "what is orange?": {
+    "id": "ecdeb8c563",
+    "text": "What is orange?",
+    "file": "audio/en/ecdeb8c563.mp3"
+  },
+  "what is the english word?": {
+    "id": "41d397d51a",
+    "text": "What is the English word?",
+    "file": "audio/en/41d397d51a.mp3"
+  },
+  "what number is the neighbour?": {
+    "id": "3084145486",
+    "text": "What number is the neighbour?",
+    "file": "audio/en/3084145486.mp3"
+  },
+  "what's your favourite colour?": {
+    "id": "d1aa42014b",
+    "text": "What's your favourite colour?",
+    "file": "audio/en/d1aa42014b.mp3"
+  },
+  "what's your name?": {
+    "id": "b420c3086c",
+    "text": "What's your name?",
+    "file": "audio/en/b420c3086c.mp3"
+  },
   "white": {
     "id": "528cef87d0",
     "text": "white",
@@ -1289,180 +1639,79 @@
     "text": "winter",
     "file": "audio/en/1ef41af417.mp3"
   },
+  "write the english word!": {
+    "id": "15e6989e24",
+    "text": "Write the English word!",
+    "file": "audio/en/15e6989e24.mp3"
+  },
   "yellow": {
     "id": "96de5543d1",
     "text": "yellow",
     "file": "audio/en/96de5543d1.mp3"
+  },
+  "yes, i do.": {
+    "id": "c7baa9dffc",
+    "text": "Yes, I do.",
+    "file": "audio/en/c7baa9dffc.mp3"
   },
   "yoga": {
     "id": "6b3bebb6d4",
     "text": "yoga",
     "file": "audio/en/6b3bebb6d4.mp3"
   },
+  "you can cut paper with them.": {
+    "id": "7a92e5c20b",
+    "text": "You can cut paper with them.",
+    "file": "audio/en/7a92e5c20b.mp3"
+  },
+  "you can rub out a mistake with it.": {
+    "id": "4eb7c8794c",
+    "text": "You can rub out a mistake with it.",
+    "file": "audio/en/4eb7c8794c.mp3"
+  },
+  "you can use it for drawing straight lines.": {
+    "id": "bd20674572",
+    "text": "You can use it for drawing straight lines.",
+    "file": "audio/en/bd20674572.mp3"
+  },
+  "you can write with it. (made of wood)": {
+    "id": "b83f8c91a0",
+    "text": "You can write with it. (Made of wood)",
+    "file": "audio/en/b83f8c91a0.mp3"
+  },
+  "you carry your sandwich and apple in it.": {
+    "id": "d6995d3da0",
+    "text": "You carry your sandwich and apple in it.",
+    "file": "audio/en/d6995d3da0.mp3"
+  },
+  "you drink water from it at school.": {
+    "id": "eb597d3f9b",
+    "text": "You drink water from it at school.",
+    "file": "audio/en/eb597d3f9b.mp3"
+  },
+  "you put your pencils, ruler and rubber inside it.": {
+    "id": "be91648e9b",
+    "text": "You put your pencils, ruler and rubber inside it.",
+    "file": "audio/en/be91648e9b.mp3"
+  },
+  "you put your worksheets neatly inside it.": {
+    "id": "a60fbcb94c",
+    "text": "You put your worksheets neatly inside it.",
+    "file": "audio/en/a60fbcb94c.mp3"
+  },
+  "you read stories or learn from it.": {
+    "id": "501dbd613e",
+    "text": "You read stories or learn from it.",
+    "file": "audio/en/501dbd613e.mp3"
+  },
+  "you use it when your pencil is blunt.": {
+    "id": "a10bf4d2ed",
+    "text": "You use it when your pencil is blunt.",
+    "file": "audio/en/a10bf4d2ed.mp3"
+  },
   "zero": {
     "id": "aa8c413305",
     "text": "zero",
     "file": "audio/en/aa8c413305.mp3"
-  },
-  "look at the colour.": {
-    "id": "0071e1e045",
-    "text": "Look at the colour.",
-    "file": "audio/en/0071e1e045.mp3"
-  },
-  "mixing colours!": {
-    "id": "4f53bfeb0f",
-    "text": "Mixing colours!",
-    "file": "audio/en/4f53bfeb0f.mp3"
-  },
-  "look and write the colour.": {
-    "id": "7d98170daa",
-    "text": "Look and write the colour.",
-    "file": "audio/en/7d98170daa.mp3"
-  },
-  "choose the right word!": {
-    "id": "1a5a7cd843",
-    "text": "Choose the right word!",
-    "file": "audio/en/1a5a7cd843.mp3"
-  },
-  "read and match.": {
-    "id": "c4793a0f93",
-    "text": "Read and match.",
-    "file": "audio/en/c4793a0f93.mp3"
-  },
-  "write the english word!": {
-    "id": "15e6989e24",
-    "text": "Write the English word!",
-    "file": "audio/en/15e6989e24.mp3"
-  },
-  "read and write the number.": {
-    "id": "8e5bed7bcf",
-    "text": "Read and write the number.",
-    "file": "audio/en/8e5bed7bcf.mp3"
-  },
-  "what number is the neighbour?": {
-    "id": "3084145486",
-    "text": "What number is the neighbour?",
-    "file": "audio/en/3084145486.mp3"
-  },
-  "listen and write the number!": {
-    "id": "8868c9ed2d",
-    "text": "Listen and write the number!",
-    "file": "audio/en/8868c9ed2d.mp3"
-  },
-  "read and colour your lollipop!": {
-    "id": "0113f0a5f1",
-    "text": "Read and colour your lollipop!",
-    "file": "audio/en/0113f0a5f1.mp3"
-  },
-  "look at the lollipop!": {
-    "id": "501ffdafbc",
-    "text": "Look at the lollipop!",
-    "file": "audio/en/501ffdafbc.mp3"
-  },
-  "how many can you find?": {
-    "id": "6d3e2030ce",
-    "text": "How many can you find?",
-    "file": "audio/en/6d3e2030ce.mp3"
-  },
-  "read and match!": {
-    "id": "3166c48fa9",
-    "text": "Read and match!",
-    "file": "audio/en/3166c48fa9.mp3"
-  },
-  "be a question detective!": {
-    "id": "eb645ca1e6",
-    "text": "Be a question detective!",
-    "file": "audio/en/eb645ca1e6.mp3"
-  },
-  "what is the english word?": {
-    "id": "41d397d51a",
-    "text": "What is the English word?",
-    "file": "audio/en/41d397d51a.mp3"
-  },
-  "i speak english!": {
-    "id": "15ae861a1d",
-    "text": "I speak English!",
-    "file": "audio/en/15ae861a1d.mp3"
-  },
-  "what is it in english?": {
-    "id": "dcf12ab1df",
-    "text": "What is it in English?",
-    "file": "audio/en/dcf12ab1df.mp3"
-  },
-  "find out the word!": {
-    "id": "c285ef5827",
-    "text": "Find out the word!",
-    "file": "audio/en/c285ef5827.mp3"
-  },
-  "scrambled letters!": {
-    "id": "170388c02c",
-    "text": "Scrambled letters!",
-    "file": "audio/en/170388c02c.mp3"
-  },
-  "what is orange?": {
-    "id": "ecdeb8c563",
-    "text": "What is orange?",
-    "file": "audio/en/ecdeb8c563.mp3"
-  },
-  "how many scissors are there?": {
-    "id": "eefb2be504",
-    "text": "How many scissors are there?",
-    "file": "audio/en/eefb2be504.mp3"
-  },
-  "what colour is the pencil case?": {
-    "id": "b3ab7a325d",
-    "text": "What colour is the pencil case?",
-    "file": "audio/en/b3ab7a325d.mp3"
-  },
-  "what colour are the felt tips?": {
-    "id": "64b2361b8f",
-    "text": "What colour are the felt tips?",
-    "file": "audio/en/64b2361b8f.mp3"
-  },
-  "how many yellow pencils are in the school bag?": {
-    "id": "734d8e2f5b",
-    "text": "How many yellow pencils are in the school bag?",
-    "file": "audio/en/734d8e2f5b.mp3"
-  },
-  "what colour is the rubber?": {
-    "id": "16ad2537f9",
-    "text": "What colour is the rubber?",
-    "file": "audio/en/16ad2537f9.mp3"
-  },
-  "how many glue sticks are there?": {
-    "id": "adeec7acc6",
-    "text": "How many glue sticks are there?",
-    "file": "audio/en/adeec7acc6.mp3"
-  },
-  "what is green?": {
-    "id": "921138c32e",
-    "text": "What is green?",
-    "file": "audio/en/921138c32e.mp3"
-  },
-  "what colour is the school bag?": {
-    "id": "c1ee786c00",
-    "text": "What colour is the school bag?",
-    "file": "audio/en/c1ee786c00.mp3"
-  },
-  "what colour is the ruler?": {
-    "id": "0915102749",
-    "text": "What colour is the ruler?",
-    "file": "audio/en/0915102749.mp3"
-  },
-  "what colour are the scissors?": {
-    "id": "4ba07b3e20",
-    "text": "What colour are the scissors?",
-    "file": "audio/en/4ba07b3e20.mp3"
-  },
-  "what colour is the pencil sharpener?": {
-    "id": "01076d8ada",
-    "text": "What colour is the pencil sharpener?",
-    "file": "audio/en/01076d8ada.mp3"
-  },
-  "let's count!": {
-    "id": "853a0b7045",
-    "text": "Let's count!",
-    "file": "audio/en/853a0b7045.mp3"
   }
 }
-

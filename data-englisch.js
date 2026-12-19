@@ -184,6 +184,59 @@
     }
   ];
 
+  const TOPICS_U3 = [
+    {
+      id: 'en3_yesno',
+      title: "Yes, I do. / No, I don't.",
+      shortTitle: 'Yes / No',
+      pages: 'Test-Training · Do you like …?',
+      desc: "Do you like hotdogs? – Schriftbild von „Yes, I do.“ und „No, I don't.“ sicher üben (Auswählen, Lücken, Schreiben).",
+      badge: '🙂',
+      badgeBg: '#fce7f3',
+      badgeColor: '#be185d'
+    },
+    {
+      id: 'en3_questions',
+      title: 'Answer the questions!',
+      shortTitle: 'Antworten',
+      pages: 'Test-Training · Name, Alter, Farbe',
+      desc: "What's your name? How old are you? What's your favourite colour? – Fragen sicher unterscheiden & Sätze schreiben.",
+      badge: '💬',
+      badgeBg: '#dcfce7',
+      badgeColor: '#15803d'
+    },
+    {
+      id: 'en3_confusables',
+      title: 'pen vs. pencil & rubber vs. ruler',
+      shortTitle: 'Verwechsler',
+      pages: 'Test-Training · Genau unterscheiden',
+      desc: 'Füller (pen) vs. Bleistift (pencil) und Radiergummi (rubber) vs. Lineal (ruler) mit Bild, Audio & Schreiben.',
+      badge: '✏️',
+      badgeBg: '#e0f2fe',
+      badgeColor: '#0369a1'
+    },
+    {
+      id: 'en3_listen_got',
+      title: 'What have they got? (✓ / ✗)',
+      shortTitle: 'Listen ✓/✗',
+      pages: 'Test-Training · Hörverstehen',
+      desc: "Englische Sätze mit „has got / hasn't got“ anhören und pro Schulsache ✓ oder ✗ ankreuzen.",
+      badge: '🎧',
+      badgeBg: '#ede9fe',
+      badgeColor: '#6d28d9'
+    },
+    {
+      id: 'en3_read_match',
+      title: "Read and match (I've got …)",
+      shortTitle: 'Read & Match',
+      pages: 'Test-Training · Genau lesen & zählen',
+      desc: "„I've got two pens, two books and one ruler.“ – Genau lesen, zählen und das passende Bild finden.",
+      badge: '🔎',
+      badgeBg: '#fef3c7',
+      badgeColor: '#b45309'
+    }
+  ];
+
   const UNITS = [
     {
       id: 'englisch_u1',
@@ -200,10 +253,18 @@
       subtitle: 'Unit 2 · School things (Pencil case & School bag) · Klasse 3',
       storageBucket: 'englisch_u2',
       TOPICS: TOPICS_U2
+    },
+    {
+      id: 'englisch_u3',
+      title: 'Test-Training: Fit für die Arbeit',
+      shortTitle: 'Test-Training',
+      subtitle: 'Test-Training · Yes/No, Fragen, Verwechsler, Hören & Lesen · Klasse 3',
+      storageBucket: 'englisch_u3',
+      TOPICS: TOPICS_U3
     }
   ];
 
-  const ALL_TOPICS = TOPICS_U1.concat(TOPICS_U2);
+  const ALL_TOPICS = TOPICS_U1.concat(TOPICS_U2, TOPICS_U3);
 
   /* ---------- Vokabel- & Datenlisten (exakt aus den 31 Blättern) ---------- */
 
@@ -1757,6 +1818,591 @@
     };
   }
 
+  /* ---------- Generatoren Unit 3: Test-Training (Fit für die Arbeit) ---------- */
+
+  const YESNO_ITEMS = [
+    { en: 'hotdogs', de: 'Hotdogs', emoji: '🌭' },
+    { en: 'basketball', de: 'Basketball', emoji: '🏀' },
+    { en: 'ketchup', de: 'Ketchup', emoji: '🍅' },
+    { en: 'tigers', de: 'Tiger', emoji: '🐯' },
+    { en: 'teddy bears', de: 'Teddybären', emoji: '🧸' },
+    { en: 'cupcakes', de: 'Cupcakes', emoji: '🧁' },
+    { en: 'pizza', de: 'Pizza', emoji: '🍕' },
+    { en: 'ice cream', de: 'Eis', emoji: '🍦' },
+    { en: 'dogs', de: 'Hunde', emoji: '🐶' },
+    { en: 'cats', de: 'Katzen', emoji: '🐱' },
+    { en: 'apples', de: 'Äpfel', emoji: '🍎' },
+    { en: 'football', de: 'Fußball', emoji: '⚽' }
+  ];
+
+  function genTestYesNo(forceTricky, subFilter) {
+    const item = pick(YESNO_ITEMS);
+    const isYes = Math.random() < 0.5;
+    const smiley = isYes ? '🙂' : '🙁';
+    const smileyText = isYes ? 'Ja (mag ich)' : 'Nein (mag ich nicht)';
+    const qText = `Do you like ${item.en}?`;
+    const fullAns = isYes ? 'Yes, I do.' : "No, I don't.";
+    const isEasy = currentDifficulty === 'easy';
+    const mode =
+      subFilter === 'choice'
+        ? 'choice'
+        : subFilter === 'gap'
+          ? 'gap'
+          : subFilter === 'write'
+            ? 'write'
+            : isEasy
+              ? pick(['choice', 'choice', 'gap'])
+              : forceTricky
+                ? pick(['write', 'write', 'gap'])
+                : pick(['choice', 'gap', 'write']);
+
+    const cardVisual = `
+      <div style="text-align:center;margin:0.35rem 0;">
+        <div class="book-chip" style="font-size:1.18rem;">${qText}</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:0.9rem;margin:0.55rem 0;">
+          <span style="font-size:2.6rem;line-height:1;">${item.emoji}</span>
+          <span style="font-size:1.4rem;color:var(--ink-faint);">→</span>
+          <span style="font-size:2.6rem;line-height:1;" title="${smileyText}">${smiley}</span>
+        </div>
+        <div>${audioButtonHtml(qText, 'Anhören')}</div>
+      </div>`;
+
+    if (mode === 'choice') {
+      return {
+        topicId: 'en3_yesno',
+        tag: "Do you like …? (Auswählen)",
+        prompt: "Do you like …? – Wähle die richtig geschriebene Antwort!",
+        hint: isYes
+          ? 'Der fröhliche Smiley 🙂 bedeutet „Ja“ → auf Englisch: „Yes, I do.“ (mit Y-e-s und d-o!).'
+          : "Der traurige Smiley 🙁 bedeutet „Nein“ → auf Englisch: „No, I don't.“ (mit N-o und d-o-n't!).",
+        visualHtml: cardVisual,
+        speechText: qText,
+        speechLang: 'en-GB',
+        feedbackSpeech: fullAns,
+        type: 'multiple_choice',
+        options: shuffle(['Yes, I do.', "No, I don't.", "Yes, I don't.", 'No, I do.']),
+        expected: fullAns,
+        explain: `${smiley} ${smileyText} → genau so schreibt man es auf Englisch: „${fullAns}“`
+      };
+    }
+
+    if (mode === 'gap') {
+      const gapVariants = isYes
+        ? [
+            { shown: 'Yes, I ____.', ans: 'do', accept: ['do'], hint: 'Nach „Yes, I“ kommt das kleine Wort „do“ (d-o).' },
+            { shown: '____, I do.', ans: 'Yes', accept: ['Yes', 'yes'], hint: '„Ja“ auf Englisch schreibt man Y-e-s.' }
+          ]
+        : [
+            { shown: 'No, I ____.', ans: "don't", accept: ["don't", 'dont', 'do not'], hint: "Nach „No, I“ kommt „don't“ (d-o-n-'-t)." },
+            { shown: "____, I don't.", ans: 'No', accept: ['No', 'no'], hint: '„Nein“ auf Englisch schreibt man N-o.' }
+          ];
+      const g = pick(gapVariants);
+      return {
+        topicId: 'en3_yesno',
+        tag: "Do you like …? (Lücke)",
+        prompt: "Do you like …? – Ergänze das fehlende englische Wort!",
+        hint: g.hint,
+        visualHtml: `
+          ${cardVisual}
+          <div style="text-align:center;margin-top:0.45rem;">
+            <span class="book-chip" style="font-size:1.25rem;letter-spacing:0.02em;">${g.shown}</span>
+          </div>`,
+        speechText: qText,
+        speechLang: 'en-GB',
+        feedbackSpeech: fullAns,
+        type: 'text_input',
+        placeholder: `${g.ans[0]}…`,
+        expected: g.ans,
+        accept: g.accept,
+        caseSensitive: false,
+        explain: `Komplette Antwort: „${fullAns}“`
+      };
+    }
+
+    // write
+    const acceptList = isYes
+      ? ['Yes, I do.', 'Yes, I do', 'Yes I do', 'Yes I do.']
+      : ["No, I don't.", "No, I don't", "No I don't", 'No, I dont', 'No I dont', 'No, I do not', 'No I do not'];
+    return {
+      topicId: 'en3_yesno',
+      tag: "Do you like …? (Schreiben)",
+      prompt: "Do you like …? – Schreibe „Yes, I do.“ oder „No, I don't.“",
+      hint: isYes
+        ? '🙂 = Yes, I do. (Achte auf die englische Schreibweise: Y-e-s, I d-o!)'
+        : "🙁 = No, I don't. (Achte auf die englische Schreibweise: N-o, I d-o-n't!)",
+      visualHtml: cardVisual,
+      speechText: qText,
+      speechLang: 'en-GB',
+      feedbackSpeech: fullAns,
+      type: 'text_input',
+      placeholder: isYes ? 'Yes, …' : 'No, …',
+      expected: fullAns,
+      accept: acceptList,
+      caseSensitive: false,
+      explain: `${smiley} Richtig geschrieben: „${fullAns}“`
+    };
+  }
+
+  function genTestQuestions(forceTricky, subFilter) {
+    const names = ['Sophie', 'Mia', 'Ben', 'Tom', 'Lena', 'Tim'];
+    const ages = [
+      { n: 7, en: 'seven' },
+      { n: 8, en: 'eight' },
+      { n: 9, en: 'nine' },
+      { n: 10, en: 'ten' }
+    ];
+    const favColours = [
+      { en: 'purple', de: 'lila', hex: '#9333ea' },
+      { en: 'green', de: 'grün', hex: '#22c55e' },
+      { en: 'blue', de: 'blau', hex: '#3b82f6' },
+      { en: 'red', de: 'rot', hex: '#ef4444' },
+      { en: 'yellow', de: 'gelb', hex: '#ffe600' },
+      { en: 'pink', de: 'rosa', hex: '#ec4899' }
+    ];
+    const isEasy = currentDifficulty === 'easy';
+    const mode =
+      subFilter === 'choice'
+        ? 'choice'
+        : subFilter === 'gap'
+          ? 'gap'
+          : subFilter === 'write'
+            ? 'write'
+            : isEasy
+              ? pick(['choice', 'choice', 'gap'])
+              : forceTricky
+                ? pick(['write', 'write', 'gap'])
+                : pick(['choice', 'gap', 'write']);
+
+    const qKind = pick(['name', 'age', 'colour', 'like']);
+    const name = pick(names);
+    const age = pick(ages);
+    const col = pick(favColours);
+    const likeItem = pick(YESNO_ITEMS);
+    const likeYes = Math.random() < 0.5;
+
+    const qMap = {
+      name: {
+        q: "What's your name?",
+        de: 'Wie heißt du? (Name)',
+        cueHtml: `<span class="book-chip" style="font-size:1.15rem;">🏷️ ${name}</span>`,
+        ans: `My name is ${name}.`,
+        accept: [`My name is ${name}.`, `My name is ${name}`, `I am ${name}`, `I'm ${name}`],
+        gapShown: `My ____ is ${name}.`,
+        gapAns: 'name',
+        gapAccept: ['name'],
+        gapHint: '„Name“ heißt auch auf Englisch „name“ (n-a-m-e).',
+        writeHint: `Beginne mit „My name is …“ (M-y  n-a-m-e  i-s  ${name}).`
+      },
+      age: {
+        q: 'How old are you?',
+        de: 'Wie alt bist du? (Alter / Zahl!)',
+        cueHtml: `<div style="font-size:2.2rem;line-height:1.1;">🎂 <span class="book-chip num" style="font-size:1.4rem;vertical-align:middle;">${age.n}</span></div>`,
+        ans: `I'm ${age.en} years old.`,
+        accept: [
+          `I'm ${age.en} years old.`,
+          `I'm ${age.en} years old`,
+          `Im ${age.en} years old`,
+          `I am ${age.en} years old.`,
+          `I am ${age.en} years old`,
+          `I'm ${age.n} years old`,
+          `I am ${age.n} years old`
+        ],
+        gapShown: `I'm ____ years old.`,
+        gapAns: age.en,
+        gapAccept: [age.en],
+        gapHint: `Schreibe die Zahl ${age.n} als englisches Wort: ${firstLetterMask(age.en)}.`,
+        writeHint: `Beginne mit „I'm ${age.en} years old.“ (oder „I am ${age.en} years old.“).`
+      },
+      colour: {
+        q: "What's your favourite colour?",
+        de: 'Was ist deine Lieblingsfarbe? (Farbe!)',
+        cueHtml: `<div style="display:flex;align-items:center;justify-content:center;gap:0.6rem;">${swatchHtml(col.hex)}<span style="font-weight:800;color:var(--ink-soft);">(${col.de})</span></div>`,
+        ans: `My favourite colour is ${col.en}.`,
+        accept: [
+          `My favourite colour is ${col.en}.`,
+          `My favourite colour is ${col.en}`,
+          `My favorite colour is ${col.en}`,
+          `My favourite color is ${col.en}`,
+          `My favorite color is ${col.en}`
+        ],
+        gapShown: `My favourite colour is ____.`,
+        gapAns: col.en,
+        gapAccept: [col.en],
+        gapHint: `Die Farbe „${col.de}“ auf Englisch: ${firstLetterMask(col.en)}.`,
+        writeHint: `Beginne mit „My favourite colour is …“ + die Farbe „${col.en}“.`
+      },
+      like: {
+        q: `Do you like ${likeItem.en}?`,
+        de: `Magst du ${likeItem.de}? (Yes/No!)`,
+        cueHtml: `<div style="font-size:2.3rem;line-height:1;">${likeItem.emoji} → ${likeYes ? '🙂' : '🙁'}</div>`,
+        ans: likeYes ? 'Yes, I do.' : "No, I don't.",
+        accept: likeYes
+          ? ['Yes, I do.', 'Yes, I do', 'Yes I do']
+          : ["No, I don't.", "No, I don't", "No I don't", 'No, I dont', 'No I dont'],
+        gapShown: likeYes ? 'Yes, I ____.' : 'No, I ____.',
+        gapAns: likeYes ? 'do' : "don't",
+        gapAccept: likeYes ? ['do'] : ["don't", 'dont'],
+        gapHint: likeYes ? 'Bei 🙂: Yes, I do.' : "Bei 🙁: No, I don't.",
+        writeHint: likeYes ? 'Bei 🙂 schreibt man: „Yes, I do.“' : "Bei 🙁 schreibt man: „No, I don't.“"
+      }
+    };
+
+    const cur = qMap[qKind];
+    const bubbleHtml = `
+      <div style="text-align:center;margin:0.35rem 0;">
+        <div class="book-chip" style="font-size:1.18rem;">💬 „${cur.q}“</div>
+        <div style="margin-top:0.45rem;">${audioButtonHtml(cur.q, 'Anhören')}</div>
+      </div>`;
+
+    if (mode === 'choice') {
+      const options = shuffle([
+        qMap.name.ans,
+        qMap.age.ans,
+        qMap.colour.ans,
+        qMap.like.ans
+      ]);
+      return {
+        topicId: 'en3_questions',
+        tag: 'Answer the questions! (Auswählen)',
+        prompt: 'Answer the question! – Welche Antwort passt wirklich zu dieser Frage?',
+        hint: `Lies die Frage ganz genau: „${cur.q}“ bedeutet „${cur.de}“.`,
+        visualHtml: bubbleHtml,
+        speechText: cur.q,
+        speechLang: 'en-GB',
+        feedbackSpeech: cur.ans,
+        type: 'multiple_choice',
+        options,
+        expected: cur.ans,
+        explain: `„${cur.q}“ (${cur.de}) → „${cur.ans}“`
+      };
+    }
+
+    if (mode === 'gap') {
+      return {
+        topicId: 'en3_questions',
+        tag: 'Answer the questions! (Lücke)',
+        prompt: 'Answer the question! – Ergänze das fehlende englische Wort.',
+        hint: cur.gapHint,
+        visualHtml: `
+          ${bubbleHtml}
+          <div style="margin:0.5rem 0;text-align:center;">${cur.cueHtml}</div>
+          <div style="text-align:center;margin-top:0.45rem;">
+            <span class="book-chip" style="font-size:1.15rem;">${cur.gapShown}</span>
+          </div>`,
+        speechText: cur.q,
+        speechLang: 'en-GB',
+        feedbackSpeech: cur.ans,
+        type: 'text_input',
+        placeholder: `${cur.gapAns[0]}…`,
+        expected: cur.gapAns,
+        accept: cur.gapAccept,
+        caseSensitive: false,
+        explain: `Komplette Antwort: „${cur.ans}“`
+      };
+    }
+
+    // write
+    return {
+      topicId: 'en3_questions',
+      tag: 'Answer the questions! (Schreiben)',
+      prompt: 'Answer the question! – Schreibe die passende Antwort als englischen Satz.',
+      hint: `${cur.de} · ${cur.writeHint}`,
+      visualHtml: `
+        ${bubbleHtml}
+        <div style="margin:0.55rem 0;text-align:center;">${cur.cueHtml}</div>`,
+      speechText: cur.q,
+      speechLang: 'en-GB',
+      feedbackSpeech: cur.ans,
+      type: 'text_input',
+      placeholder: `${cur.ans.split(' ')[0]} …`,
+      expected: cur.ans,
+      accept: cur.accept,
+      caseSensitive: false,
+      explain: `Musterantwort: „${cur.ans}“`
+    };
+  }
+
+  function genTestConfusables(forceTricky, subFilter) {
+    const pairs = [
+      {
+        a: { en: 'pen', de: 'Füller', svgKey: 'pen', tip: 'pen = Füller (kurzes Wort!)' },
+        b: { en: 'pencil', de: 'Bleistift', svgKey: 'pencil', tip: 'pencil = Bleistift (längeres Wort!)' }
+      },
+      {
+        a: { en: 'rubber', de: 'Radiergummi', svgKey: 'rubber', tip: 'rubber = Radiergummi (wie rubbeln/radieren!)' },
+        b: { en: 'ruler', de: 'Lineal', svgKey: 'ruler', tip: 'ruler = Lineal (gerade Linien messen!)' }
+      },
+      {
+        a: { en: 'book', de: 'Buch', svgKey: 'book', tip: 'book = dickes Buch' },
+        b: { en: 'exercise book', de: 'Schulheft', svgKey: 'exercisebook', tip: 'exercise book = dünnes Schreibheft' }
+      }
+    ];
+    const pair = pick(pairs);
+    const target = Math.random() < 0.5 ? pair.a : pair.b;
+    const other = target === pair.a ? pair.b : pair.a;
+    const extraPool = PENCIL_CASE.concat(SCHOOL_BAG).filter(
+      (x) => x.en !== target.en && x.en !== other.en
+    );
+    const isEasy = currentDifficulty === 'easy';
+    const mode =
+      subFilter === 'choice'
+        ? pick(['pic_mc', 'listen_mc'])
+        : subFilter === 'write'
+          ? 'write'
+          : isEasy
+            ? pick(['pic_mc', 'listen_mc'])
+            : forceTricky
+              ? pick(['write', 'listen_mc', 'pic_mc'])
+              : pick(['pic_mc', 'listen_mc', 'write']);
+
+    if (mode === 'listen_mc') {
+      const dist = shuffle(extraPool).slice(0, 2).map((x) => x.en);
+      return {
+        topicId: 'en3_confusables',
+        tag: 'Verwechsler (Hören)',
+        prompt: 'Listen carefully! – Welches Wort hörst du?',
+        hint: `Höre genau hin: ${pair.a.tip} · ${pair.b.tip}`,
+        visualHtml: `<div style="text-align:center;margin:0.5rem 0;">${audioButtonHtml(target.en, 'Anhören')}</div>`,
+        speechText: target.en,
+        speechLang: 'en-GB',
+        feedbackSpeech: target.en,
+        autoSpeak: true,
+        type: 'multiple_choice',
+        options: shuffle([target.en, other.en, ...dist]),
+        expected: target.en,
+        explain: `Das Wort war „${target.en}“ = ${target.de}. (${target.tip})`
+      };
+    }
+
+    if (mode === 'pic_mc') {
+      const dist = shuffle(extraPool).slice(0, 2).map((x) => x.en);
+      return {
+        topicId: 'en3_confusables',
+        tag: 'Verwechsler (Bild)',
+        prompt: 'Look closely! – Wie heißt dieses Ding auf Englisch?',
+        hint: `Achte auf den Unterschied: ${pair.a.tip} · ${pair.b.tip}`,
+        visualHtml: `<div style="text-align:center;margin:0.35rem 0;">${schoolSvg(target.svgKey, 112)}</div>`,
+        feedbackSpeech: target.en,
+        type: 'multiple_choice',
+        options: shuffle([target.en, other.en, ...dist]),
+        expected: target.en,
+        explain: `${target.de} = „${target.en}“! (${target.tip})`
+      };
+    }
+
+    // write
+    const acceptArr = target.en === 'exercise book' ? ['exercise book', 'exercisebook'] : [target.en];
+    return {
+      topicId: 'en3_confusables',
+      tag: 'Verwechsler (Schreiben)',
+      prompt: 'Look and write! – Schreibe das richtige englische Wort.',
+      hint: `Das ist „${target.de}“. Merktipp: ${target.tip} · Hilfe: ${firstLetterMask(target.en)}`,
+      visualHtml: `<div style="text-align:center;margin:0.35rem 0;">${schoolSvg(target.svgKey, 112)}</div>`,
+      feedbackSpeech: target.en,
+      type: 'text_input',
+      placeholder: `${target.en[0]}…`,
+      expected: target.en,
+      accept: acceptArr,
+      caseSensitive: false,
+      explain: `${target.de} = „${target.en}“ (${target.tip})`
+    };
+  }
+
+  const LISTEN_GOT_SCENES = [
+    {
+      child: 'Tim',
+      pronoun: 'He',
+      text: "Tim has got a pen, a rubber and scissors. He hasn't got a ruler.",
+      got: ['pen', 'rubber', 'scissors'],
+      notGot: ['ruler', 'pencil']
+    },
+    {
+      child: 'Susan',
+      pronoun: 'She',
+      text: "Susan has got a pen, a rubber and scissors. She hasn't got a pencil.",
+      got: ['pen', 'rubber', 'scissors'],
+      notGot: ['pencil', 'ruler']
+    },
+    {
+      child: 'Ben',
+      pronoun: 'He',
+      text: "Ben has got a pencil, a ruler and a book. He hasn't got a rubber.",
+      got: ['pencil', 'ruler', 'book'],
+      notGot: ['rubber', 'pen']
+    },
+    {
+      child: 'Mia',
+      pronoun: 'She',
+      text: "Mia has got a pen, a pencil and a ruler. She hasn't got scissors.",
+      got: ['pen', 'pencil', 'ruler'],
+      notGot: ['scissors', 'rubber']
+    },
+    {
+      child: 'Tim',
+      pronoun: 'He',
+      text: "Tim has got a pencil, a rubber and a ruler. He hasn't got a pen.",
+      got: ['pencil', 'rubber', 'ruler'],
+      notGot: ['pen', 'scissors']
+    },
+    {
+      child: 'Susan',
+      pronoun: 'She',
+      text: "Susan has got a ruler, a rubber and a pen. She hasn't got scissors.",
+      got: ['ruler', 'rubber', 'pen'],
+      notGot: ['scissors', 'pencil']
+    },
+    {
+      child: 'Ben',
+      pronoun: 'He',
+      text: "Ben has got a pen, scissors and a rubber. He hasn't got a pencil.",
+      got: ['pen', 'scissors', 'rubber'],
+      notGot: ['pencil', 'ruler']
+    },
+    {
+      child: 'Mia',
+      pronoun: 'She',
+      text: "Mia has got a pencil, a rubber and scissors. She hasn't got a ruler.",
+      got: ['pencil', 'rubber', 'scissors'],
+      notGot: ['ruler', 'pen']
+    }
+  ];
+
+  function genTestListenGot(forceTricky) {
+    const scene = pick(LISTEN_GOT_SCENES);
+    const askHas = forceTricky ? Math.random() < 0.45 : Math.random() < 0.55;
+    const itemName = askHas ? pick(scene.got) : pick(scene.notGot);
+    const itemObj = PENCIL_CASE.concat(SCHOOL_BAG).find((x) => x.en === itemName) || {
+      en: itemName,
+      de: itemName,
+      svgKey: itemName
+    };
+    const expected = askHas ? '✓ Yes' : '✗ No';
+    return {
+      topicId: 'en3_listen_got',
+      tag: 'What have they got? (Listen ✓ / ✗)',
+      prompt: `What has ${scene.child} got? – Hör zu! Hat ${scene.child} dieses Ding?`,
+      hint: `Achte auf „has got“ (hat ✓) und „hasn't got“ (hat nicht ✗). Das Bild zeigt: „${itemObj.en}“ (${itemObj.de}).`,
+      visualHtml: `
+        <div style="text-align:center;margin:0.35rem 0;">
+          <div style="margin-bottom:0.55rem;">${audioButtonHtml(scene.text, 'Satz anhören')}</div>
+          ${schoolSvg(itemObj.svgKey, 96)}
+          <div style="margin-top:0.35rem;"><span class="book-chip" style="font-size:1.08rem;">${itemObj.en}</span></div>
+        </div>`,
+      speechText: scene.text,
+      speechLang: 'en-GB',
+      feedbackSpeech: scene.text,
+      autoSpeak: true,
+      type: 'multiple_choice',
+      options: ['✓ Yes', '✗ No'],
+      expected,
+      explain: `Hörtext: „${scene.text}“ → ${itemObj.en} (${itemObj.de}): ${expected}.`
+    };
+  }
+
+  function genTestReadMatch() {
+    // Exakt wie Aufgabe 4 im Revision Test: 4 ähnliche Sets (pen vs. pencil & Mengen!)
+    const sets = [
+      {
+        text: "I've got three books, two pencils and one pen.",
+        items: [
+          { svgKey: 'book', count: 3 },
+          { svgKey: 'pencil', count: 2 },
+          { svgKey: 'pen', count: 1 }
+        ],
+        de: '3 Bücher, 2 Bleistifte und 1 Füller'
+      },
+      {
+        text: "I've got two books, one rubber and two pens.",
+        items: [
+          { svgKey: 'book', count: 2 },
+          { svgKey: 'rubber', count: 1 },
+          { svgKey: 'pen', count: 2 }
+        ],
+        de: '2 Bücher, 1 Radiergummi und 2 Füller'
+      },
+      {
+        text: "I've got two pens, two books and one ruler.",
+        items: [
+          { svgKey: 'pen', count: 2 },
+          { svgKey: 'book', count: 2 },
+          { svgKey: 'ruler', count: 1 }
+        ],
+        de: '2 Füller, 2 Bücher und 1 Lineal'
+      },
+      {
+        text: "I've got one pencil, two books and one ruler.",
+        items: [
+          { svgKey: 'pencil', count: 1 },
+          { svgKey: 'book', count: 2 },
+          { svgKey: 'ruler', count: 1 }
+        ],
+        de: '1 Bleistift, 2 Bücher und 1 Lineal'
+      },
+      {
+        text: "I've got two pencils, one rubber and one ruler.",
+        items: [
+          { svgKey: 'pencil', count: 2 },
+          { svgKey: 'rubber', count: 1 },
+          { svgKey: 'ruler', count: 1 }
+        ],
+        de: '2 Bleistifte, 1 Radiergummi und 1 Lineal'
+      },
+      {
+        text: "I've got one pen, two rubbers and two books.",
+        items: [
+          { svgKey: 'pen', count: 1 },
+          { svgKey: 'rubber', count: 2 },
+          { svgKey: 'book', count: 2 }
+        ],
+        de: '1 Füller, 2 Radiergummis und 2 Bücher'
+      }
+    ];
+
+    // Wähle 4 Sets, wobei die beiden kniffligen C/D-Sets (two pens vs. one pencil) besonders oft zusammen auftauchen
+    const picked4 = shuffle(sets).slice(0, 4);
+    const targetIdx = randInt(0, 3);
+    const target = picked4[targetIdx];
+    const letters = ['Bild A', 'Bild B', 'Bild C', 'Bild D'];
+
+    const renderMiniSet = (setObj, label) => {
+      const icons = setObj.items
+        .map((it) => {
+          const svgs = Array.from({ length: it.count }, () => schoolSvg(it.svgKey, 34)).join('');
+          return `<span style="display:inline-flex;align-items:center;gap:1px;">${svgs}</span>`;
+        })
+        .join('<span style="width:6px;display:inline-block;"></span>');
+      return `
+        <div style="background:var(--bg-soft,#f5eef3);border:1.5px solid var(--line,#ece2e9);border-radius:12px;padding:0.45rem 0.4rem;text-align:center;">
+          <div style="font-size:0.78rem;font-weight:800;color:var(--accent,#b83b73);margin-bottom:0.25rem;">${label}</div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0.2rem;min-height:42px;">${icons}</div>
+        </div>`;
+    };
+
+    const gridHtml = `
+      <div style="text-align:center;margin:0.3rem 0 0.55rem;">
+        <div class="book-chip" style="font-size:1.08rem;">💬 „${target.text}“</div>
+        <div style="margin-top:0.4rem;">${audioButtonHtml(target.text, 'Anhören')}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.5rem;max-width:440px;margin:0 auto;">
+        ${picked4.map((s, i) => renderMiniSet(s, letters[i])).join('')}
+      </div>`;
+
+    return {
+      topicId: 'en3_read_match',
+      tag: 'Read and match (I\'ve got …)',
+      prompt: 'Read and match! – Welches Bild passt genau zum Satz?',
+      hint: 'Zähle genau nach und achte auf „pen“ (Füller) vs. „pencil“ (Bleistift) sowie „rubber“ vs. „ruler“!',
+      visualHtml: gridHtml,
+      speechText: target.text,
+      speechLang: 'en-GB',
+      feedbackSpeech: target.text,
+      type: 'multiple_choice',
+      options: letters,
+      expected: letters[targetIdx],
+      explain: `${letters[targetIdx]} zeigt genau: ${target.de}.`
+    };
+  }
+
   /* ---------- Dispatcher ---------- */
 
   function generateQuestion(topicId, forceTricky, subFilter, numRange) {
@@ -1776,6 +2422,11 @@
       case 'en1_lollipop': return genLollipop(forceTricky);
       case 'en1_count': return genFindCount(forceTricky);
       case 'en2_count': return genSchoolCount(forceTricky);
+      case 'en3_yesno': return genTestYesNo(forceTricky, subFilter);
+      case 'en3_questions': return genTestQuestions(forceTricky, subFilter);
+      case 'en3_confusables': return genTestConfusables(forceTricky, subFilter);
+      case 'en3_listen_got': return genTestListenGot(forceTricky);
+      case 'en3_read_match': return genTestReadMatch();
       default: return genColours(false, subFilter);
     }
   }

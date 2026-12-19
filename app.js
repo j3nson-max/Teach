@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v63';
+  const APP_VERSION = 'v64';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -1258,6 +1258,23 @@
       { id: 'all', label: 'Alle' },
       { id: 'choice', label: 'Auswählen' },
       { id: 'write', label: 'Schreiben' }
+    ],
+    en3_yesno: [
+      { id: 'all', label: 'Alle' },
+      { id: 'choice', label: 'Auswählen' },
+      { id: 'gap', label: 'Lücken' },
+      { id: 'write', label: 'Schreiben' }
+    ],
+    en3_questions: [
+      { id: 'all', label: 'Alle' },
+      { id: 'choice', label: 'Auswählen' },
+      { id: 'gap', label: 'Lücken' },
+      { id: 'write', label: 'Schreiben' }
+    ],
+    en3_confusables: [
+      { id: 'all', label: 'Alle' },
+      { id: 'choice', label: 'Auswählen' },
+      { id: 'write', label: 'Schreiben' }
     ]
   };
 
@@ -1590,7 +1607,7 @@
       let pSpeech = null;
       if (q.topicId && q.topicId.startsWith('mv_')) {
         pSpeech = { text: q.speechText || q.prompt, lang: 'de-DE', rate: 0.88 };
-      } else if (q.topicId && (q.topicId.startsWith('en1_') || q.topicId.startsWith('en2_'))) {
+      } else if (q.topicId && (q.topicId.startsWith('en1_') || q.topicId.startsWith('en2_') || q.topicId.startsWith('en3_'))) {
         const rawP = String(q.prompt || '').trim();
         const enPart = rawP.includes(' – ') ? rawP.split(' – ')[0].trim() : rawP;
         if (enPart && !/[„“äöüÄÖÜß]/.test(enPart)) {
@@ -2519,7 +2536,7 @@
     broadcastLiveQuestion(isCorrect ? 'ok' : 'fail', userSummary);
 
     let enFeedbackAudioHtml = '';
-    if (q.topicId && (q.topicId.startsWith('en1_') || q.topicId.startsWith('en2_'))) {
+    if (q.topicId && (q.topicId.startsWith('en1_') || q.topicId.startsWith('en2_') || q.topicId.startsWith('en3_'))) {
       let enSpeech = q.feedbackSpeech || '';
       if (!enSpeech) {
         if (q.speechText && q.speechLang && q.speechLang.toLowerCase().startsWith('en') && /^\d+$/.test(String(q.expected))) {

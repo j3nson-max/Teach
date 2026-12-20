@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v65';
+  const APP_VERSION = 'v66';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -438,6 +438,7 @@
 
   function showView(name) {
     document.body.classList.toggle('live-view-active', name === 'live');
+    if (name !== 'practice') document.body.classList.remove('kid-kb-active');
     el.siteHeader.classList.toggle('hidden', name === 'practice' || name === 'live' || name === 'qa' || name === 'vocab');
     el.viewHome.classList.toggle('hidden', name !== 'home');
     el.viewPractice.classList.toggle('hidden', name !== 'practice');
@@ -2151,6 +2152,10 @@
   }
 
   function renderAnswerUI(q) {
+    const isKidKbActive = Boolean(q.type === 'text_input' && state.textKbMode === 'kid');
+    if (el.viewPractice) el.viewPractice.classList.toggle('has-kid-kb', isKidKbActive);
+    document.body.classList.toggle('kid-kb-active', isKidKbActive);
+
     if (q.speechText && state.soundOn && (q.autoSpeak || q.topicId === 'de_diktat' || q.topicId === 'en1_listen')) {
       const autoLang = q.speechLang || 'de-DE';
       const autoRate = String(autoLang).toLowerCase().startsWith('en') ? 0.78 : 0.88;
@@ -2158,7 +2163,7 @@
     }
 
     if (q.type === 'text_input') {
-      const useKidKb = state.textKbMode === 'kid';
+      const useKidKb = isKidKbActive;
       el.answerArea.innerHTML = `
         <div class="input-row">
           <input id="ans-text" class="text-word-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" ${useKidKb ? 'readonly inputmode="none"' : ''} placeholder="${q.placeholder || 'Antwort'}" aria-label="Antwort" />

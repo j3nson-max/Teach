@@ -4576,3 +4576,41 @@ body.no-gamification #practice-streak {
   }
 }
 
+/* Kompakter vertikaler Abstand bei aktiver Kinder-Tastatur, damit Filter-Chips unten voll sichtbar bleiben */
+body.kid-kb-active .app-main {
+  padding-top: 0.7rem;
+  padding-bottom: 2.25rem;
+}
+
+.practice-shell.has-kid-kb .focus-bar {
+  margin-bottom: 0.7rem;
+}
+
+.practice-shell.has-kid-kb .question-card {
+  padding: 1.1rem 1.4rem 1rem;
+}
+
+.practice-shell.has-kid-kb .question-prompt-row,
+.practice-shell.has-kid-kb .question-prompt {
+  margin-bottom: 0.7rem;
+}
+
+.practice-shell.has-kid-kb .question-visual {
+  margin-bottom: 0.8rem;
+}
+
+.practice-shell.has-kid-kb .kid-kb-host {
+  margin-top: 0.65rem;
+}
+
+.practice-shell.has-kid-kb .action-row {
+  margin-top: 0.85rem;
+  padding-top: 0.7rem;
+}
+
+.practice-shell.has-kid-kb .topic-subfilter-bar {
+  margin-top: 0.55rem;
+  padding-bottom: 0.35rem;
+}
+
+

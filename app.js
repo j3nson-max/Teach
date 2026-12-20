@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v66';
+  const APP_VERSION = 'v67';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -1470,6 +1470,209 @@
     }
   }
 
+  const NUMERIC_INPUT_TYPES = new Set([
+    'single_number',
+    'custom_qs',
+    'hze_input',
+    'zerlegung',
+    'neighbors',
+    'calc_and_qs',
+    'div_rest'
+  ]);
+
+  function isKidNumpadActiveForQuestion(q) {
+    if (!q || !NUMERIC_INPUT_TYPES.has(q.type)) return false;
+    if (q.type === 'single_number' && state.numberInputMode === 'choice') return false;
+    return state.textKbMode === 'kid';
+  }
+
+  function mountKidNumpad(hostEl, inputs, opts) {
+    if (!hostEl || !Array.isArray(inputs) || inputs.length === 0) return;
+    const onChange = opts && typeof opts.onChange === 'function' ? opts.onChange : null;
+    const isMulti = inputs.length > 1;
+    let activeIdx = Math.max(0, inputs.findIndex((n) => !n.disabled));
+
+    const setActive = (idx) => {
+      if (idx < 0 || idx >= inputs.length || inputs[idx].disabled) return;
+      activeIdx = idx;
+      inputs.forEach((n, i) => {
+        n.classList.toggle('is-kb-active', i === activeIdx && !n.disabled);
+      });
+    };
+
+    inputs.forEach((inp, idx) => {
+      inp.readOnly = true;
+      inp.setAttribute('inputmode', 'none');
+      inp.classList.add('kid-kb-target');
+      inp.addEventListener('click', () => {
+        if (inp.disabled) return;
+        if (inp.classList.contains('is-wrong')) {
+          inp.value = '';
+          inp.classList.remove('is-wrong');
+          if (onChange) onChange();
+        }
+        setActive(idx);
+      });
+    });
+
+    setActive(activeIdx);
+
+    const digitBtn = (d) =>
+      `<button type="button" class="kid-kb-key kid-num-key" data-kb-digit="${d}">${d}</button>`;
+
+    const nextRowHtml = isMulti
+      ? `<div class="kid-kb-row"><button type="button" class="kid-kb-key kid-kb-fn kid-num-next" data-kb-action="next">Nächstes Feld →</button></div>`
+      : '';
+
+    hostEl.innerHTML = `
+      <div class="kid-kb kid-numpad" role="group" aria-label="Kinder-Ziffernblock">
+        <div class="kid-kb-row">${digitBtn('1')}${digitBtn('2')}${digitBtn('3')}</div>
+        <div class="kid-kb-row">${digitBtn('4')}${digitBtn('5')}${digitBtn('6')}</div>
+        <div class="kid-kb-row">${digitBtn('7')}${digitBtn('8')}${digitBtn('9')}</div>
+        <div class="kid-kb-row">
+          <button type="button" class="kid-kb-key kid-kb-fn kid-num-clear" data-kb-action="clear" aria-label="Feld leeren">Leeren</button>
+          ${digitBtn('0')}
+          <button type="button" class="kid-kb-key kid-kb-fn kid-kb-backspace kid-num-bs" data-kb-action="backspace" aria-label="Löschen">⌫</button>
+        </div>
+        ${nextRowHtml}
+      </div>
+    `;
+
+    hostEl._focusFirstWrong = () => {
+      const wrongIdx = inputs.findIndex((n) => !n.disabled && n.classList.contains('is-wrong'));
+      if (wrongIdx !== -1) {
+        setActive(wrongIdx);
+      } else {
+        const firstEnabled = inputs.findIndex((n) => !n.disabled);
+        if (firstEnabled !== -1) setActive(firstEnabled);
+      }
+    };
+
+    const advanceField = () => {
+      for (let step = 1; step <= inputs.length; step++) {
+        const cand = (activeIdx + step) % inputs.length;
+        if (!inputs[cand].disabled) {
+          setActive(cand);
+          return;
+        }
+      }
+    };
+
+    const getCur = () => {
+      if (inputs[activeIdx] && !inputs[activeIdx].disabled) return inputs[activeIdx];
+      const nextIdx = inputs.findIndex((n) => !n.disabled);
+      if (nextIdx === -1) return null;
+      setActive(nextIdx);
+      return inputs[nextIdx];
+    };
+
+    const applyAction = (btn) => {
+      const cur = getCur();
+      if (!cur) return;
+      const action = btn.dataset.kbAction;
+      const digit = btn.dataset.kbDigit;
+
+      if (action === 'next') {
+        advanceField();
+        return;
+      }
+
+      if (action === 'clear') {
+        cur.value = '';
+        cur.classList.remove('is-wrong');
+        if (onChange) onChange();
+        return;
+      }
+
+      if (action === 'backspace') {
+        if (cur.classList.contains('is-wrong')) {
+          cur.value = '';
+          cur.classList.remove('is-wrong');
+          if (onChange) onChange();
+          return;
+        }
+        if (cur.value.length > 0) {
+          cur.value = cur.value.slice(0, -1);
+          if (onChange) onChange();
+        } else if (isMulti) {
+          for (let i = activeIdx - 1; i >= 0; i--) {
+            if (!inputs[i].disabled) {
+              setActive(i);
+              break;
+            }
+          }
+        }
+        return;
+      }
+
+      if (digit !== undefined) {
+        if (cur.classList.contains('is-wrong')) {
+          cur.value = '';
+          cur.classList.remove('is-wrong');
+        }
+        const isSingleDigit = ['ans-h', 'ans-z', 'ans-e'].includes(cur.id);
+        if (isSingleDigit) {
+          cur.value = digit;
+          if (onChange) onChange();
+          const nextIdx = inputs.findIndex((n, i) => i > activeIdx && !n.disabled);
+          if (nextIdx !== -1) setActive(nextIdx);
+        } else if (cur.value.length < 6) {
+          cur.value += digit;
+          if (onChange) onChange();
+        }
+      }
+    };
+
+    const kbEl = hostEl.querySelector('.kid-kb');
+    if (kbEl) {
+      let holdTimer = null;
+      let repeatTimer = null;
+      let holdTriggered = false;
+
+      const stopRepeat = () => {
+        clearTimeout(holdTimer);
+        clearInterval(repeatTimer);
+        holdTimer = null;
+        repeatTimer = null;
+      };
+
+      const bsBtn = kbEl.querySelector('[data-kb-action="backspace"]');
+      if (bsBtn) {
+        bsBtn.addEventListener('pointerdown', () => {
+          const cur = getCur();
+          if (!cur) return;
+          holdTriggered = false;
+          stopRepeat();
+          holdTimer = setTimeout(() => {
+            holdTriggered = true;
+            repeatTimer = setInterval(() => {
+              const c = getCur();
+              if (!c || c.value.length === 0) {
+                stopRepeat();
+                return;
+              }
+              c.value = c.value.slice(0, -1);
+              if (onChange) onChange();
+            }, 95);
+          }, 420);
+        });
+        bsBtn.addEventListener('pointerup', stopRepeat);
+        bsBtn.addEventListener('pointerleave', stopRepeat);
+        bsBtn.addEventListener('pointercancel', stopRepeat);
+      }
+
+      kbEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('.kid-kb-key');
+        if (!btn) return;
+        if (btn.dataset.kbAction === 'backspace' && holdTriggered) {
+          holdTriggered = false;
+          return;
+        }
+        applyAction(btn);
+      });
+    }
+  }
+
   const EN_NUMBER_RANGE_TOPICS = new Set(['en1_numbers', 'en1_neighbours', 'en1_listen']);
   const EN_NUMBER_RANGE_OPTS = [
     { id: 'all', label: '0–20' },
@@ -1531,10 +1734,11 @@
     const opts = !state.isExam && state.mode && TOPIC_SUBFILTERS[state.mode];
     const showEnRange = !state.isExam && state.mode && EN_NUMBER_RANGE_TOPICS.has(state.mode);
     const curQ = state.questions && state.questions[state.index];
-    const showNumMode = Boolean(curQ && curQ.type === 'single_number');
+    const isSingleNum = Boolean(curQ && curQ.type === 'single_number');
+    const isOtherNum = Boolean(curQ && !isSingleNum && NUMERIC_INPUT_TYPES.has(curQ.type));
     const showTextKbMode = Boolean(curQ && curQ.type === 'text_input');
 
-    if (!opts && !showEnRange && !showNumMode && !showTextKbMode) {
+    if (!opts && !showEnRange && !isSingleNum && !isOtherNum && !showTextKbMode) {
       bar.classList.add('hidden');
       bar.innerHTML = '';
       return;
@@ -1562,12 +1766,26 @@
         ).join('')
       );
     }
-    if (showNumMode) {
+    if (isSingleNum) {
       if (parts.length > 0) parts.push('<span class="subfilter-sep" aria-hidden="true"></span>');
-      const m = state.numberInputMode || 'keyboard';
+      const activeNumUi =
+        state.numberInputMode === 'choice'
+          ? 'choice'
+          : state.textKbMode === 'kid'
+            ? 'kid'
+            : 'system';
       parts.push(
-        `<button type="button" class="subfilter-btn ${m === 'keyboard' ? 'is-active' : ''}" data-num-mode="keyboard" aria-pressed="${m === 'keyboard'}">⌨️ Eintippen</button>` +
-        `<button type="button" class="subfilter-btn ${m === 'choice' ? 'is-active' : ''}" data-num-mode="choice" aria-pressed="${m === 'choice'}">☑️ Auswahl</button>`
+        `<button type="button" class="subfilter-btn ${activeNumUi === 'kid' ? 'is-active' : ''}" data-num-ui="kid" aria-pressed="${activeNumUi === 'kid'}">🔢 Kinder-Tastatur</button>` +
+        `<button type="button" class="subfilter-btn ${activeNumUi === 'choice' ? 'is-active' : ''}" data-num-ui="choice" aria-pressed="${activeNumUi === 'choice'}">☑️ Auswahl</button>` +
+        `<button type="button" class="subfilter-btn ${activeNumUi === 'system' ? 'is-active' : ''}" data-num-ui="system" aria-pressed="${activeNumUi === 'system'}">⌨️ System</button>`
+      );
+    }
+    if (isOtherNum) {
+      if (parts.length > 0) parts.push('<span class="subfilter-sep" aria-hidden="true"></span>');
+      const km = state.textKbMode || 'kid';
+      parts.push(
+        `<button type="button" class="subfilter-btn ${km === 'kid' ? 'is-active' : ''}" data-text-kb-mode="kid" aria-pressed="${km === 'kid'}">🔢 Kinder-Tastatur</button>` +
+        `<button type="button" class="subfilter-btn ${km === 'system' ? 'is-active' : ''}" data-text-kb-mode="system" aria-pressed="${km === 'system'}">⌨️ System</button>`
       );
     }
     if (showTextKbMode) {
@@ -1581,6 +1799,36 @@
 
     bar.innerHTML = parts.join('');
     bar.classList.remove('hidden');
+
+    const preserveAndRerender = (q, focusSystem) => {
+      const saved = {};
+      el.answerArea.querySelectorAll('input').forEach((inp) => {
+        if (!inp.id) return;
+        saved[inp.id] = {
+          val: inp.value,
+          wrong: inp.classList.contains('is-wrong'),
+          correct: inp.classList.contains('is-correct'),
+          disabled: inp.disabled
+        };
+      });
+      renderAnswerUI(q);
+      enhanceInputs();
+      let firstEnabled = null;
+      el.answerArea.querySelectorAll('input').forEach((inp) => {
+        const rec = inp.id && saved[inp.id];
+        if (rec) {
+          inp.value = rec.val;
+          if (rec.wrong) inp.classList.add('is-wrong');
+          if (rec.correct) inp.classList.add('is-correct');
+          if (rec.disabled) inp.disabled = true;
+        }
+        if (!firstEnabled && !inp.disabled) firstEnabled = inp;
+      });
+      if (focusSystem && firstEnabled && !isTouchViewport()) {
+        firstEnabled.focus();
+      }
+      scheduleLiveInputBroadcast(true);
+    };
 
     bar.querySelectorAll('[data-subfilter]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1598,17 +1846,19 @@
       });
     });
 
-    bar.querySelectorAll('[data-num-mode]').forEach((btn) => {
+    bar.querySelectorAll('[data-num-ui]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const nextMode = btn.dataset.numMode;
-        if (nextMode === state.numberInputMode) return;
-        setNumberInputMode(nextMode);
+        const nextUi = btn.dataset.numUi;
+        if (nextUi === 'choice') {
+          setNumberInputMode('choice');
+        } else {
+          setNumberInputMode('keyboard');
+          setTextKbMode(nextUi);
+        }
         const q = state.questions && state.questions[state.index];
         if (q && q.type === 'single_number' && !state.checked) {
           state.selectedChoice = null;
-          renderAnswerUI(q);
-          enhanceInputs();
-          scheduleLiveInputBroadcast(true);
+          preserveAndRerender(q, nextUi === 'system');
         }
         renderTopicSubfilterBar();
       });
@@ -1620,19 +1870,8 @@
         if (nextMode === state.textKbMode) return;
         setTextKbMode(nextMode);
         const q = state.questions && state.questions[state.index];
-        if (q && q.type === 'text_input' && !state.checked) {
-          const prevInp = document.getElementById('ans-text');
-          const prevVal = prevInp ? prevInp.value : '';
-          const wasWrong = prevInp ? prevInp.classList.contains('is-wrong') : false;
-          renderAnswerUI(q);
-          enhanceInputs();
-          const newInp = document.getElementById('ans-text');
-          if (newInp) {
-            newInp.value = prevVal;
-            if (wasWrong) newInp.classList.add('is-wrong');
-            if (nextMode === 'system' && !isTouchViewport()) newInp.focus();
-          }
-          scheduleLiveInputBroadcast(true);
+        if (q && (q.type === 'text_input' || NUMERIC_INPUT_TYPES.has(q.type)) && !state.checked) {
+          preserveAndRerender(q, nextMode === 'system');
         }
         renderTopicSubfilterBar();
       });
@@ -2152,10 +2391,29 @@
   }
 
   function renderAnswerUI(q) {
-    const isKidKbActive = Boolean(q.type === 'text_input' && state.textKbMode === 'kid');
+    const isKidText = Boolean(q.type === 'text_input' && state.textKbMode === 'kid');
+    const isKidNum = isKidNumpadActiveForQuestion(q);
+    const isKidKbActive = isKidText || isKidNum;
     if (el.viewPractice) el.viewPractice.classList.toggle('has-kid-kb', isKidKbActive);
     document.body.classList.toggle('kid-kb-active', isKidKbActive);
 
+    renderAnswerBody(q, isKidText);
+
+    if (isKidNum) {
+      const numInputs = Array.from(el.answerArea.querySelectorAll('input'));
+      if (numInputs.length > 0) {
+        const host = document.createElement('div');
+        host.id = 'kid-kb-host';
+        host.className = 'kid-kb-host kid-numpad-host';
+        el.answerArea.appendChild(host);
+        mountKidNumpad(host, numInputs, {
+          onChange: () => scheduleLiveInputBroadcast()
+        });
+      }
+    }
+  }
+
+  function renderAnswerBody(q, isKidText) {
     if (q.speechText && state.soundOn && (q.autoSpeak || q.topicId === 'de_diktat' || q.topicId === 'en1_listen')) {
       const autoLang = q.speechLang || 'de-DE';
       const autoRate = String(autoLang).toLowerCase().startsWith('en') ? 0.78 : 0.88;
@@ -2163,7 +2421,7 @@
     }
 
     if (q.type === 'text_input') {
-      const useKidKb = isKidKbActive;
+      const useKidKb = isKidText;
       el.answerArea.innerHTML = `
         <div class="input-row">
           <input id="ans-text" class="text-word-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" ${useKidKb ? 'readonly inputmode="none"' : ''} placeholder="${q.placeholder || 'Antwort'}" aria-label="Antwort" />
@@ -2704,6 +2962,10 @@
           }
         }
       }
+      const kbHost = document.getElementById('kid-kb-host');
+      if (kbHost && typeof kbHost._focusFirstWrong === 'function') {
+        kbHost._focusFirstWrong();
+      }
       return;
     }
 
@@ -2711,6 +2973,9 @@
     fieldChecks.forEach((f) => markInput(f.id, f.ok, true));
     el.answerArea.querySelectorAll('.kid-kb-key').forEach((btn) => {
       btn.disabled = true;
+    });
+    el.answerArea.querySelectorAll('.is-kb-active').forEach((inp) => {
+      inp.classList.remove('is-kb-active');
     });
     if (q.type === 'compare' || q.type === 'multiple_choice' || isNumChoice) {
       const expStr = String(q.expected);

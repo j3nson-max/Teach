@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v64';
+  const APP_VERSION = 'v65';
   const SYNC_PROTO = 1;
 
   const state = {
@@ -1293,6 +1293,182 @@
     try { localStorage.setItem(NUM_INPUT_MODE_KEY, mode); } catch (_) {}
   }
 
+  const TEXT_KB_MODE_KEY = 'teach_text_kb_mode_v1';
+  state.textKbMode = (function () {
+    try {
+      const v = localStorage.getItem(TEXT_KB_MODE_KEY);
+      if (v === 'kid' || v === 'system') return v;
+    } catch (_) {}
+    return isTouchViewport() ? 'kid' : 'system';
+  })();
+
+  function setTextKbMode(mode) {
+    if (mode !== 'kid' && mode !== 'system') return;
+    state.textKbMode = mode;
+    try { localStorage.setItem(TEXT_KB_MODE_KEY, mode); } catch (_) {}
+  }
+
+  function isGermanTextKeyboard(q) {
+    return Boolean(
+      q &&
+        (q.caseSensitive ||
+          (q.topicId && q.topicId.startsWith('de_')) ||
+          state.subjectId === 'deutsch')
+    );
+  }
+
+  function mountKidKeyboard(hostEl, inputEl, opts) {
+    if (!hostEl || !inputEl) return;
+    const isGerman = Boolean(opts && opts.isGerman);
+    const onChange = opts && typeof opts.onChange === 'function' ? opts.onChange : null;
+    let shiftOn = false;
+
+    inputEl.readOnly = true;
+    inputEl.setAttribute('inputmode', 'none');
+    inputEl.classList.add('kid-kb-target');
+
+    const keyBtn = (ch, extraClass) =>
+      `<button type="button" class="kid-kb-key${extraClass ? ' ' + extraClass : ''}" data-kb-char="${ch}">${ch}</button>`;
+
+    const umlautRowHtml = isGerman
+      ? `<div class="kid-kb-row kid-kb-row-umlaut">${['ä', 'ö', 'ü', 'ß'].map((c) => keyBtn(c, 'kid-kb-umlaut')).join('')}</div>`
+      : '';
+
+    const row1Html = `<div class="kid-kb-row">${['q', 'w', 'e', 'r', 't', 'z', 'u', 'i', 'o', 'p'].map((c) => keyBtn(c)).join('')}</div>`;
+    const row2Html = `<div class="kid-kb-row kid-kb-row-mid">${['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'].map((c) => keyBtn(c)).join('')}</div>`;
+    const row3Keys = ['y', 'x', 'c', 'v', 'b', 'n', 'm'].map((c) => keyBtn(c)).join('');
+    const shiftBtnHtml = isGerman
+      ? `<button type="button" class="kid-kb-key kid-kb-fn kid-kb-shift" data-kb-action="shift" aria-pressed="false" aria-label="Großschreibung">⇧</button>`
+      : '';
+    const row3Html = `<div class="kid-kb-row kid-kb-row-bot">${shiftBtnHtml}${row3Keys}<button type="button" class="kid-kb-key kid-kb-fn kid-kb-backspace" data-kb-action="backspace" aria-label="Löschen">⌫</button></div>`;
+
+    const aposHtml = isGerman
+      ? ''
+      : `<button type="button" class="kid-kb-key kid-kb-fn kid-kb-apos" data-kb-char="'" aria-label="Apostroph">'</button>`;
+    const row4Html = `<div class="kid-kb-row kid-kb-row-space">${aposHtml}<button type="button" class="kid-kb-key kid-kb-fn kid-kb-space" data-kb-action="space">Leerzeichen</button><button type="button" class="kid-kb-key kid-kb-fn kid-kb-clear" data-kb-action="clear" aria-label="Alles löschen">Leeren</button></div>`;
+
+    hostEl.innerHTML = `<div class="kid-kb${isGerman ? ' is-german' : ''}" role="group" aria-label="Kinder-Tastatur">${umlautRowHtml}${row1Html}${row2Html}${row3Html}${row4Html}</div>`;
+
+    const kbEl = hostEl.querySelector('.kid-kb');
+    const shiftBtn = kbEl ? kbEl.querySelector('[data-kb-action="shift"]') : null;
+
+    function updateShiftVisuals() {
+      if (!kbEl) return;
+      kbEl.querySelectorAll('[data-kb-char]').forEach((btn) => {
+        const base = btn.dataset.kbChar;
+        if (base === "'" || base === 'ß') return;
+        btn.textContent = shiftOn ? base.toUpperCase() : base;
+      });
+      if (shiftBtn) {
+        shiftBtn.classList.toggle('is-active', shiftOn);
+        shiftBtn.setAttribute('aria-pressed', shiftOn ? 'true' : 'false');
+      }
+    }
+
+    function clearWrongIfNeeded() {
+      if (inputEl.classList.contains('is-wrong')) {
+        inputEl.value = '';
+        inputEl.classList.remove('is-wrong');
+      }
+    }
+
+    function applyAction(btn) {
+      if (!btn || inputEl.disabled) return;
+      const action = btn.dataset.kbAction;
+      const ch = btn.dataset.kbChar;
+
+      if (action === 'shift') {
+        shiftOn = !shiftOn;
+        updateShiftVisuals();
+        return;
+      }
+
+      if (action === 'backspace') {
+        if (inputEl.classList.contains('is-wrong')) {
+          inputEl.value = '';
+          inputEl.classList.remove('is-wrong');
+        } else if (inputEl.value.length > 0) {
+          inputEl.value = inputEl.value.slice(0, -1);
+        }
+        if (onChange) onChange();
+        return;
+      }
+
+      if (action === 'clear') {
+        inputEl.value = '';
+        inputEl.classList.remove('is-wrong');
+        if (onChange) onChange();
+        return;
+      }
+
+      if (action === 'space') {
+        clearWrongIfNeeded();
+        if (inputEl.value.length > 0 && !inputEl.value.endsWith(' ')) {
+          inputEl.value += ' ';
+          if (onChange) onChange();
+        }
+        return;
+      }
+
+      if (ch) {
+        clearWrongIfNeeded();
+        const out = shiftOn && ch !== "'" && ch !== 'ß' ? ch.toUpperCase() : ch;
+        inputEl.value += out;
+        if (shiftOn) {
+          shiftOn = false;
+          updateShiftVisuals();
+        }
+        if (onChange) onChange();
+      }
+    }
+
+    if (kbEl) {
+      let holdTimer = null;
+      let repeatTimer = null;
+      let holdTriggered = false;
+
+      const stopRepeat = () => {
+        clearTimeout(holdTimer);
+        clearInterval(repeatTimer);
+        holdTimer = null;
+        repeatTimer = null;
+      };
+
+      const bsBtn = kbEl.querySelector('[data-kb-action="backspace"]');
+      if (bsBtn) {
+        bsBtn.addEventListener('pointerdown', () => {
+          if (inputEl.disabled) return;
+          holdTriggered = false;
+          stopRepeat();
+          holdTimer = setTimeout(() => {
+            holdTriggered = true;
+            repeatTimer = setInterval(() => {
+              if (inputEl.disabled || inputEl.value.length === 0) {
+                stopRepeat();
+                return;
+              }
+              inputEl.value = inputEl.value.slice(0, -1);
+              if (onChange) onChange();
+            }, 95);
+          }, 420);
+        });
+        bsBtn.addEventListener('pointerup', stopRepeat);
+        bsBtn.addEventListener('pointerleave', stopRepeat);
+        bsBtn.addEventListener('pointercancel', stopRepeat);
+      }
+
+      kbEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('.kid-kb-key');
+        if (!btn) return;
+        if (btn.dataset.kbAction === 'backspace' && holdTriggered) {
+          holdTriggered = false;
+          return;
+        }
+        applyAction(btn);
+      });
+    }
+  }
+
   const EN_NUMBER_RANGE_TOPICS = new Set(['en1_numbers', 'en1_neighbours', 'en1_listen']);
   const EN_NUMBER_RANGE_OPTS = [
     { id: 'all', label: '0–20' },
@@ -1355,8 +1531,9 @@
     const showEnRange = !state.isExam && state.mode && EN_NUMBER_RANGE_TOPICS.has(state.mode);
     const curQ = state.questions && state.questions[state.index];
     const showNumMode = Boolean(curQ && curQ.type === 'single_number');
+    const showTextKbMode = Boolean(curQ && curQ.type === 'text_input');
 
-    if (!opts && !showEnRange && !showNumMode) {
+    if (!opts && !showEnRange && !showNumMode && !showTextKbMode) {
       bar.classList.add('hidden');
       bar.innerHTML = '';
       return;
@@ -1392,6 +1569,14 @@
         `<button type="button" class="subfilter-btn ${m === 'choice' ? 'is-active' : ''}" data-num-mode="choice" aria-pressed="${m === 'choice'}">☑️ Auswahl</button>`
       );
     }
+    if (showTextKbMode) {
+      if (parts.length > 0) parts.push('<span class="subfilter-sep" aria-hidden="true"></span>');
+      const km = state.textKbMode || 'kid';
+      parts.push(
+        `<button type="button" class="subfilter-btn ${km === 'kid' ? 'is-active' : ''}" data-text-kb-mode="kid" aria-pressed="${km === 'kid'}">🔤 Kinder-Tastatur</button>` +
+        `<button type="button" class="subfilter-btn ${km === 'system' ? 'is-active' : ''}" data-text-kb-mode="system" aria-pressed="${km === 'system'}">⌨️ System</button>`
+      );
+    }
 
     bar.innerHTML = parts.join('');
     bar.classList.remove('hidden');
@@ -1422,6 +1607,30 @@
           state.selectedChoice = null;
           renderAnswerUI(q);
           enhanceInputs();
+          scheduleLiveInputBroadcast(true);
+        }
+        renderTopicSubfilterBar();
+      });
+    });
+
+    bar.querySelectorAll('[data-text-kb-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextMode = btn.dataset.textKbMode;
+        if (nextMode === state.textKbMode) return;
+        setTextKbMode(nextMode);
+        const q = state.questions && state.questions[state.index];
+        if (q && q.type === 'text_input' && !state.checked) {
+          const prevInp = document.getElementById('ans-text');
+          const prevVal = prevInp ? prevInp.value : '';
+          const wasWrong = prevInp ? prevInp.classList.contains('is-wrong') : false;
+          renderAnswerUI(q);
+          enhanceInputs();
+          const newInp = document.getElementById('ans-text');
+          if (newInp) {
+            newInp.value = prevVal;
+            if (wasWrong) newInp.classList.add('is-wrong');
+            if (nextMode === 'system' && !isTouchViewport()) newInp.focus();
+          }
           scheduleLiveInputBroadcast(true);
         }
         renderTopicSubfilterBar();
@@ -1881,7 +2090,7 @@
           inp.classList.remove('is-wrong');
           scheduleLiveInputBroadcast();
         }
-        if (isTouchViewport()) {
+        if (isTouchViewport() && !inp.readOnly) {
           setKeyboardOpen(true);
           // Zwei Zeitpunkte: nach Tastatur-Start (120ms) und nach evtl. Extra-Leiste (380ms)
           setTimeout(() => {
@@ -1949,11 +2158,21 @@
     }
 
     if (q.type === 'text_input') {
+      const useKidKb = state.textKbMode === 'kid';
       el.answerArea.innerHTML = `
         <div class="input-row">
-          <input id="ans-text" class="text-word-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${q.placeholder || 'Antwort'}" aria-label="Antwort" />
+          <input id="ans-text" class="text-word-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" ${useKidKb ? 'readonly inputmode="none"' : ''} placeholder="${q.placeholder || 'Antwort'}" aria-label="Antwort" />
         </div>
+        ${useKidKb ? '<div id="kid-kb-host" class="kid-kb-host"></div>' : ''}
       `;
+      if (useKidKb) {
+        const inp = document.getElementById('ans-text');
+        const host = document.getElementById('kid-kb-host');
+        mountKidKeyboard(host, inp, {
+          isGerman: isGermanTextKeyboard(q),
+          onChange: () => scheduleLiveInputBroadcast()
+        });
+      }
       return;
     }
 
@@ -2485,6 +2704,9 @@
 
     // Endgültige Auswertung (richtig, Probearbeit oder 2. Versuch)
     fieldChecks.forEach((f) => markInput(f.id, f.ok, true));
+    el.answerArea.querySelectorAll('.kid-kb-key').forEach((btn) => {
+      btn.disabled = true;
+    });
     if (q.type === 'compare' || q.type === 'multiple_choice' || isNumChoice) {
       const expStr = String(q.expected);
       el.answerArea.querySelectorAll('.choice-btn').forEach((btn) => {
@@ -4878,17 +5100,47 @@
     }
 
     // Write mode
-    interactEl.innerHTML = `
-      <div class="vocab-write-row">
-        <input type="text" id="vocab-write-input" class="num-input vocab-write-input" placeholder="${isDeToEn ? 'Englisches Wort eingeben …' : 'Deutsches Wort eingeben …'}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
-        <button type="button" id="vocab-write-check-btn" class="btn btn-primary">Prüfen</button>
-      </div>
-    `;
-    const inp = document.getElementById('vocab-write-input');
-    if (inp) {
-      inp.addEventListener('input', scheduleLiveVocabInputBroadcast);
-      if (!isTouchViewport()) inp.focus();
-    }
+    const renderVocabWriteUi = (preserveVal) => {
+      const useKidKb = state.textKbMode === 'kid';
+      const km = state.textKbMode || 'kid';
+      interactEl.innerHTML = `
+        <div class="topic-subfilter-bar vocab-kb-bar" role="group" aria-label="Tastatur wählen">
+          <button type="button" class="subfilter-btn ${km === 'kid' ? 'is-active' : ''}" data-vkb-mode="kid" aria-pressed="${km === 'kid'}">🔤 Kinder-Tastatur</button>
+          <button type="button" class="subfilter-btn ${km === 'system' ? 'is-active' : ''}" data-vkb-mode="system" aria-pressed="${km === 'system'}">⌨️ System</button>
+        </div>
+        <div class="vocab-write-row">
+          <input type="text" id="vocab-write-input" class="num-input vocab-write-input" placeholder="${isDeToEn ? 'Englisches Wort eingeben …' : 'Deutsches Wort eingeben …'}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" ${useKidKb ? 'readonly inputmode="none"' : ''} />
+          <button type="button" id="vocab-write-check-btn" class="btn btn-primary">Prüfen</button>
+        </div>
+        ${useKidKb ? '<div id="vocab-kid-kb-host" class="kid-kb-host"></div>' : ''}
+      `;
+      const inp = document.getElementById('vocab-write-input');
+      if (inp) {
+        if (typeof preserveVal === 'string') inp.value = preserveVal;
+        inp.addEventListener('input', scheduleLiveVocabInputBroadcast);
+        if (useKidKb) {
+          const host = document.getElementById('vocab-kid-kb-host');
+          mountKidKeyboard(host, inp, {
+            isGerman: !isDeToEn,
+            onChange: scheduleLiveVocabInputBroadcast
+          });
+        } else if (!isTouchViewport()) {
+          inp.focus();
+        }
+      }
+      interactEl.querySelectorAll('[data-vkb-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (vocabState.answered) return;
+          const nextMode = btn.dataset.vkbMode;
+          if (nextMode === state.textKbMode) return;
+          const curInp = document.getElementById('vocab-write-input');
+          const curVal = curInp ? curInp.value : '';
+          setTextKbMode(nextMode);
+          renderVocabWriteUi(curVal);
+        });
+      });
+    };
+    renderVocabWriteUi();
   }
 
   function finishVocabQuizAnswer(isCorrect, targetText, item, userAnswer) {
@@ -4924,7 +5176,7 @@
     const rawDisplay = inp.value.trim();
     const raw = normVocabText(rawDisplay);
     if (!raw) {
-      inp.focus();
+      if (!inp.readOnly) inp.focus();
       return;
     }
     const item = vocabState.currentItem;
@@ -4937,6 +5189,12 @@
     inp.disabled = true;
     inp.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
     if (btn) btn.disabled = true;
+    const kbHost = document.getElementById('vocab-kid-kb-host');
+    if (kbHost) {
+      kbHost.querySelectorAll('.kid-kb-key').forEach((k) => {
+        k.disabled = true;
+      });
+    }
     finishVocabQuizAnswer(isCorrect, targetText, item, rawDisplay);
   }
 

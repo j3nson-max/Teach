@@ -1,22 +1,28 @@
 /* ==========================================================================
-   Mathe-Trainer Klasse 3 — Live-Sync über MQTT 3.1.1 over WSS
+   Mathe-Trainer Klasse 3 — Live-Sync über MQTT 3.1.1 over WSS (+ optionales 443-Relay)
    Primär: wss://broker.emqx.io:8084/mqtt · Fallback: wss://broker.hivemq.com:8884/mqtt
-   (deterministische Reihenfolge, sodass Host & Zuschauer denselben Broker nutzen),
-   mit 18s-PING-Heartbeat, bidirektionalem request_state-Sync, 35s-Auto-Refresh
-   und Screen Wake Lock für dauerhaften Betrieb auf Fire TV Stick & Tablets.
+   Optionaler Port-443-Fallback: Cloudflare Worker Relay (window.TEACH_LIVE_RELAY_URL
+   oder localStorage 'teach_live_relay_url_v1').
+   Features (v68):
+   - Ende-zu-Ende-Verschlüsselung (AES-GCM-256 via WebCrypto, Schlüssel aus dem Code)
+   - Retained-Nachricht wird beim Beenden auf dem Broker gelöscht
+   - Schnelle Totverbindungserkennung (8s Pong-Timeout, 4s Fast-Probe bei Netzwechsel/Resume)
+   - Diagnose-Telemetrie (onDiag) für Mobilfunk-Tests
    ========================================================================== */
 
 (function (global) {
   'use strict';
 
-  const BROKER_URLS = [
-    'wss://broker.emqx.io:8084/mqtt',
-    'wss://broker.hivemq.com:8884/mqtt'
+  const DEFAULT_TRANSPORTS = [
+    { url: 'wss://broker.emqx.io:8084/mqtt', kind: 'mqtt' },
+    { url: 'wss://broker.hivemq.com:8884/mqtt', kind: 'mqtt' }
   ];
+  const RELAY_URL_STORAGE_KEY = 'teach_live_relay_url_v1';
   const TOPIC_PREFIX = 'mathe-kl3-live-v3/';
   const KEEPALIVE_SEC = 25;
   const PING_INTERVAL_MS = 18000;
-  const PONG_TIMEOUT_MS = 12000;
+  const PONG_TIMEOUT_MS = 8000;
+  const FAST_PONG_TIMEOUT_MS = 4000;
   const SYNC_REFRESH_MS = 35000;
   const HOST_STALE_MS = 42000;
 
@@ -37,6 +43,129 @@
     const clean = normalizeCode(code);
     if (clean.length === 6) return `${clean.slice(0, 3)}-${clean.slice(3)}`;
     return clean;
+  }
+
+  function getConfiguredTransports() {
+    const list = DEFAULT_TRANSPORTS.slice();
+    let relayUrl = '';
+    try {
+      if (typeof global.TEACH_LIVE_RELAY_URL === 'string' && global.TEACH_LIVE_RELAY_URL.trim()) {
+        relayUrl = global.TEACH_LIVE_RELAY_URL.trim();
+      } else if (typeof localStorage !== 'undefined') {
+        relayUrl = String(localStorage.getItem(RELAY_URL_STORAGE_KEY) || '').trim();
+      }
+    } catch (_) {}
+    if (relayUrl && /^wss?:\/\//i.test(relayUrl)) {
+      list.push({ url: relayUrl, kind: 'relay' });
+    }
+    return list;
+  }
+
+  function isBlockNon443TestActive() {
+    try {
+      if (typeof location === 'undefined') return false;
+      const p = new URLSearchParams(location.search);
+      return p.get('liveTest') === 'block8084';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function formatBrokerLabel(url) {
+    try {
+      const u = new URL(url);
+      const port = u.port || (u.protocol === 'wss:' ? '443' : '80');
+      return `${u.hostname}:${port}`;
+    } catch (_) {
+      return String(url || '');
+    }
+  }
+
+  /* ---------- Ende-zu-Ende-Verschlüsselung (AES-GCM-256 via WebCrypto) ---------- */
+
+  function bytesToBase64(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function base64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function deriveRoomKey(code) {
+    if (typeof crypto === 'undefined' || !crypto.subtle) return null;
+    try {
+      const baseKey = await crypto.subtle.importKey(
+        'raw',
+        encoder.encode(`teach-live-e2e:${code}`),
+        { name: 'PBKDF2' },
+        false,
+        ['deriveKey']
+      );
+      return await crypto.subtle.deriveKey(
+        {
+          name: 'PBKDF2',
+          salt: encoder.encode(`mathe-kl3-salt-v1:${code}`),
+          iterations: 10000,
+          hash: 'SHA-256'
+        },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function encryptObject(key, obj) {
+    const plain = JSON.stringify(obj);
+    if (!key || typeof crypto === 'undefined' || !crypto.subtle) return plain;
+    try {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const cipherBuf = await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv },
+        key,
+        encoder.encode(plain)
+      );
+      return JSON.stringify({
+        e2e: 1,
+        iv: bytesToBase64(iv),
+        ct: bytesToBase64(new Uint8Array(cipherBuf))
+      });
+    } catch (_) {
+      return plain;
+    }
+  }
+
+  async function decryptText(key, text) {
+    if (!text) return null;
+    let parsed = null;
+    try {
+      parsed = JSON.parse(text);
+    } catch (_) {
+      return null;
+    }
+    if (!parsed || typeof parsed !== 'object') return null;
+    if (parsed.e2e === 1 && parsed.iv && parsed.ct) {
+      if (!key || typeof crypto === 'undefined' || !crypto.subtle) return null;
+      try {
+        const plainBuf = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: base64ToBytes(parsed.iv) },
+          key,
+          base64ToBytes(parsed.ct)
+        );
+        return JSON.parse(decoder.decode(new Uint8Array(plainBuf)));
+      } catch (_) {
+        return null;
+      }
+    }
+    return parsed;
   }
 
   /* ---------- Minimaler MQTT 3.1.1 Paket-Encoder & -Decoder ---------- */
@@ -102,7 +231,7 @@
 
   function buildPublishPacket(topic, payloadStr, retain) {
     const t = encodeUtf8String(topic);
-    const payload = encoder.encode(payloadStr);
+    const payload = payloadStr ? encoder.encode(payloadStr) : new Uint8Array(0);
     const header = 0x30 | (retain ? 0x01 : 0x00); // QoS 0, optional Retain
     return buildPacket(header, [t, payload]);
   }
@@ -149,6 +278,10 @@
     const onStatus = opts.onStatus || function () {};
     const onMessage = opts.onMessage || function () {};
     const onRequestState = opts.onRequestState || null;
+    const onDiag = typeof opts.onDiag === 'function' ? opts.onDiag : null;
+
+    const transports = getConfiguredTransports();
+    const blockNon443 = isBlockNon443TestActive();
 
     let closedByUser = false;
     let ws = null;
@@ -167,13 +300,53 @@
     let hostWatchdogTimer = null;
     let wakeLock = null;
 
-    let latestRetainedPayload = null;
+    let latestRetainedObj = null;
+    let publishSeq = 0;
     let lastTs = 0;
     let lastMessageAt = 0;
     let lastReqHandledAt = 0;
     let hostOnline = false;
     let lastHostLiveAt = 0;
     let connectedAt = 0;
+
+    // Diagnose-Zustand
+    let connectStartedAt = 0;
+    let pingSentAt = 0;
+    const diag = {
+      broker: formatBrokerLabel(transports[0].url),
+      kind: transports[0].kind,
+      status: 'connecting',
+      e2e: false,
+      connectMs: null,
+      pingMs: null,
+      reconnects: 0,
+      lastError: '—'
+    };
+
+    function emitDiag() {
+      if (!onDiag) return;
+      try {
+        onDiag(Object.assign({}, diag));
+      } catch (_) {}
+    }
+
+    function setStatus(st) {
+      diag.status = st;
+      onStatus(st);
+      emitDiag();
+    }
+
+    let cryptoKey = null;
+    const keyPromise = deriveRoomKey(code).then((k) => {
+      cryptoKey = k;
+      diag.e2e = Boolean(k);
+      emitDiag();
+      return k;
+    });
+
+    function currentTransport() {
+      return transports[brokerIdx] || transports[0];
+    }
 
     async function acquireWakeLock() {
       if (role !== 'viewer' || closedByUser) return;
@@ -206,16 +379,46 @@
       if (hostWatchdogTimer) { clearInterval(hostWatchdogTimer); hostWatchdogTimer = null; }
     }
 
-    function sendRaw(bytes) {
+    function sendRaw(data) {
       if (ws && ws.readyState === WebSocket.OPEN) {
         try {
-          ws.send(bytes);
+          ws.send(data);
           return true;
         } catch (_) {
           return false;
         }
       }
       return false;
+    }
+
+    function sendTransportPublish(targetTopic, payloadStr, retain) {
+      const tr = currentTransport();
+      if (tr.kind === 'relay') {
+        return sendRaw(JSON.stringify({
+          op: 'pub',
+          topic: targetTopic,
+          payload: payloadStr,
+          retain: Boolean(retain)
+        }));
+      }
+      return sendRaw(buildPublishPacket(targetTopic, payloadStr, retain));
+    }
+
+    function sendTransportPing(timeoutMs) {
+      pingSentAt = Date.now();
+      const tr = currentTransport();
+      const ok = tr.kind === 'relay'
+        ? sendRaw(JSON.stringify({ op: 'ping', ts: pingSentAt }))
+        : sendRaw(PINGREQ_PACKET);
+      if (!ok) return false;
+      if (pongDeadlineTimer) clearTimeout(pongDeadlineTimer);
+      pongDeadlineTimer = setTimeout(() => {
+        if (!closedByUser) {
+          diag.lastError = 'pong_timeout';
+          forceReconnect('pong_timeout');
+        }
+      }, timeoutMs || PONG_TIMEOUT_MS);
+      return true;
     }
 
     function sendStateRequest() {
@@ -225,32 +428,39 @@
         return;
       }
       const reqPayload = JSON.stringify({ kind: 'request_state', ts: Date.now() });
-      if (!sendRaw(buildPublishPacket(reqTopic, reqPayload, false))) {
-        forceReconnect();
+      if (!sendTransportPublish(reqTopic, reqPayload, false)) {
+        forceReconnect('send_failed');
       }
     }
 
     function sendHostPing() {
       if (closedByUser || role !== 'host' || !isConnected) return;
-      sendRaw(buildPublishPacket(topic, JSON.stringify({ kind: 'ping', ts: Date.now() }), false));
+      sendTransportPublish(topic, JSON.stringify({ kind: 'ping', ts: Date.now() }), false);
+    }
+
+    function publishEncrypted(obj, retain) {
+      const seq = ++publishSeq;
+      keyPromise.then((key) => encryptObject(key, obj)).then((payloadStr) => {
+        if (closedByUser || !isConnected) return;
+        // Veraltetes asynchrones Paket verwerfen, falls inzwischen ein neueres kam
+        if (retain && seq < publishSeq) return;
+        if (!sendTransportPublish(topic, payloadStr, retain)) {
+          forceReconnect('send_failed');
+        }
+      });
     }
 
     function startHeartbeat() {
       if (pingTimer) clearInterval(pingTimer);
       pingTimer = setInterval(() => {
         if (closedByUser || !isConnected) return;
-        if (!sendRaw(PINGREQ_PACKET)) {
-          forceReconnect();
+        if (!sendTransportPing(PONG_TIMEOUT_MS)) {
+          forceReconnect('ping_send_failed');
           return;
         }
         if (role === 'host') {
           sendHostPing();
         }
-        if (pongDeadlineTimer) clearTimeout(pongDeadlineTimer);
-        pongDeadlineTimer = setTimeout(() => {
-          // Keine PINGRESP-Antwort -> stille/tote Verbindung (z. B. Fire TV Stick / NAT)
-          if (!closedByUser) forceReconnect();
-        }, PONG_TIMEOUT_MS);
       }, PING_INTERVAL_MS);
 
       if (role === 'viewer' && !hostWatchdogTimer) {
@@ -261,13 +471,13 @@
           if (hostOnline && silenceMs >= HOST_STALE_MS) {
             hostOnline = false;
             connectedAt = now;
-            onStatus('host_offline');
+            setStatus('host_offline');
             sendStateRequest();
           } else if (hostOnline && silenceMs >= 25000) {
             sendStateRequest();
           } else if (!hostOnline) {
-            if (BROKER_URLS.length > 1 && connectedAt > 0 && now - connectedAt >= 12000) {
-              // Kein Host auf diesem Broker gefunden -> anderen Broker probieren (verhindert Broker-Split)
+            if (transports.length > 1 && connectedAt > 0 && now - connectedAt >= 12000) {
+              diag.lastError = 'no_host';
               switchBrokerNow();
             } else {
               sendStateRequest();
@@ -286,46 +496,109 @@
       }
     }
 
-    function handleMqttPacket(type, flags, body) {
-      // Jedes eingehende Paket bestätigt, dass die Broker-Verbindung lebt
+    function markAliveFromServer() {
       if (pongDeadlineTimer) {
         clearTimeout(pongDeadlineTimer);
         pongDeadlineTimer = null;
       }
+      if (pingSentAt > 0) {
+        diag.pingMs = Math.max(1, Date.now() - pingSentAt);
+        pingSentAt = 0;
+        emitDiag();
+      }
+    }
+
+    function onTransportReady() {
+      if (connectTimeout) { clearTimeout(connectTimeout); connectTimeout = null; }
+      isConnected = true;
+      connectedAt = Date.now();
+      if (connectStartedAt > 0) {
+        diag.connectMs = Math.max(1, connectedAt - connectStartedAt);
+      }
+      consecutiveFailures = 0;
+      brokerFailures = 0;
+      startHeartbeat();
+
+      const tr = currentTransport();
+      if (role === 'viewer') {
+        hostOnline = false;
+        setStatus('waiting_host');
+        if (tr.kind === 'mqtt') {
+          packetId = (packetId % 65535) + 1;
+          sendRaw(buildSubscribePacket(packetId, topic));
+        }
+        setTimeout(() => {
+          if (!closedByUser && isConnected && !hostOnline) sendStateRequest();
+        }, 250);
+        setTimeout(() => {
+          if (!closedByUser && isConnected && !hostOnline) sendStateRequest();
+        }, 4000);
+      } else {
+        setStatus('connected');
+        if (tr.kind === 'mqtt') {
+          packetId = (packetId % 65535) + 1;
+          sendRaw(buildSubscribePacket(packetId, reqTopic));
+        }
+        if (latestRetainedObj) {
+          publishEncrypted(latestRetainedObj, true);
+        }
+        sendHostPing();
+      }
+    }
+
+    function handleIncomingPublish(msgTopic, text, isRetained) {
+      if (role === 'host' && msgTopic === reqTopic) {
+        const now = Date.now();
+        if (now - lastReqHandledAt < 1000) return;
+        lastReqHandledAt = now;
+        sendHostPing();
+        if (onRequestState) {
+          onRequestState();
+        } else if (latestRetainedObj) {
+          publishEncrypted(latestRetainedObj, true);
+        }
+        return;
+      }
+
+      if (role === 'viewer' && msgTopic === topic) {
+        if (!text) return; // Leeres Retained-Delete-Paket ignorieren
+        lastMessageAt = Date.now();
+        keyPromise.then((key) => decryptText(key, text)).then((data) => {
+          if (closedByUser || !data) return;
+
+          if (data.kind === 'host_offline') {
+            hostOnline = false;
+            connectedAt = Date.now();
+            setStatus('host_offline');
+            return;
+          }
+
+          if (!isRetained) {
+            lastHostLiveAt = Date.now();
+            if (!hostOnline) {
+              hostOnline = true;
+              setStatus('connected');
+            }
+          }
+
+          if (data.kind === 'ping') return;
+
+          if (typeof data.ts === 'number' && data.ts < lastTs) return;
+          if (typeof data.ts === 'number') lastTs = data.ts;
+          onMessage(data);
+        });
+      }
+    }
+
+    function handleMqttPacket(type, flags, body) {
+      markAliveFromServer();
 
       if (type === 2) {
         // CONNACK
-        if (connectTimeout) { clearTimeout(connectTimeout); connectTimeout = null; }
         if (body.length >= 2 && body[1] === 0) {
-          isConnected = true;
-          connectedAt = Date.now();
-          consecutiveFailures = 0;
-          brokerFailures = 0;
-          startHeartbeat();
-
-          if (role === 'viewer') {
-            hostOnline = false;
-            onStatus('waiting_host');
-            packetId = (packetId % 65535) + 1;
-            sendRaw(buildSubscribePacket(packetId, topic));
-            // Sofort aktuellen Stand vom Host anfordern -> erst Antwort schaltet auf grün
-            setTimeout(() => {
-              if (!closedByUser && isConnected && !hostOnline) sendStateRequest();
-            }, 250);
-            setTimeout(() => {
-              if (!closedByUser && isConnected && !hostOnline) sendStateRequest();
-            }, 4000);
-          } else {
-            onStatus('connected');
-            packetId = (packetId % 65535) + 1;
-            sendRaw(buildSubscribePacket(packetId, reqTopic));
-            if (latestRetainedPayload) {
-              sendRaw(buildPublishPacket(topic, latestRetainedPayload, true));
-            }
-            sendHostPing();
-          }
+          onTransportReady();
         } else {
-          forceReconnect();
+          forceReconnect('connack_rejected');
         }
         return;
       }
@@ -342,67 +615,41 @@
         if (qos > 0) payloadStart += 2;
         if (payloadStart > body.length) return;
         const text = decoder.decode(body.subarray(payloadStart));
-
-        if (role === 'host' && msgTopic === reqTopic) {
-          const now = Date.now();
-          if (now - lastReqHandledAt < 1000) return;
-          lastReqHandledAt = now;
-          sendHostPing();
-          if (onRequestState) {
-            onRequestState();
-          } else if (latestRetainedPayload) {
-            sendRaw(buildPublishPacket(topic, latestRetainedPayload, true));
-          }
-          return;
-        }
-
-        if (role === 'viewer' && msgTopic === topic) {
-          lastMessageAt = Date.now();
-          try {
-            const data = JSON.parse(text);
-            if (!data) return;
-
-            if (data.kind === 'host_offline') {
-              hostOnline = false;
-              connectedAt = Date.now();
-              onStatus('host_offline');
-              return;
-            }
-
-            // Nur echte Live-Pakete (nicht retained aus dem Broker-Speicher) bestätigen,
-            // dass der Host aktuell tatsächlich verbunden ist!
-            if (!isRetained) {
-              lastHostLiveAt = Date.now();
-              if (!hostOnline) {
-                hostOnline = true;
-                onStatus('connected');
-              }
-            }
-
-            if (data.kind === 'ping') return;
-
-            if (typeof data.ts === 'number' && data.ts < lastTs) return;
-            if (typeof data.ts === 'number') lastTs = data.ts;
-            onMessage(data);
-          } catch (_) {}
-        }
+        handleIncomingPublish(msgTopic, text, isRetained);
       }
     }
 
-    function scheduleReconnect() {
+    function handleRelayMessage(rawText) {
+      markAliveFromServer();
+      let msg = null;
+      try {
+        msg = JSON.parse(rawText);
+      } catch (_) {
+        return;
+      }
+      if (!msg) return;
+      if (msg.op === 'pong') return;
+      if (msg.op === 'pub' && msg.topic) {
+        handleIncomingPublish(msg.topic, msg.payload || '', Boolean(msg.retain));
+      }
+    }
+
+    function scheduleReconnect(reason) {
       if (closedByUser) return;
       clearTimers();
       isConnected = false;
       hostOnline = false;
-      onStatus('reconnecting');
+      if (reason) diag.lastError = reason;
+      diag.reconnects += 1;
+      setStatus('reconnecting');
 
       consecutiveFailures += 1;
       brokerFailures += 1;
-      if (brokerFailures >= 2 && BROKER_URLS.length > 1) {
-        brokerIdx = (brokerIdx + 1) % BROKER_URLS.length;
+      if (brokerFailures >= 2 && transports.length > 1) {
+        brokerIdx = (brokerIdx + 1) % transports.length;
         brokerFailures = 0;
       }
-      const delay = Math.min(5000, 1200 + consecutiveFailures * 800);
+      const delay = Math.min(5000, 1000 + consecutiveFailures * 700);
       reconnectTimer = setTimeout(() => {
         reconnectTimer = null;
         if (!closedByUser) connect();
@@ -410,7 +657,7 @@
     }
 
     function switchBrokerNow() {
-      if (closedByUser || BROKER_URLS.length < 2) return;
+      if (closedByUser || transports.length < 2) return;
       clearTimers();
       isConnected = false;
       hostOnline = false;
@@ -419,18 +666,18 @@
         ws = null;
         try { old.onclose = null; old.onerror = null; old.onmessage = null; old.close(); } catch (_) {}
       }
-      brokerIdx = (brokerIdx + 1) % BROKER_URLS.length;
+      brokerIdx = (brokerIdx + 1) % transports.length;
       brokerFailures = 0;
       connect();
     }
 
-    function forceReconnect() {
+    function forceReconnect(reason) {
       if (ws) {
         const old = ws;
         ws = null;
         try { old.onclose = null; old.onerror = null; old.onmessage = null; old.close(); } catch (_) {}
       }
-      scheduleReconnect();
+      scheduleReconnect(reason);
     }
 
     function connect() {
@@ -438,46 +685,71 @@
       clearTimers();
       isConnected = false;
       rxBuffer = new Uint8Array(0);
-      onStatus(consecutiveFailures > 0 ? 'reconnecting' : 'connecting');
 
-      const brokerUrl = BROKER_URLS[brokerIdx];
+      const tr = currentTransport();
+      diag.broker = formatBrokerLabel(tr.url);
+      diag.kind = tr.kind;
+      connectStartedAt = Date.now();
+      setStatus(consecutiveFailures > 0 ? 'reconnecting' : 'connecting');
+
+      // Test-Modus (?liveTest=block8084): simuliert gesperrte Nicht-443-Ports
+      if (blockNon443 && tr.kind === 'mqtt' && /:8084|:8884/.test(tr.url)) {
+        brokerFailures = 2; // direkt weiter zum nächsten Transport
+        scheduleReconnect('blocked_test');
+        return;
+      }
+
       const roleTag = role === 'host' ? 'h' : 'v';
       const cid = `m3_${roleTag}_${code}_${Math.random().toString(36).slice(2, 6)}`;
 
       try {
-        ws = new WebSocket(brokerUrl, 'mqtt');
-        ws.binaryType = 'arraybuffer';
+        if (tr.kind === 'relay') {
+          const sep = tr.url.includes('?') ? '&' : '?';
+          ws = new WebSocket(`${tr.url}${sep}room=${encodeURIComponent(code)}&role=${role}`);
+        } else {
+          ws = new WebSocket(tr.url, 'mqtt');
+          ws.binaryType = 'arraybuffer';
+        }
       } catch (_) {
-        scheduleReconnect();
+        scheduleReconnect('ws_init_error');
         return;
       }
 
       connectTimeout = setTimeout(() => {
         if (!isConnected && !closedByUser) {
-          forceReconnect();
+          forceReconnect('timeout');
         }
-      }, 10500);
+      }, 9500);
 
       ws.onopen = () => {
         if (closedByUser) return;
-        sendRaw(buildConnectPacket(cid));
+        if (tr.kind === 'relay') {
+          onTransportReady();
+        } else {
+          sendRaw(buildConnectPacket(cid));
+        }
       };
 
       ws.onmessage = (ev) => {
-        if (closedByUser || !(ev.data instanceof ArrayBuffer)) return;
+        if (closedByUser) return;
+        if (tr.kind === 'relay') {
+          if (typeof ev.data === 'string') handleRelayMessage(ev.data);
+          return;
+        }
+        if (!(ev.data instanceof ArrayBuffer)) return;
         const incoming = new Uint8Array(ev.data);
         rxBuffer = rxBuffer.length > 0 ? concatBytes([rxBuffer, incoming]) : incoming;
         rxBuffer = parsePackets(rxBuffer, handleMqttPacket);
       };
 
       ws.onerror = () => {
-        if (!closedByUser) forceReconnect();
+        if (!closedByUser) forceReconnect('ws_error');
       };
 
       ws.onclose = () => {
         if (!closedByUser) {
           ws = null;
-          scheduleReconnect();
+          scheduleReconnect('ws_close');
         }
       };
     }
@@ -485,31 +757,30 @@
     function publish(obj, publishOpts) {
       if (closedByUser) return;
       const retain = !publishOpts || publishOpts.retain !== false;
-      const payload = JSON.stringify(obj);
       if (retain) {
-        latestRetainedPayload = payload;
+        latestRetainedObj = obj;
       }
       if (isConnected) {
-        if (!sendRaw(buildPublishPacket(topic, payload, retain))) {
-          forceReconnect();
-        }
+        publishEncrypted(obj, retain);
       }
     }
 
-    function handleOnlineOrVisible() {
+    function probeConnectionFast() {
       if (closedByUser) return;
       if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       if (role === 'viewer') acquireWakeLock();
       if (!isConnected) {
         connect();
+        return;
+      }
+      if (!sendTransportPing(FAST_PONG_TIMEOUT_MS)) {
+        forceReconnect('probe_failed');
+        return;
+      }
+      if (role === 'viewer') {
+        sendStateRequest();
       } else {
-        if (!sendRaw(PINGREQ_PACKET)) {
-          forceReconnect();
-        } else if (role === 'viewer') {
-          sendStateRequest();
-        } else {
-          sendHostPing();
-        }
+        sendHostPing();
       }
     }
 
@@ -517,38 +788,52 @@
     if (role === 'viewer') acquireWakeLock();
 
     if (typeof window !== 'undefined') {
-      window.addEventListener('online', handleOnlineOrVisible);
+      window.addEventListener('online', probeConnectionFast);
     }
     if (typeof document !== 'undefined') {
-      document.addEventListener('visibilitychange', handleOnlineOrVisible);
+      document.addEventListener('visibilitychange', probeConnectionFast);
+    }
+    const netConn = typeof navigator !== 'undefined' && (navigator.connection || navigator.mozConnection || navigator.webkitConnection);
+    if (netConn && typeof netConn.addEventListener === 'function') {
+      netConn.addEventListener('change', probeConnectionFast);
     }
 
     function stop() {
-      if (role === 'host' && isConnected) {
-        sendRaw(buildPublishPacket(topic, JSON.stringify({ kind: 'host_offline', ts: Date.now() }), false));
+      const closingWs = ws;
+      if (role === 'host' && isConnected && closingWs) {
+        // 1) Zuschauer sofort informieren, 2) Retained-Nachricht auf dem Broker löschen (Datenschutz)
+        sendTransportPublish(topic, JSON.stringify({ kind: 'host_offline', ts: Date.now() }), false);
+        sendTransportPublish(topic, '', true);
       }
       closedByUser = true;
       clearTimers();
       releaseWakeLock();
       isConnected = false;
       hostOnline = false;
-      if (ws) {
-        try { ws.onclose = null; ws.onerror = null; ws.onmessage = null; ws.close(); } catch (_) {}
-        ws = null;
+      ws = null;
+      if (closingWs) {
+        try { closingWs.onclose = null; closingWs.onerror = null; closingWs.onmessage = null; } catch (_) {}
+        setTimeout(() => {
+          try { closingWs.close(); } catch (_) {}
+        }, 80);
       }
       if (typeof window !== 'undefined') {
-        window.removeEventListener('online', handleOnlineOrVisible);
+        window.removeEventListener('online', probeConnectionFast);
       }
       if (typeof document !== 'undefined') {
-        document.removeEventListener('visibilitychange', handleOnlineOrVisible);
+        document.removeEventListener('visibilitychange', probeConnectionFast);
       }
-      onStatus('offline');
+      if (netConn && typeof netConn.removeEventListener === 'function') {
+        netConn.removeEventListener('change', probeConnectionFast);
+      }
+      setStatus('offline');
     }
 
     return {
       code,
       publish,
       requestState: sendStateRequest,
+      getDiag: () => Object.assign({}, diag),
       stop
     };
   }

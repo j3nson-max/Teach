@@ -6,8 +6,8 @@
   'use strict';
 
   const STORAGE_KEY = 'mathe_trainer_kl3_v1';
-  const APP_VERSION = 'v67';
-  const SYNC_PROTO = 1;
+  const APP_VERSION = 'v68';
+  const SYNC_PROTO = 2;
 
   const state = {
     progress: loadProgress(),
@@ -4525,11 +4525,28 @@
       });
     }
 
+    function formatLiveDiagText(info) {
+      if (!info) return 'Keine Daten';
+      const conn = info.connectMs != null ? `${info.connectMs} ms` : '—';
+      const ping = info.pingMs != null ? `${info.pingMs} ms` : '—';
+      const e2e = info.e2e ? 'AES-GCM ✓' : 'Aus';
+      return [
+        `Server: ${info.broker} (${info.kind})`,
+        `Status: ${info.status} · E2E: ${e2e}`,
+        `Aufbau: ${conn} · Ping: ${ping}`,
+        `Reconnects: ${info.reconnects} · Fehler: ${info.lastError}`
+      ].join('\n');
+    }
+
+    const qDiagBody = document.getElementById('quick-sync-diag-body');
     liveHost = MatheSync.createLiveClient({
       role: 'host',
       code,
       onStatus: updateHostIndicators,
-      onRequestState: broadcastCurrentHostState
+      onRequestState: broadcastCurrentHostState,
+      onDiag: (info) => {
+        if (qDiagBody) qDiagBody.textContent = formatLiveDiagText(info);
+      }
     });
 
     broadcastCurrentHostState();
@@ -4692,10 +4709,17 @@
     if (syncEl.solutionBtn) syncEl.solutionBtn.classList.add('hidden');
     if (syncEl.solutionBox) syncEl.solutionBox.classList.add('hidden');
 
+    const liveCard = el.viewLive ? el.viewLive.querySelector('.question-card') : null;
+    const liveDiagBody = document.getElementById('live-diag-body');
+    if (liveCard) liveCard.classList.remove('is-stale');
+
     liveViewer = MatheSync.createLiveClient({
       role: 'viewer',
       code,
       onStatus: (st) => {
+        if (liveCard) {
+          liveCard.classList.toggle('is-stale', st !== 'connected' && Boolean(lastLiveQuestionKey));
+        }
         if (syncEl.dot) {
           syncEl.dot.classList.remove('online', 'connecting', 'offline');
           if (st === 'connected') syncEl.dot.classList.add('online');
@@ -4710,6 +4734,18 @@
           else if (st === 'reconnecting') syncEl.statusText.textContent = `Verbinde neu · ${nice}`;
           else syncEl.statusText.textContent = `Verbinde · ${nice}`;
         }
+      },
+      onDiag: (info) => {
+        if (!liveDiagBody || !info) return;
+        const conn = info.connectMs != null ? `${info.connectMs} ms` : '—';
+        const ping = info.pingMs != null ? `${info.pingMs} ms` : '—';
+        const e2e = info.e2e ? 'AES-GCM ✓' : 'Aus';
+        liveDiagBody.textContent = [
+          `Server: ${info.broker} (${info.kind})`,
+          `Status: ${info.status} · E2E: ${e2e}`,
+          `Aufbau: ${conn} · Ping: ${ping}`,
+          `Reconnects: ${info.reconnects} · Fehler: ${info.lastError}`
+        ].join('\n');
       },
       onMessage: renderLivePayload
     });
@@ -5227,14 +5263,17 @@
     liveInputTimer = setTimeout(() => {
       liveInputTimer = null;
       if (!liveHost || vocabState.answered || !vocabState.currentItem) return;
-      liveHost.publish({
-        kind: 'input',
-        ts: Date.now(),
-        appVersion: APP_VERSION,
-        syncProto: SYNC_PROTO,
-        qKey: vocabState.liveQKey,
-        mathHtml: buildLiveVocabMathHtml()
-      });
+      liveHost.publish(
+        {
+          kind: 'input',
+          ts: Date.now(),
+          appVersion: APP_VERSION,
+          syncProto: SYNC_PROTO,
+          qKey: vocabState.liveQKey,
+          mathHtml: buildLiveVocabMathHtml()
+        },
+        { retain: false }
+      );
     }, 110);
   }
 

@@ -4687,5 +4687,55 @@ body.kid-kb-active .app-main {
   }
 }
 
+/* ---------- Live-View Diagnose & Stale-Hinweis ---------- */
+
+#view-live .question-card.is-stale {
+  opacity: 0.68;
+  transition: opacity 200ms ease;
+}
+
+.live-diag-details {
+  margin: 0.7rem auto 0;
+  max-width: 520px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  text-align: left;
+}
+
+.live-diag-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--ink-faint);
+  list-style: none;
+  text-align: center;
+  padding: 0.2rem 0.5rem;
+}
+
+.live-diag-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.live-diag-details summary::before {
+  content: '▸ ';
+}
+
+.live-diag-details[open] summary::before {
+  content: '▾ ';
+}
+
+.live-diag-body {
+  margin-top: 0.35rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.76rem;
+  line-height: 1.48;
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+
 
 
